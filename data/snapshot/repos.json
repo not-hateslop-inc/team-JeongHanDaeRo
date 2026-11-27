@@ -1,0 +1,1119 @@
+{
+ "collected_at": "2026-11-27T12:52:07+00:00",
+ "source": "https://github.com/not-hateslop-inc (public edu-* repositories, read-only)",
+ "repos": [
+  {
+   "repo": "edu-2025h2-agent-basics",
+   "url": "https://github.com/not-hateslop-inc/edu-2025h2-agent-basics",
+   "edu_ids": [
+    "EDU-2025-H2-12",
+    "EDU-2025-H2-13",
+    "EDU-2025-H2-14"
+   ],
+   "readme": "# edu-2025h2-agent-basics\n\n2025 하반기 12~14회차 **LLM Agent** 실습 저장소입니다.\n\n- EDU-2025-H2-12 LLM Agent ①: Tool Calling 기초 (2025-11-27)\n- EDU-2025-H2-13 LLM Agent ②: LangChain AgentExecutor (2025-12-04)\n- EDU-2025-H2-14 LLM Agent ③: 에이전트 미니 해커톤 (2025-12-11)\n\n> 이 저장소는 langchain 0.3 기준입니다. 2026년 이후 자료는 LangGraph 기준이니 새로 시작한다면 `edu-2026h1-langgraph`를 보세요.\n\n| 폴더 | 내용 |\n| --- | --- |\n| `week12/` | OpenAI Tool calling을 직접 다루는 ReAct 루프 |\n| `week13/` | 같은 Agent를 LangChain `AgentExecutor`로 |\n| `hackathon/` | 미니 해커톤 템플릿, 팀 폴더 |\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.40,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "langchain",
+     "spec": ">=0.3,<0.4"
+    },
+    {
+     "package": "langchain-openai",
+     "spec": ">=0.2,<0.3"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": true,
+    "has_step_limit": true,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": true,
+    "has_key_label": false
+   },
+   "evidence": {
+    "uses_agentexecutor": "week13/agent_executor.py:6",
+    "has_step_limit": "week13/agent_executor.py:27",
+    "calls_llm": "week13/agent_executor.py:3",
+    "is_agent": "week13/agent_executor.py:6"
+   },
+   "self_deprecation": [
+    "> 이 저장소는 langchain 0.3 기준입니다. 2026년 이후 자료는 LangGraph 기준이니 새로 시작한다면 `edu-2026h1-langgraph`를 보세요."
+   ],
+   "code_files": 3,
+   "last_commit": "d3ac4c0fcd1c911c41b475db665f93de059bc615 2026-11-25T17:45:03+09:00"
+  },
+  {
+   "repo": "edu-2025h2-crawling",
+   "url": "https://github.com/not-hateslop-inc/edu-2025h2-crawling",
+   "edu_ids": [
+    "EDU-2025-H2-03",
+    "EDU-2025-H2-04"
+   ],
+   "readme": "# edu-2025h2-crawling\n\n2025 하반기 3·4회차 **웹 크롤링** 실습 저장소입니다.\n\n- EDU-2025-H2-03 웹 크롤링 기초: Requests·BeautifulSoup (2025-09-18)\n- EDU-2025-H2-04 동적 페이지 크롤링: Selenium (2025-09-25)\n\n연습용 사이트(`books.toscrape.com`, `quotes.toscrape.com`)만 사용합니다. 실제 사이트를 수집할 때는 robots.txt와 이용약관을 먼저 확인하고, 요청 사이에 간격을 둡니다.\n\n## 환경\n\n```bash\npip install -r requirements.txt\n```\n\nSelenium은 Chrome이 설치되어 있어야 합니다 (Selenium 4.6 이상은 드라이버 자동 관리).\n\n## 파일\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `week3/01_requests.py` | 3 | 요청, 상태 코드, 헤더 |\n| `week3/02_bs4_books.py` | 3 | 목록 페이지 파싱, 다음 페이지 따라가기 |\n| `week3/03_save_csv.py` | 3 | 결과를 CSV로 저장 |\n| `week4/01_selenium_quotes.py` | 4 | JS 렌더링 페이지(quotes/js) 수집 |\n| `week4/02_wait_and_click.py` | 4 | 명시적 대기, 다음 버튼 클릭 |\n",
+   "requirements": [
+    {
+     "package": "requests",
+     "spec": ">=2.31"
+    },
+    {
+     "package": "beautifulsoup4",
+     "spec": ">=4.12"
+    },
+    {
+     "package": "lxml",
+     "spec": ">=5.0"
+    },
+    {
+     "package": "selenium",
+     "spec": ">=4.20"
+    },
+    {
+     "package": "pandas",
+     "spec": ">=2.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "week3/02_bs4_books.py:10"
+   },
+   "self_deprecation": [],
+   "code_files": 5,
+   "last_commit": "6619182311606ca7ea4dfeb8b7647041e5d4bc48 2026-11-25T17:46:43+09:00"
+  },
+  {
+   "repo": "edu-2025h2-huggingface",
+   "url": "https://github.com/not-hateslop-inc/edu-2025h2-huggingface",
+   "edu_ids": [
+    "EDU-2025-H2-08"
+   ],
+   "readme": "# edu-2025h2-huggingface\n\n2025 하반기 8회차 **Hugging Face 입문** (EDU-2025-H2-08, 2025-10-30) 실습 저장소입니다.\n\nAPI Key가 필요 없습니다. 처음 실행할 때 모델을 내려받으므로 시간이 걸립니다.\n\n| 파일 | 내용 |\n| --- | --- |\n| `01_pipeline.py` | 감성 분석·요약·번역 pipeline |\n| `02_tokenizer.py` | 토크나이저가 한국어를 자르는 방식 |\n| `03_model_card.md` | Model Card 읽기 체크리스트 |\n| `04_datasets.py` | datasets 라이브러리로 데이터 불러오기 |\n",
+   "requirements": [
+    {
+     "package": "transformers",
+     "spec": ">=4.44,<5"
+    },
+    {
+     "package": "torch",
+     "spec": ">=2.2"
+    },
+    {
+     "package": "datasets",
+     "spec": ">=2.20"
+    },
+    {
+     "package": "sentencepiece",
+     "spec": ""
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {},
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "9410592563a15e490f8d89a4a67f9126e3279ee9 2026-11-25T17:46:53+09:00"
+  },
+  {
+   "repo": "edu-2025h2-llm-api-basics",
+   "url": "https://github.com/not-hateslop-inc/edu-2025h2-llm-api-basics",
+   "edu_ids": [
+    "EDU-2025-H2-01"
+   ],
+   "readme": "# edu-2025h2-llm-api-basics\n\n사내 AI 정기 교육 2025 하반기 1회차 **개발환경 세팅과 LLM API 호출** 실습 저장소입니다.\n\n- 관련 세션: EDU-2025-H2-01 (2025-09-04)\n- 담당: 교육·지식관리부 김헤슬\n\n## 환경\n\n```bash\nconda create -n hs-edu python=3.11 -y\nconda activate hs-edu\npip install -r requirements.txt\ncp .env.example .env   # OPENAI_API_KEY 입력\n```\n\n## 실습 순서\n\n| 파일 | 내용 |\n| --- | --- |\n| `01_hello.py` | 첫 API 호출, 응답 구조와 usage 확인 |\n| `02_roles.py` | system / user / assistant 역할 |\n| `03_params.py` | temperature, max_tokens 비교 |\n| `04_chat_loop.py` | 대화 기록을 유지하는 터미널 챗봇 |\n| `05_cost.py` | 토큰 사용량으로 비용 어림하기 |\n\n## 과제\n\n`submissions/{이름}/`에 \"사내 공지 3줄 요약기\"를 만들어 PR로 제출합니다. 자세한 내용은 노션 과제 안내문을 확인해 주세요.\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.40,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "calls_llm": "02_roles.py:5"
+   },
+   "self_deprecation": [],
+   "code_files": 5,
+   "last_commit": "9b9f4a3b212599b1e709162ba99e2151f43ab8c3 2026-11-25T17:47:03+09:00"
+  },
+  {
+   "repo": "edu-2025h2-model-training",
+   "url": "https://github.com/not-hateslop-inc/edu-2025h2-model-training",
+   "edu_ids": [
+    "EDU-2025-H2-09",
+    "EDU-2025-H2-10"
+   ],
+   "readme": "# edu-2025h2-model-training\n\n2025 하반기 9·10회차 실습 저장소입니다.\n\n- EDU-2025-H2-09 모델 학습 기초 (2025-11-06)\n- EDU-2025-H2-10 GPU 효율적인 학습 (2025-11-13)\n\nColab GPU 런타임을 권장합니다.\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `week9/train_classifier.py` | 9 | HF Trainer로 리뷰 감성 분류 학습 |\n| `week9/evaluate.py` | 9 | 정확도·혼동 행렬 |\n| `week10/mixed_precision.py` | 10 | fp16, gradient accumulation, 배치 크기 비교 |\n| `week10/memory_check.py` | 10 | GPU 메모리 사용량 측정 |\n| `week10/openai_finetune.py` | 10 | (참고) OpenAI Fine-tuning API 흐름 |\n| `data/feedback_sample.jsonl` | 10 | Fine-tuning API용 예시 데이터 |\n",
+   "requirements": [
+    {
+     "package": "transformers",
+     "spec": ">=4.44,<5"
+    },
+    {
+     "package": "datasets",
+     "spec": ">=2.20"
+    },
+    {
+     "package": "torch",
+     "spec": ">=2.2"
+    },
+    {
+     "package": "accelerate",
+     "spec": ">=0.33"
+    },
+    {
+     "package": "scikit-learn",
+     "spec": ">=1.4"
+    },
+    {
+     "package": "openai",
+     "spec": ">=1.40,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": true,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": true,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_step_limit": "week10/mixed_precision.py:20",
+    "has_trace": "week10/openai_finetune.py:7",
+    "calls_llm": "week10/openai_finetune.py:6"
+   },
+   "self_deprecation": [],
+   "code_files": 5,
+   "last_commit": "4cdca1eea4596092908c567f8f808fd8287b40b8 2026-11-25T17:47:13+09:00"
+  },
+  {
+   "repo": "edu-2025h2-rag-chatbot",
+   "url": "https://github.com/not-hateslop-inc/edu-2025h2-rag-chatbot",
+   "edu_ids": [
+    "EDU-2025-H2-06",
+    "EDU-2025-H2-07"
+   ],
+   "readme": "# edu-2025h2-rag-chatbot\n\n2025 하반기 6·7회차 **RAG** 실습 저장소입니다.\n\n- EDU-2025-H2-06 RAG 기초: Embedding과 Vector DB (2025-10-16)\n- EDU-2025-H2-07 RAG 실습: 사내 문서 Q&A 챗봇 (2025-10-23)\n\n> 이 저장소의 예전 이름은 `edu-2025-h2-rag`였습니다. 7회차부터 `edu-2025h2-rag-chatbot`으로 바꿨습니다. 예전 주소로 Clone 했다면 `git remote set-url origin https://github.com/not-hateslop-inc/edu-2025h2-rag-chatbot.git`을 실행하세요.\n\n## 데이터\n\n`data/policies/` 사내 규정 4종(가상). 조항 번호(제N조)가 붙어 있습니다.\n\n## 파일\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `week6/01_embedding.py` | 6 | 임베딩과 코사인 유사도 |\n| `week6/02_index.py` | 6 | Chunk → Chroma 저장 |\n| `week6/03_search.py` | 6 | 질문으로 검색 |\n| `week7/chatbot.py` | 7 | 검색 + 답변 + 출처 |\n| `week7/chunk_experiment.py` | 7 | chunk_size 비교 |\n| `week7/questions.json` | 7 | 고정 질문 |\n\n## 실행\n\n```bash\npip install -r requirements.txt\npython week6/02_index.py\npython week7/chatbot.py\n```\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.40,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "chromadb",
+     "spec": ">=0.5,<0.6"
+    },
+    {
+     "package": "langchain-text-splitters",
+     "spec": ">=0.3,<0.4"
+    },
+    {
+     "package": "numpy",
+     "spec": ">=1.26"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "calls_llm": "week6/03_search.py:8"
+   },
+   "self_deprecation": [],
+   "code_files": 5,
+   "last_commit": "0a67fbd6ba61780306fd81c888a21edded613b35 2026-11-25T17:56:51+09:00"
+  },
+  {
+   "repo": "edu-2026h1-crawling-playwright",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-crawling-playwright",
+   "edu_ids": [
+    "EDU-2026-H1-03",
+    "EDU-2026-H1-04"
+   ],
+   "readme": "# edu-2026h1-crawling-playwright\n\n2026 상반기 3·4회차 크롤링 실습 저장소입니다.\n\n- EDU-2026-H1-03 크롤링 개요와 BeautifulSoup·Selenium (2026-03-19)\n- EDU-2026-H1-04 Playwright와 LLM 시대의 크롤링 (2026-03-26)\n\n```bash\npip install -r requirements.txt\nplaywright install chromium\n```\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `week3/bs4_books.py` | 3 | 정적 페이지 수집 |\n| `week3/selenium_quotes.py` | 3 | 동적 페이지 (비교용) |\n| `week4/playwright_quotes.py` | 4 | 같은 작업을 Playwright로 |\n| `week4/llm_extract.py` | 4 | HTML에서 LLM으로 구조화 추출 |\n",
+   "requirements": [
+    {
+     "package": "requests",
+     "spec": ">=2.31"
+    },
+    {
+     "package": "beautifulsoup4",
+     "spec": ">=4.12"
+    },
+    {
+     "package": "lxml",
+     "spec": ">=5.0"
+    },
+    {
+     "package": "selenium",
+     "spec": ">=4.20"
+    },
+    {
+     "package": "playwright",
+     "spec": ">=1.45"
+    },
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "pydantic",
+     "spec": ">=2.7"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "week3/bs4_books.py:6",
+    "calls_llm": "week4/llm_extract.py:8"
+   },
+   "self_deprecation": [],
+   "code_files": 4,
+   "last_commit": "cb22593bad722825ef43eb97acee2883efe06ffa 2026-11-25T17:47:33+09:00"
+  },
+  {
+   "repo": "edu-2026h1-dev-setup",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-dev-setup",
+   "edu_ids": [
+    "EDU-2026-H1-01",
+    "EDU-2026-H1-02"
+   ],
+   "readme": "# edu-2026h1-dev-setup\n\n2026 상반기 1·2회차 실습 저장소입니다.\n\n- EDU-2026-H1-01 개발환경 세팅과 API 호출 (개정판) (2026-03-05)\n- EDU-2026-H1-02 API Key 보안과 환경 변수 관리 (2026-03-12)\n\n환경: Python 3.11, Conda 환경 `hs-2026h1`\n\n```bash\nconda create -n hs-2026h1 python=3.11 -y && conda activate hs-2026h1\npip install -r requirements.txt\ncp .env.example .env\npython check_env.py\n```\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `check_env.py` | 1 | 파이썬 버전, 패키지, 키 설정 점검 |\n| `api_call.py` | 1 | API 호출과 usage |\n| `structured_output.py` | 1 | JSON 형식으로 받기 |\n| `key_safety/scan_secrets.py` | 2 | 커밋 전에 키 패턴 찾기 |\n| `key_safety/pre-commit-config.yaml` | 2 | 커밋할 때 자동 검사 |\n| `key_safety/INCIDENT.md` | 2 | 키가 유출됐을 때 할 일 |\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "pydantic",
+     "spec": ">=2.7"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": true,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "api_call.py:5",
+    "has_retry": "api_call.py:5",
+    "calls_llm": "structured_output.py:6"
+   },
+   "self_deprecation": [],
+   "code_files": 4,
+   "last_commit": "fb7c41eeec67486e8fd11f8f8fef68890719e83e 2026-11-25T17:47:42+09:00"
+  },
+  {
+   "repo": "edu-2026h1-finetune-serving",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-finetune-serving",
+   "edu_ids": [
+    "EDU-2026-H1-15"
+   ],
+   "readme": "# edu-2026h1-finetune-serving\n\n2026 상반기 15회차 **LLM Fine-tuning과 Model Serving** (EDU-2026-H1-15, 2026-06-11) 실습 저장소입니다.\n\n| 파일 | 내용 |\n| --- | --- |\n| `train.py` | 교육 피드백 분류기 학습 (HF Trainer) |\n| `data/feedback_labeled.csv` | 라벨 있는 피드백 40건 (가상) |\n| `serve.py` | FastAPI로 `/classify` 제공 |\n| `client.py` | API 호출 예시 |\n",
+   "requirements": [
+    {
+     "package": "transformers",
+     "spec": ">=4.44,<5"
+    },
+    {
+     "package": "datasets",
+     "spec": ">=2.20"
+    },
+    {
+     "package": "torch",
+     "spec": ">=2.2"
+    },
+    {
+     "package": "fastapi",
+     "spec": ">=0.110"
+    },
+    {
+     "package": "uvicorn",
+     "spec": ">=0.29"
+    },
+    {
+     "package": "requests",
+     "spec": ">=2.31"
+    },
+    {
+     "package": "pandas",
+     "spec": ">=2.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "client.py:2"
+   },
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "b3c02ab3c0121ae49da970f5f47f5ea6e425a227 2026-11-25T17:47:52+09:00"
+  },
+  {
+   "repo": "edu-2026h1-huggingface",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-huggingface",
+   "edu_ids": [
+    "EDU-2026-H1-13",
+    "EDU-2026-H1-14"
+   ],
+   "readme": "# edu-2026h1-huggingface\n\n2026 상반기 13·14회차 실습 저장소입니다.\n\n- EDU-2026-H1-13 Transformer 구조 이해 (2026-05-28)\n- EDU-2026-H1-14 Hugging Face 활용 (2026-06-04)\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `week13/attention_from_scratch.py` | 13 | numpy로 Self-Attention 계산 |\n| `week13/inspect_attention.py` | 13 | 실제 모델의 attention 꺼내 보기 |\n| `week14/feedback_classify.py` | 14 | 교육 피드백 10문장 zero-shot 분류 |\n| `week14/data/feedback.txt` | 14 | 교육 피드백 10문장 |\n",
+   "requirements": [
+    {
+     "package": "transformers",
+     "spec": ">=4.44,<5"
+    },
+    {
+     "package": "torch",
+     "spec": ">=2.2"
+    },
+    {
+     "package": "numpy",
+     "spec": ">=1.26"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {},
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "d973025a3d183798e50c459b80b3e129cc7fbbb9 2026-11-25T17:48:02+09:00"
+  },
+  {
+   "repo": "edu-2026h1-langgraph",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-langgraph",
+   "edu_ids": [
+    "EDU-2026-H1-08",
+    "EDU-2026-H1-09"
+   ],
+   "readme": "# edu-2026h1-langgraph\n\n2026 상반기 8·9회차 실습 저장소입니다.\n\n- EDU-2026-H1-08 LLM Agent와 LangGraph 기초 (2026-04-23)\n- EDU-2026-H1-09 LangGraph 심화 (2026-04-30)\n\nlangchain / langgraph 1.x 기준입니다.\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `week8/01_tool_calling.py` | 8 | Tool calling 복습 |\n| `week8/02_prebuilt_agent.py` | 8 | `create_agent` 한 줄 Agent |\n| `week8/03_state_graph.py` | 8 | StateGraph로 직접 구성 |\n| `week9/01_checkpoint.py` | 9 | 대화 기억 (InMemorySaver) |\n| `week9/02_human_approval.py` | 9 | interrupt로 사람 승인 |\n| `week9/03_router.py` | 9 | 조건 분기: 규정 질문 vs 일반 질문 |\n",
+   "requirements": [
+    {
+     "package": "langchain",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langchain-openai",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langgraph",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": true,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": true,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_step_limit": "week8/03_state_graph.py:23",
+    "calls_llm": "week8/01_tool_calling.py:2",
+    "is_agent": "week8/01_tool_calling.py:6"
+   },
+   "self_deprecation": [],
+   "code_files": 7,
+   "last_commit": "5afd788c49a3d9d3442d3ab2ec4524131c0fe58d 2026-11-25T17:48:13+09:00"
+  },
+  {
+   "repo": "edu-2026h1-mcp-docker",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-mcp-docker",
+   "edu_ids": [
+    "EDU-2026-H1-11",
+    "EDU-2026-H1-12"
+   ],
+   "readme": "# edu-2026h1-mcp-docker\n\n2026 상반기 11·12회차 실습 저장소입니다.\n\n- EDU-2026-H1-11 MCP 기초 (2026-05-14)\n- EDU-2026-H1-12 Docker로 실습 환경 배포 (2026-05-21)\n\n| 경로 | 회차 | 내용 |\n| --- | --- | --- |\n| `mcp_server/server.py` | 11 | FastMCP로 만든 사내 공지 검색 서버 |\n| `mcp_server/notices/` | 11 | 공지 샘플 |\n| `mcp_config.example.json` | 11 | AI 도구에 연결하는 설정 |\n| `Dockerfile` | 12 | 서버를 컨테이너로 |\n| `docker-compose.yml` | 12 | streamable-http로 띄우기 |\n\n## 실행\n\n```bash\npip install -r requirements.txt\npython mcp_server/server.py                  # stdio\ndocker compose up --build                    # http://localhost:8000/mcp\n```\n\n5/23 워크숍(사내 AI 실무 워크숍)은 이 저장소의 Docker 환경을 사용합니다.\n",
+   "requirements": [
+    {
+     "package": "mcp",
+     "spec": ">=1.9"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {},
+   "self_deprecation": [],
+   "code_files": 1,
+   "last_commit": "3b9daa22cc9370b1089850fa9fddcb22f5bbde30 2026-11-25T17:56:55+09:00"
+  },
+  {
+   "repo": "edu-2026h1-mini-hackathon",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-mini-hackathon",
+   "edu_ids": [
+    "EDU-2025-H2-14",
+    "EDU-2026-H1-10"
+   ],
+   "readme": "# edu-2026h1-mini-hackathon\n\n2026 상반기 10회차 **LLM Agent 미니 해커톤** (EDU-2026-H1-10, 2026-05-07) 저장소입니다.\n\n운영안은 2025 하반기 미니 해커톤(EDU-2025-H2-14)을 다시 썼습니다.\n\n## 진행\n\n1. `template/`을 `teams/{팀명}/`으로 복사\n2. `IDEA.md` 작성 후 운영진 확인\n3. 구현, README 정리\n4. 발표 5분 + 질문 2분\n\n## 필수 요건\n\n- Tool 2개 이상\n- 실행 방법이 README에 있을 것\n- 교육용 공용 API Key는 `.env`로만 읽기\n\n## 심사 기준 (심사위원 점수)\n\n| 항목 | 비중 |\n| --- | --- |\n| 문제 정의 | 25% |\n| 동작 | 35% |\n| 구조 설명 | 25% |\n| 발표 | 15% |\n",
+   "requirements": [
+    {
+     "package": "langchain",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langchain-openai",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langgraph",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": true,
+    "has_key_label": true
+   },
+   "evidence": {
+    "is_agent": "template/agent.py:2"
+   },
+   "self_deprecation": [],
+   "code_files": 1,
+   "last_commit": "36c85f3d5a3140edf8c04f6e262f1688be817616 2026-11-25T17:48:33+09:00"
+  },
+  {
+   "repo": "edu-2026h1-multi-agent",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-multi-agent",
+   "edu_ids": [
+    "EDU-2026-H1-17"
+   ],
+   "readme": "# edu-2026h1-multi-agent\n\n2026 상반기 17회차 **Multi-Agent Orchestration** (EDU-2026-H1-17, 2026-06-25) 실습 저장소입니다.\n\nSupervisor 하나가 질문을 보고 전문 Agent(규정 / 회의실 / 일반)에 넘기는 구조입니다.\n\n| 파일 | 내용 |\n| --- | --- |\n| `supervisor.py` | Supervisor 그래프 |\n| `workers.py` | 전문 Agent 3개 |\n| `debate.py` | (심화) 두 Agent가 번갈아 검토하는 구조, 최대 라운드 제한 |\n",
+   "requirements": [
+    {
+     "package": "langchain",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langchain-openai",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langgraph",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": true,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": true,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_step_limit": "supervisor.py:16",
+    "calls_llm": "supervisor.py:2",
+    "is_agent": "workers.py:2"
+   },
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "319925e1dfdcb0058d011b84964a14933e5d7afe 2026-11-25T17:48:42+09:00"
+  },
+  {
+   "repo": "edu-2026h1-rag-pipeline",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h1-rag-pipeline",
+   "edu_ids": [
+    "EDU-2026-H1-05",
+    "EDU-2026-H1-06",
+    "EDU-2026-H1-07"
+   ],
+   "readme": "# edu-2026h1-rag-pipeline\n\n2026 상반기 5~7회차 실습 저장소입니다.\n\n- EDU-2026-H1-05 프롬프트 엔지니어링 (2026-04-02)\n- EDU-2026-H1-06 컨텍스트 엔지니어링 (2026-04-09)\n- EDU-2026-H1-07 RAG 파이프라인 구축 (2026-04-16)\n\n| 경로 | 회차 | 내용 |\n| --- | --- | --- |\n| `week5/ticket_classify.py` | 5 | IT 티켓 분류 프롬프트 (zero-shot / few-shot) |\n| `week5/data/tickets.csv` | 5 | 사내 IT 티켓 20건 (가상) |\n| `week6/context_budget.py` | 6 | 토큰 예산, 대화 요약 |\n| `week7/pipeline.py` | 7 | 색인 → 검색 → 답변 → 출처 |\n| `week7/hybrid.py` | 7 | (선택) BM25 + Vector 하이브리드 |\n| `week7/evaluate.py` | 7 | 평가: 검색 성공률, 답변 포함 여부, 거절 |\n| `eval/questions.json` | 7 | 조항 번호 질문 포함 8개 |\n| `data/policies/` | 7 | 사내 규정 4종 (조항 번호 포함) |\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "chromadb",
+     "spec": ">=0.5"
+    },
+    {
+     "package": "langchain-text-splitters",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "rank-bm25",
+     "spec": ">=0.2"
+    },
+    {
+     "package": "tiktoken",
+     "spec": ">=0.7"
+    },
+    {
+     "package": "pandas",
+     "spec": ">=2.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "calls_llm": "week5/ticket_classify.py:6"
+   },
+   "self_deprecation": [],
+   "code_files": 5,
+   "last_commit": "655b5a64816a8e0f252be170c3943d0ed415fbcd 2026-11-25T17:56:59+09:00"
+  },
+  {
+   "repo": "edu-2026h2-agent-loop",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-agent-loop",
+   "edu_ids": [
+    "EDU-2026-H2-03"
+   ],
+   "readme": "# edu-2026h2-agent-loop\n\n2026 하반기 3회차 **Harness·Loop Engineering과 최소 Agent Loop** (EDU-2026-H2-03, 2026-09-17) 실습 저장소입니다.\n\n프레임워크 없이 while 루프 하나로 Agent를 만듭니다. 8회차에서 이 코드를 LangGraph로 옮깁니다.\n\n환경: Python 3.12, Conda 환경 `hs-2026h2`\n\n| 파일 | 내용 |\n| --- | --- |\n| `tools.py` | Tool 함수와 스키마 (`TOOLS` 딕셔너리) |\n| `tracing.py` | 단계별 기록을 `traces/*.jsonl`로 저장 |\n| `agent_loop.py` | 최소 Agent Loop: 최대 단계, 재시도, 종료 조건 |\n| `failure_cases.md` | 일부러 실패시키는 시나리오 3개 |\n\n> 표준 라이브러리 `trace` 모듈과 이름이 겹치지 않도록 기록 파일 이름은 `tracing.py`입니다.\n\n## 과제: 안전하게 종료되는 Agent Loop\n\n- 최대 단계, Tool 오류 재시도 제한, 같은 Tool·같은 인자 반복 감지 세 가지 종료 조건\n- 실패 시나리오 3개의 Trace 첨부\n- 기한: 9/30(수) 23:59 (추석 연휴로 2주)\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": true,
+    "has_timeout": true,
+    "has_retry": true,
+    "has_trace": true,
+    "calls_llm": true,
+    "is_agent": true,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_step_limit": "agent_loop.py:12",
+    "has_timeout": "agent_loop.py:10",
+    "has_retry": "agent_loop.py:13",
+    "has_trace": "tracing.py:6",
+    "calls_llm": "agent_loop.py:10",
+    "is_agent": "agent_loop.py:39"
+   },
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "2f89dce3cd7073219d8a3e693169a30e15dafb33 2026-11-25T17:49:02+09:00"
+  },
+  {
+   "repo": "edu-2026h2-context-rag",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-context-rag",
+   "edu_ids": [
+    "EDU-2026-H2-05",
+    "EDU-2026-H2-06"
+   ],
+   "readme": "# edu-2026h2-context-rag\n\n2026 하반기 5·6회차 실습 저장소입니다.\n\n- EDU-2026-H2-05 Context Engineering과 RAG (2026-10-08)\n- EDU-2026-H2-06 RAG 품질 개선: Hybrid Search·Reranker (2026-10-15)\n\n환경: Python 3.12, Conda 환경 `hs-2026h2`\n\n## 데이터\n\n`data/guides/` 사내 정보보안·장비 가이드 8건(가상). 문서 ID는 파일 이름(SEC-01 ~ SEC-04, EQ-01 ~ EQ-04)입니다.\n\n## 5회차 (`step5/`)\n\n```bash\npython step5/index.py            # 색인 (chroma_db/)\npython step5/retrieve_only.py    # 검색 결과만 먼저 보기\npython step5/answer.py           # 답변 + 출처 + 거절\npython step5/chunk_compare.py    # chunk_size 250/500/1000 비교\n```\n\n## 6회차 (`step6/`)\n\n```bash\npython step6/compare.py              # vector / hybrid / rerank Recall@3, MRR\npython step6/compare.py --use-cache  # Reranker를 미리 계산한 결과로\n```\n\n`chroma_db/`는 5회차에 만든 것을 6회차에도 그대로 씁니다.\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "chromadb",
+     "spec": ">=0.5"
+    },
+    {
+     "package": "langchain-text-splitters",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "rank-bm25",
+     "spec": ">=0.2"
+    },
+    {
+     "package": "sentence-transformers",
+     "spec": ">=3.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "common.py:10",
+    "calls_llm": "common.py:10"
+   },
+   "self_deprecation": [],
+   "code_files": 7,
+   "last_commit": "064b331e7fbc5d351075ce94c33bb09632fb6912 2026-11-25T17:49:12+09:00"
+  },
+  {
+   "repo": "edu-2026h2-dev-foundation",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-dev-foundation",
+   "edu_ids": [
+    "EDU-2026-H2-02"
+   ],
+   "readme": "# edu-2026h2-dev-foundation\n\n2026 하반기 2회차 **개발환경 세팅과 AI 개발 기초** (EDU-2026-H2-02, 2026-09-10) 실습 저장소입니다.\n\n환경: Python 3.12, Conda 환경 `hs-2026h2`\n\n```bash\nconda create -n hs-2026h2 python=3.12 -y\nconda activate hs-2026h2\npip install -r requirements.txt\ncp .env.example .env\npython api_call.py\n```\n\n## 구성\n\n| 경로 | 내용 |\n| --- | --- |\n| `api_call.py` | API 호출과 usage |\n| `AGENTS.md` | AI 코딩 도구용 프로젝트 지침서 |\n| `skills/new-assignment/` | 과제 폴더를 만드는 Skill |\n| `exercise/REQUEST.md` | 실습 5: 지침 유무 비교에 쓰는 요청문 |\n| `exercise/compare_sheet.md` | 비교표 |\n\n## 과제\n\n자기 업무의 반복 작업 하나를 `SKILL.md`로 만들고, AI 도구가 그 Skill로 만든 결과물과 함께 PR로 제출합니다. 기한 9/16(수) 23:59.\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "pytest",
+     "spec": ">=8.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": true,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "api_call.py:5",
+    "has_retry": "api_call.py:5",
+    "calls_llm": "api_call.py:5"
+   },
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "22eafa7006b0c117167836f33965236fcadc28a2 2026-11-25T17:49:22+09:00"
+  },
+  {
+   "repo": "edu-2026h2-graphrag-wiki",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-graphrag-wiki",
+   "edu_ids": [
+    "EDU-2026-H2-09"
+   ],
+   "readme": "# edu-2026h2-graphrag-wiki\n\n2026 하반기 9회차 **GraphRAG와 LLM Wiki** (EDU-2026-H2-09, 2026-11-05) 실습 저장소입니다. 환경: Python 3.12, Conda 환경 `hs-2026h2`\n\n같은 가이드 8건(`data/guides/`)을 세 방식으로 정리해 두었습니다.\n\n| 경로 | 내용 |\n| --- | --- |\n| `indexes/vector/` | 실행할 때 `compare.py`가 만듭니다 (임베딩만 쓰므로 저렴) |\n| `indexes/graph/graph.graphml` | LLM으로 추출한 엔티티·관계 그래프 |\n| `indexes/graph/communities.json` | 커뮤니티(묶음)와 요약 |\n| `indexes/wiki/*.md` | LLM이 미리 작성한 주제별 Wiki 페이지 |\n| `build/` | 인덱스를 직접 다시 만드는 스크립트 (**세션 중 실행 금지**, 교육용 키 한도 소모가 큼) |\n| `eval/questions_graph.json` | 사실 3 / 관계 3 / 전체 요약 2 |\n| `compare.py` | 같은 질문을 세 방식으로 답하고 비교 |\n\n```bash\npython compare.py --question-set eval/questions_graph.json\npython compare.py --methods vector,wiki     # GraphRAG 빼고 먼저\n```\n\n> 그래프에는 의도적으로 추출 오류가 하나 남아 있습니다 (`HS-NB14`와 `HS NB14 노트북`). 찾아보세요.\n",
+   "requirements": [
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "chromadb",
+     "spec": ">=0.5"
+    },
+    {
+     "package": "networkx",
+     "spec": ">=3.2"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": true
+   },
+   "evidence": {
+    "has_timeout": "compare.py:8",
+    "calls_llm": "compare.py:8"
+   },
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "04fac1501b351de67fc895b1dc086379ddf4f98f 2026-11-25T17:57:03+09:00"
+  },
+  {
+   "repo": "edu-2026h2-langgraph-agent",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-langgraph-agent",
+   "edu_ids": [
+    "EDU-2026-H2-08"
+   ],
+   "readme": "# edu-2026h2-langgraph-agent\n\n2026 하반기 8회차 **LangChain·LangGraph LLM Agent** (EDU-2026-H2-08, 2026-10-29) 실습 저장소입니다.\n\n3회차에서 직접 만든 Agent Loop를 LangChain·LangGraph로 옮깁니다. 환경: Python 3.12, Conda 환경 `hs-2026h2`\n\n| 파일 | 내용 |\n| --- | --- |\n| `tools.py` | `get_equipment`, `request_rental`(interrupt 승인) |\n| `step1_create_agent.py` | `create_agent` 빠른 시작, `stream`으로 들여다보기 |\n| `step2_graph.py` | 같은 Agent를 StateGraph로 직접 |\n| `step3_guard.py` | `recursion_limit`, 체크포인터, `interrupt` 승인 |\n| `step4_mcp.py` | 7회차 `hs-docs` MCP 서버를 Tool로 |\n| `agent.py` | 10회차 평가에서 import 하는 그래프 (`graph`) |\n| `mcp_week7/` | 7회차 MCP 서버 사본 (가이드 문서 포함) |\n\n## 과제\n\n3회차 과제 「안전하게 종료되는 Agent Loop」를 LangGraph로 옮기고, 쓰기 동작 1개에 `interrupt` 승인을 붙여 PR로 제출합니다. README에 3회차 대비 바뀐 점·좋아진 점·나빠진 점 3줄 이상. 기한 11/4(수) 23:59.\n",
+   "requirements": [
+    {
+     "package": "langchain",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langchain-openai",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langgraph",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langchain-mcp-adapters",
+     "spec": ">=0.1"
+    },
+    {
+     "package": "mcp",
+     "spec": ">=1.9"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": true,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": true,
+    "calls_llm": true,
+    "is_agent": true,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_step_limit": "step4_mcp.py:17",
+    "has_trace": "eval/run_eval.py:42",
+    "calls_llm": "step2_graph.py:2",
+    "is_agent": "step4_mcp.py:5"
+   },
+   "self_deprecation": [],
+   "code_files": 9,
+   "last_commit": "67a83790f6101ca4367c2725a09af320d0f01486 2026-11-25T17:49:43+09:00"
+  },
+  {
+   "repo": "edu-2026h2-mini-hackathon",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-mini-hackathon",
+   "edu_ids": [
+    "EDU-2025-H2-14",
+    "EDU-2026-H1-10",
+    "EDU-2026-H2-11"
+   ],
+   "readme": "# edu-2026h2-mini-hackathon\n\n2026 하반기 11회차 **LLM Agent 미니 해커톤** (EDU-2026-H2-11, 2026-11-19) 저장소입니다. 환경: Python 3.12, Conda 환경 `hs-2026h2`\n\n운영안은 2025 하반기(EDU-2025-H2-14), 2026 상반기(EDU-2026-H1-10)를 다시 썼고, 필수 요건과 평가 방식만 바꿨습니다.\n\n## 시작\n\n```bash\ncp -r template teams/{팀명}\ncd teams/{팀명}\npython agent.py\npython eval/run_eval.py\n```\n\n## 필수 요건\n\n- [ ] 최대 실행 단계(`recursion_limit`)와 초과 시 안내 문장\n- [ ] Tool 오류 재시도 제한\n- [ ] 쓰기·보내기 동작에 `interrupt` 승인\n- [ ] Trace JSONL 저장 (`traces/`)\n- [ ] 평가 세트 10개(`eval/cases.jsonl`)와 `run_eval.py` 결과\n- [ ] MCP 서버를 붙였다면 7회차 보안 점검표\n- [ ] README: 문제, 사용자, 구조도, 실행 방법, 한계\n\n## 평가 (10회차 기준)\n\n| 항목 | 비중 |\n| --- | --- |\n| 평가 세트 통과율 (팀 10개 + 운영진 비공개 5개) | 30% |\n| 종료 조건·실패 처리·승인 | 25% |\n| Trace로 동작 설명 | 20% |\n| 문제 정의와 사용자 가치 | 15% |\n| 발표 | 10% |\n\n행사용 API Key는 정기 교육용과 다른 키입니다. 팀별 하루 상한이 있고, 행사 후 폐기합니다. 발표 화면에 `.env`가 보이지 않게 해 주세요.\n\n결과는 `RESULTS.md`를 확인해 주세요.\n",
+   "requirements": [
+    {
+     "package": "langchain",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langchain-openai",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langgraph",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": true,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": true,
+    "calls_llm": true,
+    "is_agent": true,
+    "has_key_label": true
+   },
+   "evidence": {
+    "has_step_limit": "template/agent.py:13",
+    "has_trace": "template/tracing.py:5",
+    "calls_llm": "template/agent.py:3",
+    "is_agent": "template/agent.py:5"
+   },
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "4c7139c49361b5847113cf97c75ad0867c530c2f 2026-11-25T17:49:53+09:00"
+  },
+  {
+   "repo": "edu-2026h2-orchestration",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-orchestration",
+   "edu_ids": [
+    "EDU-2026-H2-16"
+   ],
+   "readme": "# edu-2026h2-orchestration\n\n2026 하반기 16회차 **Agent Orchestration** (EDU-2026-H2-16, 2026-12-24) 실습 저장소입니다. 환경: Python 3.12, Conda 환경 `hs-2026h2`\n\n> 🚧 준비 중입니다. 내용은 12/19 하반기 프로젝트 발표회 이후 채웁니다.\n\n## 예정 예제\n\n\"주간 문의 모음 → 14회차 분류 API → 부서별 요약 Agent → 사람 승인 후 공유\"\n\n```mermaid\ngraph LR\n  A[주간 문의 CSV] --> B[분류 API /classify]\n  B -->|score >= 0.6| C[부서별 요약 Agent]\n  B -->|score < 0.6| H[사람 검토]\n  C --> D{승인}\n  D -->|yes| E[공유]\n  D -->|no| C\n```\n\n## 할 일\n\n- [ ] `workflow.py`: LangGraph로 위 흐름 (단계별 실패 처리, 재실행, 비용 상한)\n- [ ] `n8n/`: 같은 흐름을 n8n으로 만든 export (비교용)\n- [ ] 7회차 `hs-docs` MCP 서버 재사용\n- [ ] 연말 참석 인원 확인 후 실습 분량 조정\n",
+   "requirements": [
+    {
+     "package": "langchain",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langchain-openai",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "langgraph",
+     "spec": ">=1.0,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "requests",
+     "spec": ">=2.31"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": false,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": true,
+    "has_key_label": false
+   },
+   "evidence": {
+    "is_agent": "workflow.py:3"
+   },
+   "self_deprecation": [],
+   "code_files": 1,
+   "last_commit": "2f814f86e4167b933d300ef792a97911437a5b3d 2026-11-25T17:50:03+09:00"
+  },
+  {
+   "repo": "edu-2026h2-playwright-mcp",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-playwright-mcp",
+   "edu_ids": [
+    "EDU-2026-H2-04"
+   ],
+   "readme": "# edu-2026h2-playwright-mcp\n\n2026 하반기 4회차 **웹 크롤링과 Playwright MCP** (EDU-2026-H2-04, 2026-10-01) 실습 저장소입니다.\n\n목표: `books.toscrape.com` Travel 카테고리 도서의 제목·가격·재고 수량을 JSON으로 모으기. 같은 목표를 세 가지 방식으로 수행하고 비교합니다.\n\n```bash\npip install -r requirements.txt\nplaywright install chromium\n```\n\n| 파일 | 방식 |\n| --- | --- |\n| `a_bs4.py` | Requests + BeautifulSoup |\n| `b_playwright.py` | Playwright 코드 |\n| `c_mcp_prompt.md` | Playwright MCP에 줄 요청문 (결과는 `results/c_mcp.json`) |\n| `mcp_config.example.json` | AI 도구에 Playwright MCP 연결 |\n| `compare.py` | 세 결과를 정답(`results/answer.json`)과 비교 |\n| `injection_demo.html` | Prompt Injection 데모 페이지 (로컬에서 열기) |\n\n## 과제\n\n자기 업무와 관련된 공개 페이지 하나를 골라 세 방식 중 두 가지로 같은 정보를 수집하고 비교표를 제출합니다. 기한 10/7(수) 23:59.\n",
+   "requirements": [
+    {
+     "package": "requests",
+     "spec": ">=2.31"
+    },
+    {
+     "package": "beautifulsoup4",
+     "spec": ">=4.12"
+    },
+    {
+     "package": "lxml",
+     "spec": ">=5.0"
+    },
+    {
+     "package": "playwright",
+     "spec": ">=1.45"
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": false,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "a_bs4.py:9"
+   },
+   "self_deprecation": [],
+   "code_files": 3,
+   "last_commit": "030f93094cc066ea5d79776d75053ad137987afb 2026-11-25T17:50:13+09:00"
+  },
+  {
+   "repo": "edu-2026h2-transformer-lora",
+   "url": "https://github.com/not-hateslop-inc/edu-2026h2-transformer-lora",
+   "edu_ids": [
+    "EDU-2026-H2-12",
+    "EDU-2026-H2-13"
+   ],
+   "readme": "# edu-2026h2-transformer-lora\n\n2026 하반기 12·13회차 실습 저장소입니다. 환경: Python 3.12, Conda 환경 `hs-2026h2` (13회차 학습은 Colab GPU)\n\n- EDU-2026-H2-12 Transformer와 Hugging Face (2026-11-26)\n- EDU-2026-H2-13 Fine-tuning과 LoRA (2026-12-03)\n\n## 데이터\n\n`data/inquiries.csv` 사내 문의 300건(가상), 라벨 4개: 장비 / 계정·보안 / 교육 / 비용·정산. `split` 열로 train/test를 나눴습니다 (test 60건).\n\n\"노트북 비밀번호 초기화\"처럼 장비처럼 보이지만 우리 기준으로는 계정·보안인 문의가 섞여 있습니다.\n\n## 노트북\n\n| 파일 | 회차 | 내용 |\n| --- | --- | --- |\n| `notebooks/12_tokenizer_attention.ipynb` | 12 | 토크나이저, attention 들여다보기 |\n| `notebooks/12_baseline.ipynb` | 12 | zero-shot 분류 baseline |\n| `notebooks/12_compare_api.ipynb` | 12 | 같은 test셋을 API로 분류 |\n| `notebooks/13_lora.ipynb` | 13 | LoRA 학습과 baseline 비교 |\n\n세션 전에 `python scripts/download_models.py`로 모델을 미리 받아 두세요.\n\n14회차(Model Serving)에서 이 저장소에 `serving/` 폴더가 추가될 예정입니다.\n",
+   "requirements": [
+    {
+     "package": "transformers",
+     "spec": ">=4.46,<5"
+    },
+    {
+     "package": "torch",
+     "spec": ">=2.3"
+    },
+    {
+     "package": "datasets",
+     "spec": ">=2.20"
+    },
+    {
+     "package": "peft",
+     "spec": ">=0.13"
+    },
+    {
+     "package": "accelerate",
+     "spec": ">=0.33"
+    },
+    {
+     "package": "pandas",
+     "spec": ">=2.0"
+    },
+    {
+     "package": "tiktoken",
+     "spec": ">=0.7"
+    },
+    {
+     "package": "openai",
+     "spec": ">=1.60,<2"
+    },
+    {
+     "package": "python-dotenv",
+     "spec": ">=1.0"
+    },
+    {
+     "package": "jupyter",
+     "spec": ""
+    }
+   ],
+   "flags": {
+    "uses_agentexecutor": false,
+    "has_step_limit": false,
+    "has_timeout": true,
+    "has_retry": false,
+    "has_trace": false,
+    "calls_llm": true,
+    "is_agent": false,
+    "has_key_label": false
+   },
+   "evidence": {
+    "has_timeout": "notebooks/12_compare_api.ipynb:20",
+    "calls_llm": "notebooks/12_compare_api.ipynb:20"
+   },
+   "self_deprecation": [],
+   "code_files": 5,
+   "last_commit": "8b094eed4c5738e0f435d28426e55299a485e88e 2026-11-25T17:50:23+09:00"
+  }
+ ]
+}

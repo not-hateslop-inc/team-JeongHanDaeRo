@@ -1,0 +1,1292 @@
+{
+ "collected_at": "2026-11-27",
+ "source": "Notion 정기 교육 세션 DB (교육·지식관리부, 읽기 전용)",
+ "sessions": [
+  {
+   "edu_id": "EDU-2025-H2-01",
+   "title": "개발환경 세팅과 LLM API 호출",
+   "half": "2025 하반기",
+   "date": "2025-09-04",
+   "written": "2025-09-01",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "개발환경·협업"
+   ],
+   "repo": "edu-2025h2-llm-api-basics",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-01"
+   ],
+   "pre": [],
+   "post": [],
+   "related_docs": 7,
+   "notion_page_id": "fa175c7c-5562-839c-841f-81e2fc1aab98"
+  },
+  {
+   "edu_id": "EDU-2025-H2-02",
+   "title": "Git·GitHub 협업과 코드리뷰",
+   "half": "2025 하반기",
+   "date": "2025-09-11",
+   "written": "2025-09-08",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "개발환경·협업"
+   ],
+   "repo": "edu-2025h2-llm-api-basics",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 4,
+   "notion_page_id": "40475c7c-5562-8201-b34f-8113a11195c0"
+  },
+  {
+   "edu_id": "EDU-2025-H2-03",
+   "title": "웹 크롤링 기초: Requests·BeautifulSoup",
+   "half": "2025 하반기",
+   "date": "2025-09-18",
+   "written": "2025-09-15",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "크롤링"
+   ],
+   "repo": "edu-2025h2-crawling",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-03"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2025-H2-04"
+   ],
+   "related_docs": 2,
+   "notion_page_id": "fa375c7c-5562-821e-80f6-81e98c510e5a"
+  },
+  {
+   "edu_id": "EDU-2025-H2-04",
+   "title": "동적 페이지 크롤링: Selenium",
+   "half": "2025 하반기",
+   "date": "2025-09-25",
+   "written": "2025-09-22",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "크롤링"
+   ],
+   "repo": "edu-2025h2-crawling",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-03",
+    "EDU-2026-H1-04"
+   ],
+   "pre": [
+    "EDU-2025-H2-03"
+   ],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "91175c7c-5562-8297-898e-016c08fdb9d7"
+  },
+  {
+   "edu_id": "EDU-2025-H2-05",
+   "title": "프롬프트 엔지니어링 기초",
+   "half": "2025 하반기",
+   "date": "2025-10-02",
+   "written": "2025-09-29",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "프롬프트·컨텍스트"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-05"
+   ],
+   "pre": [],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "81275c7c-5562-8340-9055-8180a9d95eb8"
+  },
+  {
+   "edu_id": "EDU-2025-H2-06",
+   "title": "RAG 기초: Embedding과 Vector DB",
+   "half": "2025 하반기",
+   "date": "2025-10-16",
+   "written": "2025-10-13",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "RAG"
+   ],
+   "repo": "edu-2025-h2-rag",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-07"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2025-H2-07"
+   ],
+   "related_docs": 2,
+   "notion_page_id": "9e475c7c-5562-83e4-90ee-01ba0998aef8"
+  },
+  {
+   "edu_id": "EDU-2025-H2-07",
+   "title": "RAG 실습: 사내 문서 Q&A 챗봇",
+   "half": "2025 하반기",
+   "date": "2025-10-23",
+   "written": "2025-10-20",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "RAG",
+    "평가·LLMOps"
+   ],
+   "repo": "edu-2025h2-rag-chatbot",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-07"
+   ],
+   "pre": [
+    "EDU-2025-H2-06"
+   ],
+   "post": [],
+   "related_docs": 4,
+   "notion_page_id": "33a75c7c-5562-83b1-9c35-015d0c940b44"
+  },
+  {
+   "edu_id": "EDU-2025-H2-08",
+   "title": "Hugging Face 입문",
+   "half": "2025 하반기",
+   "date": "2025-10-30",
+   "written": "2025-10-27",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "모델 이해"
+   ],
+   "repo": "edu-2025h2-huggingface",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-14"
+   ],
+   "pre": [],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "cf875c7c-5562-82b7-b617-0107d0aa6d95"
+  },
+  {
+   "edu_id": "EDU-2025-H2-09",
+   "title": "모델 학습 기초",
+   "half": "2025 하반기",
+   "date": "2025-11-06",
+   "written": "2025-11-03",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "학습·튜닝"
+   ],
+   "repo": "edu-2025h2-model-training",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "e8f75c7c-5562-8250-973b-81ce60b072c1"
+  },
+  {
+   "edu_id": "EDU-2025-H2-10",
+   "title": "GPU 효율적인 학습",
+   "half": "2025 하반기",
+   "date": "2025-11-13",
+   "written": "2025-11-10",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "학습·튜닝"
+   ],
+   "repo": "edu-2025h2-model-training",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 3,
+   "notion_page_id": "a1075c7c-5562-831e-9ec8-8174e1c56490"
+  },
+  {
+   "edu_id": "EDU-2025-H2-11",
+   "title": "바이브코딩과 AgentOps",
+   "half": "2025 하반기",
+   "date": "2025-11-20",
+   "written": "2025-11-17",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "개발환경·협업",
+    "평가·LLMOps"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "31c75c7c-5562-8221-ba5a-01c55e639d6d"
+  },
+  {
+   "edu_id": "EDU-2025-H2-12",
+   "title": "LLM Agent ①: Tool Calling 기초",
+   "half": "2025 하반기",
+   "date": "2025-11-27",
+   "written": "2025-11-24",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "Agent"
+   ],
+   "repo": "edu-2025h2-agent-basics",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-08"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2025-H2-13"
+   ],
+   "related_docs": 3,
+   "notion_page_id": "5c975c7c-5562-8337-a3f5-01600b8d6cb3"
+  },
+  {
+   "edu_id": "EDU-2025-H2-13",
+   "title": "LLM Agent ②: LangChain AgentExecutor",
+   "half": "2025 하반기",
+   "date": "2025-12-04",
+   "written": "2025-12-01",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "Agent"
+   ],
+   "repo": "edu-2025h2-agent-basics",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-08",
+    "EDU-2026-H1-09"
+   ],
+   "pre": [
+    "EDU-2025-H2-12"
+   ],
+   "post": [
+    "EDU-2025-H2-14"
+   ],
+   "related_docs": 4,
+   "notion_page_id": "96c75c7c-5562-82b1-81d6-01b3dd60a87f"
+  },
+  {
+   "edu_id": "EDU-2025-H2-14",
+   "title": "LLM Agent ③: 에이전트 미니 해커톤",
+   "half": "2025 하반기",
+   "date": "2025-12-11",
+   "written": "2025-12-05",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "Agent",
+    "운영"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H1-10",
+    "EDU-2026-H1-10"
+   ],
+   "pre": [
+    "EDU-2025-H2-13"
+   ],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "a7e75c7c-5562-82b6-8a25-01a61de19c8f"
+  },
+  {
+   "edu_id": "EDU-2025-H2-15",
+   "title": "하반기 프로젝트 발표 리허설",
+   "half": "2025 하반기",
+   "date": "2025-12-18",
+   "written": "2025-12-15",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "운영"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2025-H2-15"
+   ],
+   "pre": [],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "79275c7c-5562-8314-8318-012072d214b3"
+  },
+  {
+   "edu_id": "EDU-2026-H1-01",
+   "title": "개발환경 세팅과 API 호출 (개정판)",
+   "half": "2026 상반기",
+   "date": "2026-03-05",
+   "written": "2026-03-02",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "개발환경·협업"
+   ],
+   "repo": "edu-2026h1-dev-setup",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-01"
+   ],
+   "next": [
+    "EDU-2026-H2-02"
+   ],
+   "pre": [],
+   "post": [],
+   "related_docs": 4,
+   "notion_page_id": "dd175c7c-5562-8220-ac82-81afe5ad4988"
+  },
+  {
+   "edu_id": "EDU-2026-H1-02",
+   "title": "API Key 보안과 환경 변수 관리",
+   "half": "2026 상반기",
+   "date": "2026-03-12",
+   "written": "2026-03-09",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "개발환경·협업"
+   ],
+   "repo": "edu-2026h1-dev-setup",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 3,
+   "notion_page_id": "7b775c7c-5562-8390-ac3c-016142fb4690"
+  },
+  {
+   "edu_id": "EDU-2026-H1-03",
+   "title": "크롤링 개요와 BeautifulSoup·Selenium",
+   "half": "2026 상반기",
+   "date": "2026-03-19",
+   "written": "2026-03-16",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "크롤링"
+   ],
+   "repo": "edu-2026h1-crawling-playwright",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-03",
+    "EDU-2025-H2-04"
+   ],
+   "next": [
+    "EDU-2026-H2-04"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2026-H1-04"
+   ],
+   "related_docs": 2,
+   "notion_page_id": "79c75c7c-5562-8314-9d1c-01c780dd313b"
+  },
+  {
+   "edu_id": "EDU-2026-H1-04",
+   "title": "Playwright와 LLM 시대의 크롤링",
+   "half": "2026 상반기",
+   "date": "2026-03-26",
+   "written": "2026-03-23",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "크롤링",
+    "프롬프트·컨텍스트"
+   ],
+   "repo": "edu-2026h1-crawling-playwright",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-04"
+   ],
+   "next": [
+    "EDU-2026-H2-04"
+   ],
+   "pre": [
+    "EDU-2026-H1-03"
+   ],
+   "post": [],
+   "related_docs": 3,
+   "notion_page_id": "9b975c7c-5562-837b-9920-015d64ac53fd"
+  },
+  {
+   "edu_id": "EDU-2026-H1-05",
+   "title": "프롬프트 엔지니어링",
+   "half": "2026 상반기",
+   "date": "2026-04-02",
+   "written": "2026-03-30",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "프롬프트·컨텍스트"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-05"
+   ],
+   "next": [
+    "EDU-2026-H2-05"
+   ],
+   "pre": [],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "f1b75c7c-5562-828b-94ea-01eac3de1006"
+  },
+  {
+   "edu_id": "EDU-2026-H1-06",
+   "title": "컨텍스트 엔지니어링",
+   "half": "2026 상반기",
+   "date": "2026-04-09",
+   "written": "2026-04-06",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "프롬프트·컨텍스트"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H2-05"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2026-H1-07"
+   ],
+   "related_docs": 1,
+   "notion_page_id": "94975c7c-5562-8258-a652-014d4c7223dc"
+  },
+  {
+   "edu_id": "EDU-2026-H1-07",
+   "title": "RAG 파이프라인 구축",
+   "half": "2026 상반기",
+   "date": "2026-04-16",
+   "written": "2026-04-13",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "RAG",
+    "평가·LLMOps"
+   ],
+   "repo": "edu-2026h1-rag-pipeline",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-06",
+    "EDU-2025-H2-07"
+   ],
+   "next": [
+    "EDU-2026-H2-05",
+    "EDU-2026-H2-06"
+   ],
+   "pre": [
+    "EDU-2026-H1-06"
+   ],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "13b75c7c-5562-82b0-b167-81e562fb6416"
+  },
+  {
+   "edu_id": "EDU-2026-H1-08",
+   "title": "LLM Agent와 LangGraph 기초",
+   "half": "2026 상반기",
+   "date": "2026-04-23",
+   "written": "2026-04-20",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "Agent"
+   ],
+   "repo": "edu-2026h1-langgraph",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-12",
+    "EDU-2025-H2-13"
+   ],
+   "next": [
+    "EDU-2026-H2-03",
+    "EDU-2026-H2-08"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2026-H1-09"
+   ],
+   "related_docs": 4,
+   "notion_page_id": "90575c7c-5562-83d3-b0c0-8178dfa55976"
+  },
+  {
+   "edu_id": "EDU-2026-H1-09",
+   "title": "LangGraph 심화",
+   "half": "2026 상반기",
+   "date": "2026-04-30",
+   "written": "2026-04-27",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "Agent"
+   ],
+   "repo": "edu-2026h1-langgraph",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-13"
+   ],
+   "next": [
+    "EDU-2026-H2-08"
+   ],
+   "pre": [
+    "EDU-2026-H1-08"
+   ],
+   "post": [
+    "EDU-2026-H1-10"
+   ],
+   "related_docs": 2,
+   "notion_page_id": "eaf75c7c-5562-8238-9a19-81c348f590a3"
+  },
+  {
+   "edu_id": "EDU-2026-H1-10",
+   "title": "LLM Agent 미니 해커톤",
+   "half": "2026 상반기",
+   "date": "2026-05-07",
+   "written": "2026-05-01",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "Agent",
+    "운영"
+   ],
+   "repo": "edu-2026h1-mini-hackathon",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-14"
+   ],
+   "next": [
+    "EDU-2026-H1-10"
+   ],
+   "pre": [
+    "EDU-2026-H1-09"
+   ],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "61175c7c-5562-830a-963c-81d22ff64d6b"
+  },
+  {
+   "edu_id": "EDU-2026-H1-11",
+   "title": "MCP 기초",
+   "half": "2026 상반기",
+   "date": "2026-05-14",
+   "written": "2026-05-11",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "MCP",
+    "Agent"
+   ],
+   "repo": "edu-2026h1-mcp-docker",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H2-07"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2026-H1-12"
+   ],
+   "related_docs": 5,
+   "notion_page_id": "13f75c7c-5562-8367-b8a3-81d59fbff083"
+  },
+  {
+   "edu_id": "EDU-2026-H1-12",
+   "title": "Docker로 실습 환경 배포",
+   "half": "2026 상반기",
+   "date": "2026-05-21",
+   "written": "2026-05-18",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "서빙·배포",
+    "MCP"
+   ],
+   "repo": "edu-2026h1-mcp-docker",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [
+    "EDU-2026-H1-11"
+   ],
+   "post": [],
+   "related_docs": 3,
+   "notion_page_id": "d2a75c7c-5562-8220-812f-81d2b49ece03"
+  },
+  {
+   "edu_id": "EDU-2026-H1-13",
+   "title": "Transformer 구조 이해",
+   "half": "2026 상반기",
+   "date": "2026-05-28",
+   "written": "2026-05-25",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "모델 이해"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H2-12"
+   ],
+   "pre": [],
+   "post": [
+    "EDU-2026-H1-14"
+   ],
+   "related_docs": 1,
+   "notion_page_id": "2f375c7c-5562-8342-bf80-819451f5b68d"
+  },
+  {
+   "edu_id": "EDU-2026-H1-14",
+   "title": "Hugging Face 활용",
+   "half": "2026 상반기",
+   "date": "2026-06-04",
+   "written": "2026-06-01",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "모델 이해"
+   ],
+   "repo": "edu-2026h1-huggingface",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-08"
+   ],
+   "next": [
+    "EDU-2026-H2-12"
+   ],
+   "pre": [
+    "EDU-2026-H1-13"
+   ],
+   "post": [
+    "EDU-2026-H1-15"
+   ],
+   "related_docs": 3,
+   "notion_page_id": "d2a75c7c-5562-8227-bf78-01300bf05e39"
+  },
+  {
+   "edu_id": "EDU-2026-H1-15",
+   "title": "LLM Fine-tuning과 Model Serving",
+   "half": "2026 상반기",
+   "date": "2026-06-11",
+   "written": "2026-06-08",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "학습·튜닝",
+    "서빙·배포"
+   ],
+   "repo": "edu-2026h1-finetune-serving",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H2-13"
+   ],
+   "pre": [
+    "EDU-2026-H1-14"
+   ],
+   "post": [],
+   "related_docs": 3,
+   "notion_page_id": "e0175c7c-5562-83c0-8d18-81f99daf7fa1"
+  },
+  {
+   "edu_id": "EDU-2026-H1-16",
+   "title": "Multimodal: VLM 활용",
+   "half": "2026 상반기",
+   "date": "2026-06-18",
+   "written": "2026-06-15",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "모델 이해",
+    "프롬프트·컨텍스트"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "ff175c7c-5562-8261-b8c4-81928085d688"
+  },
+  {
+   "edu_id": "EDU-2026-H1-17",
+   "title": "Multi-Agent Orchestration",
+   "half": "2026 상반기",
+   "date": "2026-06-25",
+   "written": "2026-06-22",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "오케스트레이션",
+    "Agent"
+   ],
+   "repo": "edu-2026h1-multi-agent",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [
+    "EDU-2026-H2-16"
+   ],
+   "pre": [],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "49175c7c-5562-83f1-a128-81c036d89957"
+  },
+  {
+   "edu_id": "EDU-2026-H2-01",
+   "title": "하반기 교육 오리엔테이션과 학습 로드맵",
+   "half": "2026 하반기",
+   "date": "2026-09-03",
+   "written": "2026-08-31",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "운영"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 4,
+   "notion_page_id": "63d75c7c-5562-8278-acc2-0109525bb0db"
+  },
+  {
+   "edu_id": "EDU-2026-H2-02",
+   "title": "개발환경 세팅과 AI 개발 기초",
+   "half": "2026 하반기",
+   "date": "2026-09-10",
+   "written": "2026-09-07",
+   "level": "입문",
+   "status": "완료",
+   "families": [
+    "개발환경·협업",
+    "MCP"
+   ],
+   "repo": "edu-2026h2-dev-foundation",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-01"
+   ],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 6,
+   "notion_page_id": "cb975c7c-5562-82e5-8d91-0105612d43bd"
+  },
+  {
+   "edu_id": "EDU-2026-H2-03",
+   "title": "Harness·Loop Engineering과 최소 Agent Loop",
+   "half": "2026 하반기",
+   "date": "2026-09-17",
+   "written": "2026-09-14",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "Agent",
+    "평가·LLMOps"
+   ],
+   "repo": "edu-2026h2-agent-loop",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-08"
+   ],
+   "next": [],
+   "pre": [],
+   "post": [
+    "EDU-2026-H2-08"
+   ],
+   "related_docs": 5,
+   "notion_page_id": "6c175c7c-5562-8214-b66d-81709a8b5aa5"
+  },
+  {
+   "edu_id": "EDU-2026-H2-04",
+   "title": "웹 크롤링과 Playwright MCP",
+   "half": "2026 하반기",
+   "date": "2026-10-01",
+   "written": "2026-09-28",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "크롤링",
+    "MCP"
+   ],
+   "repo": "edu-2026h2-playwright-mcp",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-03",
+    "EDU-2026-H1-04"
+   ],
+   "next": [],
+   "pre": [],
+   "post": [
+    "EDU-2026-H2-07"
+   ],
+   "related_docs": 5,
+   "notion_page_id": "cde75c7c-5562-82cb-8e2d-01cf2148bcea"
+  },
+  {
+   "edu_id": "EDU-2026-H2-05",
+   "title": "Context Engineering과 RAG",
+   "half": "2026 하반기",
+   "date": "2026-10-08",
+   "written": "2026-10-05",
+   "level": "기본",
+   "status": "완료",
+   "families": [
+    "프롬프트·컨텍스트",
+    "RAG"
+   ],
+   "repo": "edu-2026h2-context-rag",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-05",
+    "EDU-2026-H1-06",
+    "EDU-2026-H1-07"
+   ],
+   "next": [],
+   "pre": [],
+   "post": [
+    "EDU-2026-H2-06"
+   ],
+   "related_docs": 3,
+   "notion_page_id": "ca075c7c-5562-831e-928f-8144833cf9d5"
+  },
+  {
+   "edu_id": "EDU-2026-H2-06",
+   "title": "RAG 품질 개선: Hybrid Search·Reranker",
+   "half": "2026 하반기",
+   "date": "2026-10-15",
+   "written": "2026-10-12",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "RAG",
+    "평가·LLMOps"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-07"
+   ],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-05"
+   ],
+   "post": [
+    "EDU-2026-H2-09"
+   ],
+   "related_docs": 2,
+   "notion_page_id": "f1775c7c-5562-825a-9057-0133637d4d24"
+  },
+  {
+   "edu_id": "EDU-2026-H2-07",
+   "title": "MCP 구조와 보안",
+   "half": "2026 하반기",
+   "date": "2026-10-22",
+   "written": "2026-10-19",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "MCP"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-11"
+   ],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-04"
+   ],
+   "post": [
+    "EDU-2026-H2-08"
+   ],
+   "related_docs": 3,
+   "notion_page_id": "54375c7c-5562-823c-825f-817fc018ae38"
+  },
+  {
+   "edu_id": "EDU-2026-H2-08",
+   "title": "LangChain·LangGraph LLM Agent",
+   "half": "2026 하반기",
+   "date": "2026-10-29",
+   "written": "2026-10-26",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "Agent",
+    "MCP"
+   ],
+   "repo": "edu-2026h2-langgraph-agent",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-08",
+    "EDU-2026-H1-09"
+   ],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-03",
+    "EDU-2026-H2-07"
+   ],
+   "post": [
+    "EDU-2026-H2-10",
+    "EDU-2026-H2-16"
+   ],
+   "related_docs": 4,
+   "notion_page_id": "25175c7c-5562-83f4-a087-016fbb1be5e1"
+  },
+  {
+   "edu_id": "EDU-2026-H2-09",
+   "title": "GraphRAG와 LLM Wiki",
+   "half": "2026 하반기",
+   "date": "2026-11-05",
+   "written": "2026-11-02",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "RAG"
+   ],
+   "repo": "edu-2026h2-graphrag-wiki",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-06"
+   ],
+   "post": [],
+   "related_docs": 2,
+   "notion_page_id": "e9375c7c-5562-83ca-8550-81cf01399e8f"
+  },
+  {
+   "edu_id": "EDU-2026-H2-10",
+   "title": "Agent 평가와 LLMOps",
+   "half": "2026 하반기",
+   "date": "2026-11-12",
+   "written": "2026-11-09",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "평가·LLMOps",
+    "Agent"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": null,
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-08"
+   ],
+   "post": [
+    "EDU-2026-H1-10"
+   ],
+   "related_docs": 2,
+   "notion_page_id": "d7a75c7c-5562-829f-b88a-01f5627f0cad"
+  },
+  {
+   "edu_id": "EDU-2026-H2-11",
+   "title": "LLM Agent 미니 해커톤",
+   "half": "2026 하반기",
+   "date": "2026-11-19",
+   "written": "2026-11-16",
+   "level": "심화",
+   "status": "완료",
+   "families": [
+    "Agent",
+    "평가·LLMOps"
+   ],
+   "repo": "edu-2026h2-mini-hackathon",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-10",
+    "EDU-2025-H2-14"
+   ],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-10"
+   ],
+   "post": [],
+   "related_docs": 3,
+   "notion_page_id": "91175c7c-5562-838a-8bd0-01353097d3a7"
+  },
+  {
+   "edu_id": "EDU-2026-H2-12",
+   "title": "Transformer와 Hugging Face",
+   "half": "2026 하반기",
+   "date": "2026-11-26",
+   "written": "2026-11-23",
+   "level": "기본",
+   "status": "예정",
+   "families": [
+    "모델 이해"
+   ],
+   "repo": "edu-2026h2-transformer-lora",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-13",
+    "EDU-2026-H1-14"
+   ],
+   "next": [],
+   "pre": [],
+   "post": [
+    "EDU-2026-H2-13"
+   ],
+   "related_docs": 4,
+   "notion_page_id": "1fa75c7c-5562-822a-9b65-819d36efc918"
+  },
+  {
+   "edu_id": "EDU-2026-H2-13",
+   "title": "Fine-tuning과 LoRA",
+   "half": "2026 하반기",
+   "date": "2026-12-03",
+   "written": "2026-11-24",
+   "level": "심화",
+   "status": "예정",
+   "families": [
+    "학습·튜닝"
+   ],
+   "repo": "edu-2026h2-transformer-lora",
+   "has_assignment": true,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-15"
+   ],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-12"
+   ],
+   "post": [
+    "EDU-2026-H2-14"
+   ],
+   "related_docs": 4,
+   "notion_page_id": "17475c7c-5562-82b6-894b-81c8b7d155f5"
+  },
+  {
+   "edu_id": "EDU-2026-H2-14",
+   "title": "Model Serving과 Adapter 배포",
+   "half": "2026 하반기",
+   "date": "2026-12-10",
+   "written": "2026-11-24",
+   "level": "심화",
+   "status": "예정",
+   "families": [
+    "서빙·배포"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-13"
+   ],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "f3775c7c-5562-835b-a3a0-0166c9a73077"
+  },
+  {
+   "edu_id": "EDU-2026-H2-15",
+   "title": "하반기 프로젝트 발표 리허설",
+   "half": "2026 하반기",
+   "date": "2026-12-17",
+   "written": "2026-11-20",
+   "level": "기본",
+   "status": "예정",
+   "families": [
+    "운영"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2025-H2-15"
+   ],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "36e75c7c-5562-834d-973c-013fec365e29"
+  },
+  {
+   "edu_id": "EDU-2026-H2-16",
+   "title": "Agent Orchestration",
+   "half": "2026 하반기",
+   "date": "2026-12-24",
+   "written": "2026-11-25",
+   "level": "심화",
+   "status": "예정",
+   "families": [
+    "오케스트레이션",
+    "MCP"
+   ],
+   "repo": "edu-2026h2-orchestration",
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [
+    "EDU-2026-H1-17"
+   ],
+   "next": [],
+   "pre": [
+    "EDU-2026-H2-08"
+   ],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "43c75c7c-5562-820e-b200-010d4a11cad1"
+  },
+  {
+   "edu_id": "EDU-2026-H2-17",
+   "title": "하반기 교육 회고와 다음 커리큘럼 개선",
+   "half": "2026 하반기",
+   "date": "2026-12-31",
+   "written": "2026-11-25",
+   "level": "입문",
+   "status": "예정",
+   "families": [
+    "운영"
+   ],
+   "repo": null,
+   "has_assignment": false,
+   "owner": "김헤슬",
+   "dept": "교육·지식관리부",
+   "prev": [],
+   "next": [],
+   "pre": [],
+   "post": [],
+   "related_docs": 1,
+   "notion_page_id": "8a175c7c-5562-82c8-9efd-0199afe1907c"
+  }
+ ]
+}

@@ -1,0 +1,185 @@
+{
+ "collected_at": "2026-11-26",
+ "source": "교육·지식 문서 DB의 회고·피드백(2025 하반기 회고, 2026 상반기 회고 응답 27건, 2026 하반기 중간 피드백 응답 21건), 회의록, 세션 본문 인용",
+ "items": [
+  {
+   "id": "FB-01",
+   "source": "2025 하반기 회고",
+   "text": "AgentExecutor 안에서 무슨 일이 일어나는지 모르겠다 / 중간에 사람이 확인하는 단계를 넣을 수 없다",
+   "count": null,
+   "sessions": [
+    "EDU-2025-H2-13"
+   ],
+   "resolved_by": "EDU-2026-H1-08",
+   "evidence": "EDU-2026-H1-08 본문이 이 회고를 인용",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-02",
+   "source": "2025 하반기 회고",
+   "text": "규정 조항 번호로 물으면 못 찾는다",
+   "count": null,
+   "sessions": [
+    "EDU-2025-H2-07"
+   ],
+   "resolved_by": "EDU-2026-H2-06",
+   "evidence": "EDU-2026-H2-06 Hybrid Search 본문",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-03",
+   "source": "2025 하반기 회고",
+   "text": "초반 2주가 환경 세팅에만 쓰여 지루했다",
+   "count": null,
+   "sessions": [
+    "EDU-2025-H2-01",
+    "EDU-2025-H2-02"
+   ],
+   "resolved_by": "EDU-2026-H1-01",
+   "evidence": "EDU-2026-H1-01 본문",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-04",
+   "source": "2026 상반기 회고",
+   "text": "Agent가 멈추지 않을 때 원인을 못 찾겠다",
+   "count": 6,
+   "sessions": [
+    "EDU-2026-H1-08",
+    "EDU-2026-H1-09"
+   ],
+   "resolved_by": "EDU-2026-H2-03",
+   "evidence": "EDU-2026-H2-03 Harness·Loop",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-05",
+   "source": "2026 상반기 회고",
+   "text": "LangGraph가 Tool을 언제 왜 부르는지 안 보인다",
+   "count": 8,
+   "sessions": [
+    "EDU-2026-H1-08",
+    "EDU-2026-H1-09"
+   ],
+   "resolved_by": "EDU-2026-H2-08",
+   "evidence": "EDU-2026-H2-08 본문 '상반기 회고에서 가장 많이 나온 말'",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-06",
+   "source": "2026 상반기 회고",
+   "text": "MCP를 한 번 듣고 끝나서 잊었다",
+   "count": 5,
+   "sessions": [
+    "EDU-2026-H1-11"
+   ],
+   "resolved_by": "EDU-2026-H2-02·04·07·08·16",
+   "evidence": "26H2 MCP 태그 5회",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-07",
+   "source": "2026 상반기 회고",
+   "text": "프롬프트와 컨텍스트 회차가 겹친다",
+   "count": 4,
+   "sessions": [
+    "EDU-2026-H1-05",
+    "EDU-2026-H1-06"
+   ],
+   "resolved_by": "EDU-2026-H2-05",
+   "evidence": "EDU-2026-H2-05 본문",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-08",
+   "source": "2026 상반기 회고",
+   "text": "Docker 회차는 워크숍 준비 외에는 잘 안 쓴다",
+   "count": 4,
+   "sessions": [
+    "EDU-2026-H1-12"
+   ],
+   "resolved_by": "회의록 2026-08-11 (부록으로 이동)",
+   "evidence": "26H2에 Docker 단독 회차 없음",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-09",
+   "source": "2026 상반기 회고",
+   "text": "평가를 만들 때 같이 해 보고 싶다",
+   "count": 5,
+   "sessions": [
+    "EDU-2026-H1-07"
+   ],
+   "resolved_by": "EDU-2026-H2-10",
+   "evidence": "EDU-2026-H2-10 본문",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-10",
+   "source": "2026 하반기 중간 피드백(10/27)",
+   "text": "실습 저장소가 세션 속성에 안 보인다 — 답변: 확인 후 수정 예정",
+   "count": 2,
+   "sessions": [
+    "EDU-2026-H2-06",
+    "EDU-2026-H2-07",
+    "EDU-2026-H2-10"
+   ],
+   "resolved_by": null,
+   "evidence": "11/26 기준 세 세션 실습 저장소 속성 빈칸",
+   "status": "미반영",
+   "type": "메타데이터"
+  },
+  {
+   "id": "FB-11",
+   "source": "2026 하반기 중간 피드백(10/27)",
+   "text": "Reranker가 노트북에서 너무 느리다",
+   "count": null,
+   "sessions": [
+    "EDU-2026-H2-06"
+   ],
+   "resolved_by": "edu-2026h2-context-rag --use-cache",
+   "evidence": "README 옵션",
+   "status": "반영",
+   "type": "내용"
+  },
+  {
+   "id": "FB-12",
+   "source": "2026 하반기 중간 피드백(10/27)",
+   "text": "GraphRAG를 더 깊게 다루면 좋겠다",
+   "count": 8,
+   "sessions": [
+    "EDU-2026-H2-09"
+   ],
+   "resolved_by": null,
+   "evidence": "2027 상반기 반영 여부 판단 필요",
+   "status": "확인 필요",
+   "type": "내용",
+   "topic": "GraphRAG"
+  },
+  {
+   "id": "FB-13",
+   "source": "2026 하반기 중간 피드백(10/27)",
+   "text": "과제 기한을 주말까지 늘려 달라",
+   "count": 5,
+   "sessions": [],
+   "resolved_by": null,
+   "evidence": "유지 결정(다음 회차 준비)",
+   "status": "유지 결정",
+   "type": "운영"
+  }
+ ],
+ "coverage": {
+  "2025 하반기 회고": "2025 하반기 전 회차",
+  "2026 상반기 회고": "2026 상반기 전 회차(응답 27)",
+  "2026 하반기 중간 피드백(10/27)": "2026 하반기 1~7회차(10/22까지, 응답 21)"
+ }
+}

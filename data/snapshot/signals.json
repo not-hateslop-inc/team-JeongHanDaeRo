@@ -1,0 +1,62 @@
+{
+ "collected_at": "2026-11-27",
+ "note": "외부 동향 신호 스냅샷. 시연은 이 파일로 고정한다. pypistats·Thoughtworks Radar 값은 이번 수집 환경에서 직접 조회하지 못해 비워 두었다(c₂ 커버리지에 반영됨). live 갱신은 tools/ 에서 별도로 한다.",
+ "entities": [
+  {
+   "entity": "langchain-agentexecutor",
+   "family": "Agent",
+   "match": ["AgentExecutor", "initialize_agent"],
+   "core": true,
+   "official_replacement": {
+    "status": "replaced",
+    "by": "langchain.agents.create_agent (LangChain 1.0) / LangGraph",
+    "evidence": "LangChain v1에서 레거시 기능은 langchain-classic 패키지로 이동, 에이전트는 create_agent 기준",
+    "url": "https://docs.langchain.com/oss/python/migrate/langchain-v1",
+    "checked": "2026-11-26"
+   }
+  },
+  {
+   "entity": "langchain-0.x",
+   "family": "Agent",
+   "match_requirement": {"package": "langchain", "major_below": 1},
+   "core": false,
+   "official_replacement": {
+    "status": "replaced",
+    "by": "langchain 1.x (2025-10-22 출시, 2.0까지 breaking change 없음 약속)",
+    "evidence": "LangChain & LangGraph 1.0 발표",
+    "url": "https://www.langchain.com/blog/langchain-langgraph-1dot0",
+    "checked": "2026-11-26"
+   }
+  },
+  {
+   "entity": "langgraph-create-react-agent",
+   "family": "Agent",
+   "match": ["create_react_agent"],
+   "core": false,
+   "official_replacement": {
+    "status": "replaced",
+    "by": "langchain.agents.create_agent",
+    "evidence": "LangGraph v1 마이그레이션 가이드",
+    "url": "https://docs.langchain.com/oss/python/migrate/langgraph-v1",
+    "checked": "2026-11-26"
+   }
+  },
+  {
+   "entity": "selenium-for-new-crawlers",
+   "family": "크롤링",
+   "match_requirement": {"package": "selenium"},
+   "core": false,
+   "internal_policy": {
+    "status": "declining",
+    "evidence": "사내 교육 자료 EDU-2026-H1-04: 새로 만드는 수집기는 Playwright를 기본으로 한다",
+    "source": "EDU-2026-H1-04"
+   }
+  }
+ ],
+ "pypistats": {},
+ "radar": {},
+ "emerging_topics": [
+  {"topic": "GraphRAG", "signals": ["26H2 중간 피드백 GraphRAG 기대 8건"], "covered_by": "EDU-2026-H2-09"},
+  {"topic": "MCP", "signals": ["26H1 회고 'MCP 한 번 듣고 잊음' 5건"], "covered_by": "EDU-2026-H2-02·04·07·08·16"}
+ ]
+}
