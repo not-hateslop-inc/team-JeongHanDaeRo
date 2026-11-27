@@ -12,6 +12,24 @@ import os
 from pathlib import Path
 
 
+def _load_dotenv(root: Path) -> None:
+    """저장소 루트의 .env를 읽어 환경변수에 넣는다(이미 설정된 값은 덮지 않음). 추가 패키지 없이 동작."""
+    fp = root / ".env"
+    if not fp.exists():
+        return
+    for line in fp.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        v = v.strip().strip('"').strip("'")
+        if v and not os.getenv(k.strip()):
+            os.environ[k.strip()] = v
+
+
+_load_dotenv(Path(__file__).resolve().parent.parent)
+
+
 class CallLimitExceeded(RuntimeError):
     pass
 
@@ -58,13 +76,13 @@ class LLM:
         if self.provider == "anthropic":
             import anthropic
             client = anthropic.Anthropic(timeout=60, max_retries=2)
-            model = os.getenv("EDURENEW_MODEL", "claude-sonnet-4-5")
+            model = os.getenv("EDURENEW_MODEL") or "claude-sonnet-5-5"
             r = client.messages.create(model=model, max_tokens=max_tokens, temperature=self.cfg["temperature"],
                                        system=system, messages=[{"role": "user", "content": prompt}])
             return "".join(b.text for b in r.content if getattr(b, "type", "") == "text")
         from openai import OpenAI
         client = OpenAI(timeout=60, max_retries=2)
-        model = os.getenv("EDURENEW_MODEL", "gpt-4o-mini")
+        model = os.getenv("EDURENEW_MODEL") or "gpt-4o-mini"
         r = client.chat.completions.create(model=model, temperature=self.cfg["temperature"], max_tokens=max_tokens,
                                            messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}])
         return r.choices[0].message.content or ""
