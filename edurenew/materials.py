@@ -55,13 +55,14 @@ def session_record(cfg: dict, snap: Snapshot, item: dict, links: dict, event_cos
 
 
 DRAFT_WORDS = ("준비 중", "틀만", "작성 예정", "TBD", "추후 작성")
+RELATIVE_WORDS = ("어제", "오늘", "내일", "지난주", "이번 주", "다음 주")  # 이전 반기 시점 표현은 새 반기 자료에 새면 틀린 말이 됨
 SESSION_MINUTES = 120
 
 
 def _clean(text: str) -> str:
     """원문 발췌에서 '준비 중'류 초안 문구가 들어간 문장을 뺀다(자료에 새어 나가지 않게)."""
     parts = re.split(r"(?<=[.!?。])\s+|\n+", text or "")
-    return " ".join(p for p in parts if p.strip() and not any(w in p for w in DRAFT_WORDS)).strip()
+    return " ".join(p for p in parts if p.strip() and not any(w in p for w in DRAFT_WORDS + RELATIVE_WORDS)).strip()
 
 
 def _evidence(snap: Snapshot, item: dict, repo: dict | None, fb: list[dict]) -> str:
@@ -101,6 +102,8 @@ def _template_body(snap: Snapshot, item: dict, record: dict, repo: dict | None, 
     new = not item["source"] or item["action"] == "신규"
     if new:
         why = why or "; ".join(item.get("changes", [])) or "신규 제안 회차 — 담당자 작성 필요"
+    if why and not new:
+        why = f"(이전 버전 본문 발췌 — 날짜·행사는 지난 반기 기준이므로 담당자가 새 반기 일정으로 고침) {why}"
     goals = _goals(item, repo)
     practice = (f"저장소 {record['실습 저장소']} 실습" if record["실습 저장소"] else "실습 저장소 없음 — submissions/{이름}/ 에 작성")
     parts = [{"name": "도입", "minutes": 10, "activity": "왜 이 세션 · 지난 회차 연결"},
