@@ -8,8 +8,8 @@
 - 팀명: 정한대로 (2명)
 - 팀원 1 이름 / GitHub: 이한나 /
 - 팀원 2 이름 / GitHub: 윤정인 /
-- 구현: Python · LangGraph · Streamlit (화면) · Notion/GitHub 사본 쓰기
-- 사용할 AI 모델·API:
+- 구현: Python · LangGraph · Streamlit (화면) · 팀 사본(outputs/) 쓰기
+- 사용할 AI 모델·API: Anthropic Claude 또는 OpenAI API(선택, `EDURENEW_MODEL`로 지정). 키가 없으면 규칙·템플릿 모드로 끝까지 동작
 - 적용할 5기 세션 주제: RAG, Tool Calling, LangGraph(interrupt·조건부 엣지), 컨텍스트 엔지니어링, Harness·Loop Engineering(최대 단계·재시도·종료 조건), 평가·AgentOps
 
 ### 한 문장 소개
@@ -229,6 +229,19 @@ Align = 100 × (1 − 0.6·P_rep′ − 0.4·P_dec)
 - [GitHub 2025 Agent README][gh-old] · [2026 상반기 LangGraph README][gh-h1] · [2026 하반기 Agent Loop README][gh-loop] · [실패 시나리오][gh-failure]
 - 판정 기준 근거: [CIPP 평가 모델](https://en.wikipedia.org/wiki/CIPP_evaluation_model) · [QM Higher Ed Rubric](https://qualitymatters.org/qa-resources/rubric-standards/higher-ed-rubric) · [ROT 콘텐츠](https://www.smashingmagazine.com/2015/06/dealing-with-redundant-out-of-date-trivial-rot-content/) · [지식 반감기](https://en.wikipedia.org/wiki/Half-life_of_knowledge) · [libyears (CHAOSS)](https://chaoss.community/kb/metric-libyears/) · [ATD 콘텐츠 정리](https://www.td.org/atd-blog/spring-cleaning-for-l-d-keeping-updating-or-eliminating-content) · [APM RAG status](https://www.apm.org.uk/blog/rag-status-a-tool-not-a-weapon/)
 - 동향 신호: [LangChain v1 마이그레이션](https://docs.langchain.com/oss/python/migrate/langchain-v1) · [pypistats API](https://pypistats.org/api) · [Thoughtworks Radar](https://www.thoughtworks.com/radar/techniques)
+
+## 14. 구현 반영 업데이트 (11/27, 제출본 이후 변경)
+
+11/26 제출본을 구현하면서 실제 데이터와 맞지 않거나 추가된 부분을 적는다. 위 본문은 제출 당시 그대로 두었다.
+
+- **추가 기능 — 다음 반기 세션·교육 자료 자동 생성:** 2026 하반기 최신 버전을 기준으로 2027 상반기 세션 16개(목요일 슬롯, 5/13 제외)와 회차별 교육 자료 초안(변경 사항에서 만든 학습 목표+통과 기준, 120분 배분표, 과제, OPS-035 체크리스트, 변경 이력)을 만든다. 범위 분리(§10의 '한 주제만 갱신')는 '전 회차 초안 + 수정 회차 심화'로 바꿨다.
+- **등급 정의:** 기존 회차의 수정·보완만 지수에 넣는다. 신규·통합은 노헤슬 결정 안건, 확인 필요(미실시 회차 등)는 판정 보류로 따로 센다. 현재 스냅샷 결과는 **B(0.234)**.
+- **증거 없음 ≠ 0점:** 미실시 회차, 회고가 덮지 않는 기간은 '측정 안 함'. 메타데이터 결함(FB-10 속성 빈칸)은 점수 밖 정비 목록.
+- **재무:** 기준 반기는 '가장 최근에 끝난 반기'(2026-H1)를 자동 선택하고 2026-H2를 비교로 싣는다. 산출서는 기준분/개편 증분/버퍼 3줄. 분류 차이(TXN-2026-H1-001)는 금액이 예산에 연결돼 있어 보류가 아니라 정정 권고. 판정 보류는 산식에 쓰인 행의 증빙·목적 누락만. 현재 결과는 **예산 초과 288,602원**.
+- **시연 정정:** §11 2번의 'LangChain 0.3 실습 수정'은 다음 버전이 있어 '이전 버전 표시', 'Agent Loop 5항목 통과'는 사용 키 표기가 없어 '보완'이 실제 출력이다. 5번 클라이맥스는 EVT-011 행 대신 기준 반기 거래(TXN-2026-H1-002)의 증빙을 검증용으로 빼서 '초과 → 보류'로 바뀌는 것을 보인다. 6번 발행처는 Notion 사본이 아니라 outputs/ 팀 사본이다.
+- **추가 경보:** 워크숍 직전 회차가 OPS-035 필수 항목을 못 지키면 빨강 경보(현재 '미니 해커톤' 타임아웃).
+- **승인·발행:** 승인 기본값 0건, 승인자는 김헤슬·노헤슬. 이헤슬 실행은 전체 열람 검토본(승인 0). 결과 폴더는 사용자·예산·승인별로 분리.
+- **미완료:** 사람 라벨 κ(라벨 미작성), LLM 실호출 결과(개발 환경 키 없음 — 가짜 응답 테스트로 인용 검증만 확인), pypistats·Radar 수집.
 
 [event]: https://royal-voice-d1c.notion.site/1-42375c7c556281e5bed0e853c0abf636
 [edu-home]: https://royal-voice-d1c.notion.site/84d75c7c556282498ed30197762ede99
