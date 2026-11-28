@@ -138,3 +138,21 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 HANDOFF.md와 CLAUDE.md를 읽고 현재 상태를 확인해 줘. pytest가 29 passed인지, run --approve all 결과가 HANDOFF 3절과 같은지 본 다음,
 7절 A(노션 연동)부터 시작하자. 노션 사본 주소는 <URL>이고 토큰은 .env에 넣어 뒀어.
 ```
+
+## 11. 로컬에서 직접 추가할 파일 (웹 업로드 도구가 막은 2개)
+`.mcp.json` (Claude Code가 EduRenew MCP 서버를 자동 등록):
+```json
+{
+  "mcpServers": {
+    "edurenew": { "command": "python", "args": ["-m", "edurenew.mcp_server"] }
+  }
+}
+```
+`.env.example` (키 이름만, 값은 비움):
+```
+ANTHROPIC_API_KEY=
+OPENAI_API_KEY=
+EDURENEW_MODEL=
+NOTION_TOKEN=
+GITHUB_TOKEN=
+```
