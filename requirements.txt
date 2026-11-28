@@ -6,3 +6,5 @@ pytest>=8.0
 # LLM 모드(선택): 둘 중 하나와 API 키(.env)
 # anthropic>=0.40
 # openai>=1.60,<3
+# MCP 서버(선택): python -m edurenew.mcp_server
+# mcp>=2

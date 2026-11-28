@@ -54,3 +54,43 @@ llm:
   temperature: 0
   recursion_limit: 25
   cache_dir: ".cache/llm"
+
+notion:
+  # 노션에서 바로 돌리기 — 해커톤 원본이 아니라 팀 워크스페이스에 '복제한' 사본 주소를 넣는다.
+  # 토큰은 .env 의 NOTION_TOKEN (내부 integration, 사본 페이지에 연결해야 보임)
+  sessions_db: ""            # 복제한 '정기 교육 세션' DB 주소 또는 ID
+  target_db: ""              # 2027 세션을 쓸 DB (비우면 sessions_db에 행 추가)
+  original_ids: ["42375c7c556281e5bed0e853c0abf636"]   # 해커톤 원본(과제 페이지) — 여기에 쓰기 시도하면 거부
+  api_version: "2022-06-28"
+  allow_write: false         # true 로 바꾸고 --publish-notion 을 줘야 노션에 씀
+  read_bodies: true          # 페이지 본문 전체를 읽음(스냅샷은 발췌)
+  body_depth: 2
+  comment_judgements: true   # '이전 버전 표시'·'수정' 회차에 판정 근거 댓글
+  property_map: {}           # 사본 속성 이름이 다르면 덮어쓰기. 기본: edurenew/notion_source.py DEFAULT_MAP
+
+trends:
+  # AI 동향 수집(tools/trend_collector.py) — 공식 출처만. 결과: data/live/trends.json → run --trends 로 반영
+  github_repos: [langchain-ai/langchain, langchain-ai/langgraph, anthropics/anthropic-sdk-python,
+                 openai/openai-python, modelcontextprotocol/python-sdk, huggingface/transformers]
+  releases_per_repo: 5
+  pypi_packages: [langchain, langgraph, langchain-core, anthropic, openai, mcp, transformers, peft]
+  pages:                          # 공식 마이그레이션 가이드(원문 마크다운) — GitHub 원본 저장소
+    - https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md
+    - https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx
+    - https://raw.githubusercontent.com/langchain-ai/langchain/master/libs/langchain_v1/README.md
+  min_sources: 2                  # 서로 다른 출처 2곳 이상에서 나와야 '신규 주제'
+  family_by_source:
+    "github:huggingface/transformers": 학습·튜닝
+    "pypi:transformers": 학습·튜닝
+    "pypi:peft": 학습·튜닝
+    "github:modelcontextprotocol/python-sdk": MCP
+    "pypi:mcp": MCP
+  watch_topics:                   # 감시 주제 → 다루는 회차에 '최신 동향 반영', 없으면 '신규 제안 후보'
+    GraphRAG: [GraphRAG, graph rag, knowledge graph]
+    MCP: [Model Context Protocol, MCP server]
+    A2A·멀티 에이전트: [A2A, agent-to-agent, multi-agent]
+    컨텍스트 엔지니어링: [context engineering, context window management]
+    구조화 출력: [structured output, response_format, json schema]
+    에이전트 평가: [agent evaluation, evals, LLM-as-a-judge]
+    Computer Use·브라우저 에이전트: [computer use, browser agent]
+    에이전트 스킬: [agent skills, skills]

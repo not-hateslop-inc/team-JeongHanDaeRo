@@ -8,10 +8,14 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙이다. 배경�
 ## 자주 쓰는 명령
 ```bash
 pip install -r requirements.txt            # LLM 모드면 pip install anthropic 추가
-python -m pytest -q                        # 현재 18 passed — 작업 전후 항상 실행
+python -m pytest -q                        # 현재 29 passed — 작업 전후 항상 실행
 python -m edurenew run --approve all       # 기대: 등급 B (0.234) · 예산 초과 288,602원 · 승인 12건
 python -m edurenew run --approve all --inject-missing-evidence TXN-2026-H1-002   # 예산만 '보류'
 python -m edurenew run --user 이헤슬        # 승인 0건(검토본)
+python -m edurenew run --trends data/live/trends.json --approve all   # 동향 반영
+python -m edurenew run --source notion --approve all                  # 노션 사본(NOTION_TOKEN, notion.sessions_db)
+python tools/trend_collector.py                                       # 동향 수집(인터넷)
+python -m edurenew.mcp_server                                         # MCP 서버
 streamlit run app.py
 ```
 
@@ -40,7 +44,10 @@ streamlit run app.py
 | `edurenew/graph.py` | LangGraph 7노드 + interrupt 승인 |
 | `edurenew/publish.py`, `report.py` | outputs/run-…/ 발행, 리포트 |
 | `edurenew/__main__.py`, `app.py` | CLI, Streamlit |
-| `tests/test_pipeline.py` | 회귀·실패 경로 18개 |
+| `edurenew/notion_api.py`·`notion_source.py`·`notion_sink.py` | 노션 공식 API 클라이언트, 사본 읽기(`--source notion`), 승인분 쓰기(`--publish-notion`) |
+| `edurenew/trends.py`, `tools/trend_collector.py` | 공식 출처 동향 수집·추출, 2차 점수 병합, 커리큘럼·자료 반영 |
+| `edurenew/mcp_server.py`, `.mcp.json` | MCP 도구 노출 |
+| `tests/` | 파이프라인·노션(가짜 응답)·동향(픽스처)·MCP 29개 |
 
 ## Git
 - 작업 브랜치: `feat/edurenew-agent` (PR #1 → `main`). `main`에 직접 커밋하지 않는다.

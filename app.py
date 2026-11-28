@@ -24,13 +24,23 @@ with st.sidebar:
     user = st.selectbox("실행 사용자(회계 열람 권한)", ["김헤슬", "이헤슬", "박헤슬", "노헤슬"], index=0)
     budget = st.number_input("2027 상반기 정기 교육 API 예산(원, 0이면 최근 편성액)", min_value=0, step=10000, value=0)
     inject = st.text_input("검증용: 증빙 제거할 거래 ID(쉼표)", "")
+    source = st.radio("세션 데이터", ["snapshot", "notion"], horizontal=True,
+                      help="notion: 복제한 노션 사본에서 바로 읽기(NOTION_TOKEN, config notion.sessions_db 필요)")
+    from pathlib import Path as _P
+    _tf = _P(__file__).parent / "data" / "live" / "trends.json"
+    use_trends = st.checkbox("AI 동향 수집본 반영 (data/live/trends.json)", value=False, disabled=not _tf.exists())
     run = st.button("점검 실행", type="primary")
 
 if run:
     g = build_graph()
-    conf = {"configurable": {"thread_id": f"ui-{user}-{budget}-{inject}"}, "recursion_limit": cfg["llm"]["recursion_limit"]}
+    conf = {"configurable": {"thread_id": f"ui-{user}-{budget}-{inject}-{source}-{use_trends}"}, "recursion_limit": cfg["llm"]["recursion_limit"]}
     inj = {"drop_evidence": [x.strip() for x in inject.split(",") if x.strip()]} if inject else None
-    res = g.invoke({"cfg": cfg, "user": user, "inject": inj, "budget_input": budget or None}, conf)
+    try:
+        res = g.invoke({"cfg": cfg, "user": user, "inject": inj, "budget_input": budget or None, "source": source,
+                        "trends": str(_tf) if use_trends else None}, conf)
+    except Exception as e:
+        st.error(f"실행 실패: {e} — 노션 모드라면 토큰·사본 주소를 확인하거나 snapshot으로 실행하세요")
+        st.stop()
     st.session_state.update(graph=g, conf=conf, pending=res.get("__interrupt__"))
 
 if "graph" not in st.session_state:
