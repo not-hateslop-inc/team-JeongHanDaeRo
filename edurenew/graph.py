@@ -18,6 +18,7 @@ from langgraph.types import Command, interrupt
 from . import curriculum as cur_mod
 from . import finance, links as links_mod, materials, scoring, validate
 from .llm import LLM, CallLimitExceeded
+from . import trends as trends_mod
 from .snapshot import ROOT, load_snapshot
 
 
@@ -49,6 +50,10 @@ class State(TypedDict, total=False):
     reject_notes: dict
     approval: dict
     trace: list
+    trend_summary: dict
+    source: str
+    trends: str
+    notion_client_key: str
     llm_judgement: dict
 
 
@@ -67,8 +72,12 @@ def _get_llm(state: State) -> LLM:
     return _llm[key]
 
 
+_notion_clients: dict = {}  # 테스트용 가짜 노션 클라이언트 주입
+
+
 def load_node(state: State) -> State:
-    snap = load_snapshot(state["cfg"], state.get("inject"))
+    snap = load_snapshot(state["cfg"], state.get("inject"), state.get("source") or "snapshot", state.get("trends"),
+                         _notion_clients.get(state.get("notion_client_key")))
     _snaps[snap.digest] = snap
     return {"digest": snap.digest, "notes": list(snap.notes), "attempts": 0, "reject_notes": {},
             "llm_mode": LLM._detect()}
@@ -97,13 +106,17 @@ def score_node(state: State) -> State:
 def budget_events_node(state: State) -> State:
     cfg, snap, user = state["cfg"], _snap(state), state["user"]
     curr = cur_mod.build_curriculum(cfg, snap, state["scores"], state["links"])
+    curr = trends_mod.apply_to_curriculum(curr, snap, state["scores"])
     bud = finance.budget_plan(snap, cfg, curr["sessions"], user, state.get("budget_input"))
     vis = finance.visible_depts(snap, user)
     issues = [i for i in finance.data_quality(snap) if vis is None or i["dept"] in vis]
     return {"curriculum": curr, "budget": bud, "grade": cur_mod.grade(cfg, curr),
             "alerts": cur_mod.execution_alerts(curr, bud), "fin_issues": issues,
             "visible_scope": "전체" if vis is None else ", ".join(sorted(vis)) + " (POL-003·004)",
-            "event_costs": finance.event_costs(snap, user)}
+            "event_costs": finance.event_costs(snap, user),
+            "trend_summary": {"live": snap.signals.get("live"), "applied": curr.get("trend_applied", []),
+                              "proposals": curr.get("trend_proposals", []),
+                              "entities": [e["entity"] for e in snap.signals["entities"] if e["entity"].startswith("live:")]}}
 
 
 def renew_node(state: State) -> State:

@@ -58,6 +58,20 @@ def render_report(state: dict) -> str:
     L += ["", "### 행사 정렬 검사 (2027 상반기 행사 일정은 가정값 — 운영·기획부 확인 필요)", ""]
     for a in cur["alignment"]:
         L.append(f"- {a['event']} ({a['date']}): 직전 회차 '{a['session']}' → {a['status']} {a.get('note', '')}")
+    ts = s.get("trend_summary") or {}
+    L += ["", "### AI 동향 반영 (공식 출처 자동 수집)", ""]
+    if not ts.get("live"):
+        L.append("- 이번 실행은 동향 수집본 없이 실행(스냅샷 신호만). 수집: `python tools/trend_collector.py` → `run --trends data/live/trends.json`")
+    else:
+        lv = ts["live"]
+        L.append(f"- 수집일 {lv.get('collected_at')} · 출처 {len(lv.get('sources', []))}곳 · 새 기술 신호 {len(ts.get('entities', []))}건")
+        if ts.get("entities"):
+            L.append("- 새 기술 신호(2차 점수 근거): " + ", ".join(e.replace("live:", "") for e in ts["entities"][:12]))
+        L += ["", "| 신규 주제 | 반영한 2027 회차 |", "| --- | --- |"]
+        for a in ts.get("applied", []):
+            L.append(f"| {a['topic']} | {a['new_id']} {a['session']} (최신 동향 반영 절 추가) |")
+        for p in ts.get("proposals", []):
+            L.append(f"| {p['topic']} | 없음 → **신규 제안 후보**(노헤슬 안건): {', '.join(p['urls'][:2])} |")
     L += ["", "## 3. 재무 연결 — 개편 필요 예산 산출서 (이헤슬 전달용)", ""]
     if bud.get("lines"):
         L += [f"- 기준 실적: {bud['basis_half']}(가장 최근에 끝난 반기) {_won(bud['basis_amount'])} ÷ {bud['basis_sessions']}회 = 회차당 {_won(bud['per_session'])}", "",

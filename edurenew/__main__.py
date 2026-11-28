@@ -22,6 +22,10 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--budget", type=int, default=None, help="2027 상반기 정기 교육 API 예산(원). 없으면 최근 편성액")
     run.add_argument("--user", default=None, help="실행 사용자(회계 열람 권한 판정). 기본: config.yaml")
     run.add_argument("--inject-missing-evidence", action="append", default=[], help="검증용: 해당 거래의 증빙을 제거하고 실행")
+    run.add_argument("--source", choices=["snapshot", "notion"], default="snapshot",
+                     help="snapshot(고정본, 기본) | notion(복제한 노션 사본에서 세션·본문을 바로 읽음, NOTION_TOKEN 필요)")
+    run.add_argument("--trends", default=None, help="tools/trend_collector.py 결과 파일(예: data/live/trends.json) — 2차 점수·자료에 반영")
+    run.add_argument("--publish-notion", action="store_true", help="승인된 결과를 노션 사본에 쓰기(config notion.allow_write 필요)")
     run.add_argument("--json", action="store_true", help="요약을 JSON으로 출력")
     args = ap.parse_args(argv)
 
@@ -30,7 +34,14 @@ def main(argv: list[str] | None = None) -> int:
     inject = {"drop_evidence": args.inject_missing_evidence} if args.inject_missing_evidence else None
     graph = build_graph()
     conf = {"configurable": {"thread_id": "edurenew"}, "recursion_limit": cfg["llm"]["recursion_limit"]}
-    result = graph.invoke({"cfg": cfg, "user": user, "inject": inject, "budget_input": args.budget}, conf)
+    try:
+        result = graph.invoke({"cfg": cfg, "user": user, "inject": inject, "budget_input": args.budget,
+                               "source": args.source, "trends": args.trends}, conf)
+    except Exception as e:  # 노션 토큰·주소 문제는 메시지만 보이고 끝낸다(시연 중 스택트레이스 방지)
+        if args.source == "notion" or args.trends:
+            print(f"오류: {e}\n→ 스냅샷 모드로 다시 실행: python -m edurenew run --approve {args.approve}", file=sys.stderr)
+            return 3
+        raise
 
     reject = {}
     for r in args.reject:
@@ -78,12 +89,23 @@ def main(argv: list[str] | None = None) -> int:
 
     state = graph.get_state(conf).values
     out = publish(state)
+    notion_result = None
+    if args.publish_notion:
+        from .notion_sink import publish_to_notion
+        try:
+            notion_result = publish_to_notion(cfg, state)
+            (out / "notion_publish.json").write_text(json.dumps(notion_result, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception as e:
+            notion_result = {"error": str(e)}
+            print(f"노션 쓰기 실패(결과는 {out}에 있음): {e}", file=sys.stderr)
     summ = {"run_dir": str(out), "grade": state["grade"]["grade"], "index": state["grade"]["index"],
             "actions": state["action_counts"], "alerts": state["alerts"], "budget": state["budget"]["fit_label"],
             "approved": len(state.get("approval", {}).get("approved", [])), "needs_review": state.get("needs_review", []),
-            "link_recall": state["link_acc"]["recall"], "llm_mode": state["llm_mode"]}
+            "link_recall": state["link_acc"]["recall"], "llm_mode": state["llm_mode"], "source": args.source,
+            "trends": state.get("trend_summary"), "notion": notion_result}
     print(json.dumps(summ, ensure_ascii=False, indent=1) if args.json else
-          f"\n완료: {out}\n등급 {summ['grade']} ({summ['index']}) · 판정 {summ['actions']} · 예산 {summ['budget']} · 승인 {summ['approved']}건")
+          f"\n완료: {out}\n등급 {summ['grade']} ({summ['index']}) · 판정 {summ['actions']} · 예산 {summ['budget']} · 승인 {summ['approved']}건"
+          + (f"\n노션: {notion_result}" if notion_result else ""))
     return 0
 
 

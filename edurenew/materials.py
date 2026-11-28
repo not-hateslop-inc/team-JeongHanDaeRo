@@ -59,6 +59,13 @@ RELATIVE_WORDS = ("어제", "오늘", "내일", "지난주", "이번 주", "다�
 SESSION_MINUTES = 120
 
 
+def _why_section(text: str, limit: int = 600) -> str:
+    """본문 전문(노션 모드)이면 '왜 이 세션' 절만 쓴다. 발췌(스냅샷)면 그대로."""
+    m = re.search(r"##\s*왜[^\n]*\n(.*?)(?=\n##|\Z)", text or "", re.S)
+    body = m.group(1) if m else (text or "")
+    return body[:limit]
+
+
 def _clean(text: str) -> str:
     """원문 발췌에서 '준비 중'류 초안 문구가 들어간 문장을 뺀다(자료에 새어 나가지 않게)."""
     parts = re.split(r"(?<=[.!?。])\s+|\n+", text or "")
@@ -66,7 +73,7 @@ def _clean(text: str) -> str:
 
 
 def _evidence(snap: Snapshot, item: dict, repo: dict | None, fb: list[dict]) -> str:
-    why = _clean(snap.context.get(item["source"] or "", ""))
+    why = _clean(_why_section(snap.context.get(item["source"] or "", "")))
     return "\n".join([why, (repo or {}).get("readme", "")[:1500], *[f["text"] for f in fb], *item.get("changes", [])])
 
 
@@ -98,7 +105,7 @@ def _llm_body(llm: LLM, item: dict, record: dict, evidence: str, reject_note: st
 
 def _template_body(snap: Snapshot, item: dict, record: dict, repo: dict | None, fb: list[dict]) -> dict:
     src = snap.session(item["source"]) if item["source"] else None
-    why = _clean(snap.context.get(item["source"] or "", ""))
+    why = _clean(_why_section(snap.context.get(item["source"] or "", "")))
     new = not item["source"] or item["action"] == "신규"
     if new:
         why = why or "; ".join(item.get("changes", [])) or "신규 제안 회차 — 담당자 작성 필요"
@@ -170,6 +177,12 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
         tail += ["## 실습 안전장치 (OPS-035)", "", *(f"- [ ] {c}" for c in OPS035_CHECKLIST), ""]
     elif is_api:
         tail += ["## 실습 안전장치 (OPS-035 중 API 호출 항목)", "", *(f"- [ ] {c}" for c in (OPS035_CHECKLIST[1], OPS035_CHECKLIST[2], OPS035_CHECKLIST[4])), ""]
+    if item.get("trend_topics"):
+        tail += ["## 최신 동향 반영 (공식 출처 자동 수집)", ""]
+        for t in item["trend_topics"]:
+            tail.append(f"- **{t['topic']}** — " + ", ".join(t["urls"]))
+            tail += [f"  - 근거: \"{q[:160]}\"" for q in t.get("quotes", [])]
+        tail.append("")
     tail += ["## 비용이 드는 요소", "",
              ("- LLM API 호출(정기 교육용 키) — 반복 호출 주의, 금액은 재무 기록 참조 ID로 확인" if item.get("llm_heavy") else "- 특별한 유료 호출 없음"),
              "- 교재 인쇄·실습 준비물 — 교육 운영비 예산 기록 참조", ""]
@@ -188,6 +201,9 @@ def _goals(item: dict, repo: dict | None) -> list[str]:
             g.append("외부 API 호출에 timeout을 넣고, 응답 지연 시 실행이 멈추는 것을 확인한다 ← " + ch[:40])
         elif "키 표기" in ch:
             g.append("실습 코드에 사용 키(정기 교육용/행사용)를 표기하고 .env.example로만 공유한다 ← " + ch[:40])
+        elif ch.startswith("최신 동향 반영"):
+            topic = ch.split(":", 1)[1].split("—")[0].strip()
+            g.append(f"최신 동향 '{topic}'를 반영한 예제 1개를 실행하고 기존 방식과 차이를 설명한다 ← 공식 출처")
         elif "GraphRAG" in ch:
             g.append("GraphRAG로 관계 질의 1개를 풀고 일반 RAG와 답을 비교한다 ← " + ch[:40])
         elif "직전 회차" in ch or "리허설" in ch:
@@ -216,6 +232,8 @@ def _goals(item: dict, repo: dict | None) -> list[str]:
 
 def _criterion(goal: str) -> str:
     """목표 문장에서 확인 가능한 통과 기준 한 줄을 만든다(규칙)."""
+    if goal.startswith("최신 동향"):
+        return "예제 실행 결과와 '기존 방식 대비 달라진 점' 3줄을 제출했다"
     if "사전 점검" in goal:
         return "행사 전날까지 점검 목록 항목이 모두 체크돼 있다"
     if "timeout" in goal:

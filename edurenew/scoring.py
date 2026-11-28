@@ -231,7 +231,7 @@ def score_all(cfg: dict, snap: Snapshot, llm_judgement: dict | None = None) -> l
         results.append({
             "edu_id": s["edu_id"], "title": s["title"], "half": s["half"], "date": s["date"], "status": s["status"],
             "families": s["families"], "repo": s.get("repo"), "next": s.get("next", []), "post": s.get("post", []),
-            "gates": {"migration": g_mig, "ops035": g_ops}, "repo_flags": (repo or {}).get("flags", {}),
+            "gates": {"migration": g_mig, "ops035": g_ops}, "repo_flags": (repo or {}).get("flags", {}), "notion_page_id": s.get("notion_page_id"), "notion_url": s.get("notion_url"),
             "dims": dims, "why": {"D1": why1, "D2": why2, "D3": why3, "D4": harm, "D5": why5},
             "maintenance": meta, "coverage": round(cov, 2), "health": health,
             "align": align, "align_why": why_al, "w": round(w, 3), "sort": sort_val,
