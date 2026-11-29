@@ -21,6 +21,7 @@ class FakeNotion:
         self.db_id = "11111111-2222-3333-4444-555555555555"
         self.pid = {s["edu_id"]: s["notion_page_id"] for s in sessions}
         self.pages, self.blocks, self.comments, self.writes = {}, {}, {}, []
+        self.extra_schema = {}
         for s in sessions:
             s = {**s, **(edits or {}).get(s["edu_id"], {})}
             rel = lambda k: {"type": "relation", "relation": [{"id": self.pid[x]} for x in s[k] if x in self.pid]}
@@ -53,13 +54,19 @@ class FakeNotion:
             items = list(self.pages.values())
             return {"results": items, "has_more": False}
         if path.startswith("/databases/"):
-            return {"properties": {k: {"type": v["type"]} for k, v in next(iter(self.pages.values()))["properties"].items()}}
+            if method == "PATCH":
+                self.extra_schema.update({k: {"type": next(iter(v)), **v} for k, v in body["properties"].items()})
+            return {"properties": {**{k: {"type": v["type"]} for k, v in next(iter(self.pages.values()))["properties"].items()}, **self.extra_schema}}
         if path.startswith("/blocks/") and "/children" in path and method == "GET":
             return {"results": self.blocks.get(path.split("/")[2], []), "has_more": False}
         if path.startswith("/comments") and method == "GET":
             pid = path.split("block_id=")[1]
             return {"results": [{"rich_text": _t(c)} for c in self.comments.get(pid, [])]}
         self.writes.append((method, path, body))
+        if path.startswith("/pages/") and method == "PATCH":
+            self.pages[path.split("/")[2]]["properties"].update(
+                {k: {"type": next(iter(v)), **v} for k, v in body["properties"].items()})
+            return {}
         if path == "/pages" and method == "POST":
             new = str(uuid.uuid4())
             props = {k: {"type": list(v.keys())[0], **v} for k, v in body["properties"].items()}
