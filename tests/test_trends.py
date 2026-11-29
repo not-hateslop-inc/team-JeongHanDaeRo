@@ -91,3 +91,19 @@ def test_llm_extraction_rejects_fabricated_quotes():
     items = collect(cfg_t(), fetch=fake_fetch)
     ents, _, logs = extract_llm(items[:1], cfg_t(), Fake())
     assert [e["entity"] for e in ents] == ["live:FastMCP"] and logs[0]["accepted"] == 1
+
+
+def test_rule_extraction_drops_known_false_positives():
+    """11/29 실수집본에서 나온 오탐 패턴(합성 문장으로 재현)."""
+    from edurenew.trends import extract_rule
+    text = ("* Remove the GitHub API cache-bust from the docker images (#49351) by @someone\n"
+            "* Remove no_grad decorator on all _init_weights (#50831) by @someone\n"
+            "**Two new `DeprecationWarning`s** (#3431, #3451)\n"
+            "`modeling_attn_mask_utils.py` has been removed.\n"
+            "The old `mcp.shared.version` module was removed.\n"
+            "### Cache renaming: `past_key_values` → `cache` (#50585)\n")
+    ents = {e["entity"]: e for e in extract_rule([{"source": "github:x/y", "url": "https://example.test/r", "text": text}], CFG)}
+    assert not {"live:GitHub", "live:no_grad", "live:DeprecationWarning"} & set(ents)   # PR 줄·경고 클래스
+    assert ents["live:modeling_attn_mask_utils.py"]["match"] == ["modeling_attn_mask_utils.py"]  # 'py'로 잘리지 않음
+    assert ents["live:mcp.shared.version"]["match"] == ["mcp.shared.version"]
+    assert ents["live:past_key_values"]["official_replacement"]["by"] == "cache"         # 대체가 있는 PR 줄은 유지

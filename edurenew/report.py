@@ -67,7 +67,7 @@ def render_report(state: dict) -> str:
         L.append(f"- 수집일 {lv.get('collected_at')} · 출처 {len(lv.get('sources', []))}곳 · 새 기술 신호 {len(ts.get('entities', []))}건")
         if ts.get("entities"):
             L.append("- 새 기술 신호(2차 점수 근거): " + ", ".join(e.replace("live:", "") for e in ts["entities"][:12]))
-        L += ["", "| 신규 주제 | 반영한 2027 회차 |", "| --- | --- |"]
+        L += ["", "| 신규 주제·기술 신호 | 반영한 2027 회차 |", "| --- | --- |"]
         for a in ts.get("applied", []):
             L.append(f"| {a['topic']} | {a['new_id']} {a['session']} (최신 동향 반영 절 추가) |")
         for p in ts.get("proposals", []):

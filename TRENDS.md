@@ -94,13 +94,18 @@ python -m pytest -q tests/test_trends.py
  "llm_validation": [{"url": "...", "accepted": 1, "proposed": 2}]}
 ```
 
-## 6. 현재 수집본 (`data/live/trends.json`, 2026-11-28)
+## 6. 현재 수집본 (`data/live/trends.json`, 2026-11-29 수집 · 수집일 표기 2026-12-03)
 
-- 성공 11곳: PyPI 8개 + 공식 문서 원문 3개
-- **실패**: GitHub releases API 6곳 전부(개발 환경 프록시 403) → 릴리스 노트가 빠져 있다.
-- 기술 신호 15건. 주요 신호: `FastMCP → MCPServer`, `streamablehttp_client`, `McpError`, `get_context`, `create_react_agent`(기존 신호에 근거만 추가) 등
+- 성공 17곳(항목 41건): GitHub 릴리스 6개 저장소 × 5건 + PyPI 8개 + 공식 문서 원문 3개. 실패 0건
+- 기술 신호 18건. 주요 신호: `FastMCP → MCPServer`, `McpError → MCPError`, `RequestParams.Meta → RequestParamsMeta`, `past_key_values → cache`(transformers), `create_react_agent → create_agent`
 - 신규 주제 1건: 구조화 출력 (다루는 2027 회차 없음 → 신규 제안 후보)
-- 점수 영향: `FastMCP` 신호가 EDU-2026-H1-11·12(MCP 실습)의 2차 점수 근거로 잡혔다(Align 40). 두 회차 모두 2027 초안의 기반 회차가 아니라서 2027 자료는 바뀌지 않았다.
+- 점수 영향: 등급 B 0.234로 동향 없는 실행과 같다. `FastMCP`가 H1-11·12의 2차 점수 근거로 잡히지만 2027 기반 회차가 아니다.
+- 11/29 오탐 정리(§8-3): 첫 재수집에서 신호 29건 중 11건이 오탐이었다. 그대로 두면 2027 회차 10개가 보완으로 바뀌고 등급 지수가 0.32로 올랐다.
+  - PR 목록 줄(`* Remove … (#123) by @x`)의 remove는 내부 정리 → 대체 대상이 없으면 버림 (`GitHub`, `no_grad`, `hf_token` 등)
+  - 파이썬 경고 클래스·서비스 이름은 `STOP` (`DeprecationWarning`, `GitHub`)
+  - 점 심볼의 끝 조각이 한 단어면 전체로 매칭 (`modeling_attn_mask_utils.py`가 `py`로 잘려 모든 회차에 걸리던 문제)
+  - 회귀 테스트: `tests/test_trends.py::test_rule_extraction_drops_known_false_positives`
+- macOS python.org 파이썬에서 `CERTIFICATE_VERIFY_FAILED`가 나면 `SSL_CERT_FILE=$(python -m certifi)`를 붙여 실행한다.
 
 ## 7. 알려진 한계
 

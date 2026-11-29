@@ -24,7 +24,14 @@ DEPREC_RE = re.compile(r"(\bdeprecat\w*|\bremoved?\b|\breplaced by\b|\bno longer
 BY_RE = re.compile(r"(?:in favou?r of|use|replaced by|migrate to|switch to|renamed to|→)\s+`?([A-Za-z_][\w.()]{2,})`?", re.I)
 SYM_RE = re.compile(r"`([A-Za-z_][\w.]{2,})(?:\(\))?`|\b([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+|[a-z]+_[a-z_]+)\b")
 STOP = {"await", "async", "import", "return", "self", "None", "True", "False", "print", "the", "this", "that", "support", "version", "python", "package", "feature", "features", "and", "for", "argument",
-        "parameter", "parameters", "method", "methods", "function", "functions", "class", "classes", "module", "api"}
+        "parameter", "parameters", "method", "methods", "function", "functions", "class", "classes", "module", "api",
+        "github", "deprecationwarning", "futurewarning", "userwarning"}  # 서비스 이름·파이썬 경고 클래스는 대체된 API가 아님
+PR_LINE_RE = re.compile(r"\(#\d+(?:,\s*#\d+)*\)")  # 릴리스 노트의 PR 목록 줄 "* Remove ... (#123) by @x"
+
+
+def _is_symbol(s: str) -> bool:
+    """여러 단어로 된 코드 심볼(대문자 전환·밑줄·점)인지. 한 단어는 다른 글에도 흔해 감점 근거로 쓰지 않는다."""
+    return bool(re.search(r"[a-z][A-Z]|_|\.", s))
 
 
 # ---------------- 수집 ----------------
@@ -102,11 +109,13 @@ def extract_rule(items: list[dict], cfg: dict) -> list[dict]:
                 continue
             bym = BY_RE.search(sent)
             by = bym.group(1).strip("`.") if bym else None
+            if PR_LINE_RE.search(sent) and not by:
+                continue  # 대체 대상이 없는 PR 줄의 remove는 내부 정리(리팩터링·문서 수정)라 API 중단 근거가 아님
             for m in SYM_RE.finditer(sent):
                 sym = (m.group(1) or m.group(2) or "").strip("`.")
                 if not sym or sym == by or sym.lower() in STOP or len(sym) < 4:
                     continue
-                if not re.search(r"[a-z][A-Z]|_|\.", sym):
+                if not _is_symbol(sym):
                     continue  # 한 단어(Context, prompt, httpx)는 다른 글에도 흔해 2차 감점 근거로 쓰지 않음
                 if bym and m.start() > bym.start():
                     continue  # 대체 대상 뒤쪽 심볼은 '새 것'
@@ -115,8 +124,9 @@ def extract_rule(items: list[dict], cfg: dict) -> list[dict]:
                     break
                 seen.add(key)
                 quote = sent.strip()[:300]
+                last = sym.split(".")[-1]  # mcp.types → types, utils.py → py 처럼 끝 조각이 한 단어면 전체로 매칭
                 out.append({
-                    "entity": f"live:{sym}", "family": fam_by_pkg.get(it["source"], "Agent"), "match": [sym.split(".")[-1]],
+                    "entity": f"live:{sym}", "family": fam_by_pkg.get(it["source"], "Agent"), "match": [last if _is_symbol(last) else sym],
                     "core": False,
                     "official_replacement": {"status": "deprecated", "by": by or "공식 문서 참조", "evidence": quote,
                                              "url": it["url"], "checked": today},
