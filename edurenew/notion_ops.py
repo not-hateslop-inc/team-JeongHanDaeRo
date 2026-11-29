@@ -133,6 +133,29 @@ def ensure_link_props(client: NotionClient, sessions_db: str, events_db: str, op
         client.update_database(sessions_db, add)
 
 
+def ensure_verdict_props(client: NotionClient, sessions_db: str, target_db: str) -> None:
+    """판정 표시용 열만 추가한다. 사람이 편집하는 검토 완료 값은 쓰지 않는다."""
+    from .notion_api import NotionError, notion_id
+    wanted = {
+        "판정": {"select": {}}, "업데이트 필요": {"checkbox": {}},
+        "고칠 곳": {"rich_text": {}}, "검토 완료": {"checkbox": {}},
+        "새 버전(2027 초안)": {"relation": {"database_id": target_db,
+            "type": "single_property", "single_property": {}}},
+    }
+    have = client.retrieve_database(sessions_db).get("properties", {})
+    for name, spec in wanted.items():
+        if name not in have:
+            continue
+        prop = have[name]
+        if prop.get("type") != next(iter(spec)):
+            raise NotionError(f"판정 속성 형식 불일치: {name}")
+        if name == "새 버전(2027 초안)" and notion_id(prop["relation"]["database_id"]) != notion_id(target_db):
+            raise NotionError("새 버전(2027 초안) relation의 대상 DB가 다릅니다")
+    add = {k: v for k, v in wanted.items() if k not in have}
+    if add:
+        client.update_database(sessions_db, add)
+
+
 def link_values(evts: list[str], opss: list[str], costs: list[str], evt_page: dict, ops_page: dict) -> dict:
     return {"관련 행사": {"relation": [{"id": evt_page[x]} for x in sorted(set(evts)) if x in evt_page]},
             "근거 운영 문서": {"relation": [{"id": ops_page[x]} for x in sorted(set(opss)) if x in ops_page]},

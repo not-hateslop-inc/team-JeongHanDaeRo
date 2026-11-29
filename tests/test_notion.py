@@ -72,8 +72,13 @@ def test_publish_guards():
         publish_to_notion(ncfg(), st, NotionClient(transport=fake))
     with pytest.raises(NotionError, match="원본"):
         publish_to_notion(ncfg(allow_write=True, target_db="42375c7c556281e5bed0e853c0abf636"), st, NotionClient(transport=fake))
+    with pytest.raises(NotionError, match="원본"):
+        publish_to_notion(ncfg(allow_write=True, sessions_db="42375c7c556281e5bed0e853c0abf636",
+                              target_db="11111111222233334444555555555555"), st, NotionClient(transport=fake))
     none = run(ncfg(allow_write=True), FakeNotion(), approve=[])
-    assert "승인 0건" in publish_to_notion(ncfg(allow_write=True), none, NotionClient(transport=fake))["skipped"]
+    fresh = FakeNotion()
+    assert "승인 0건" in publish_to_notion(ncfg(allow_write=True), none, NotionClient(transport=fresh))["skipped"]
+    assert not fresh.writes and not fresh.extra_schema
 
 
 def test_ids_and_blocks():
@@ -127,9 +132,12 @@ class BootstrapNotion:
                 [{**x, "plain_text": x["text"]["content"]} for x in body["rich_text"]])
             return {}
         if parts[1] == "blocks" and method == "DELETE":
+            for pid, blocks in self.blocks.items():
+                self.blocks[pid] = [b for b in blocks if b["id"] != parts[2]]
             return {}
         if parts[1] == "blocks" and method == "PATCH":
-            self.blocks.setdefault(parts[2], []).extend(body["children"])
+            self.blocks.setdefault(parts[2], []).extend(
+                {"id": str(uuid.uuid4()), "has_children": False, **b} for b in body["children"])
             return {}
         if parts[1] == "blocks" and method == "GET":
             return {"results": self.blocks.get(parts[2], []), "has_more": False}
@@ -188,6 +196,57 @@ def test_demo_flow_on_bootstrapped_copy():
     ops_ids = {fake.pages[x["id"]]["properties"]["OPS-ID"]["rich_text"][0]["plain_text"] for x in h203["근거 운영 문서"]["relation"]}
     assert "OPS-035" in ops_ids and h203["관련 행사"]["relation"]
     assert r1["linked"] and r2["linked"] == r1["linked"]   # 다시 써도 같은 값(멱등)
+
+
+def test_verdict_properties_preserve_review_and_refresh_changed_verdict():
+    """표시·새 초안 연결, 반복 발행, 사람 검토 보존, 판정 변경 시 오래된 체크 제거."""
+    from edurenew.notion_api import prop_value
+    fake = BootstrapNotion()
+    r = _bootstrap_module().bootstrap(CFG, "aaaaaaaabbbbccccddddeeeeeeeeeeee", NotionClient(transport=fake))
+    c = ncfg(sessions_db=r["database_id"], events_db=r["events_db"], ops_db=r["ops_db"], allow_write=True)
+    st = run(c, fake)
+    client = NotionClient(transport=fake)
+    first = publish_to_notion(c, st, client)
+    rows = {prop_value(p["properties"]["EDU-ID"]): p for p in fake.rows(r["database_id"])}
+    p = rows["EDU-2026-H2-08"]
+    props = p["properties"]
+    assert first["verdict_count"] == 49
+    assert prop_value(props["판정"]) == "수정" and props["업데이트 필요"]["checkbox"]
+    assert "타임아웃" in prop_value(props["고칠 곳"])
+    assert props["새 버전(2027 초안)"]["relation"] == [{"id": rows["EDU-2027-H1-08"]["id"]}]
+    client.update_page(p["id"], {"검토 완료": {"checkbox": True}})
+    before = copy.deepcopy(p["properties"])
+    second = publish_to_notion(c, st, client)
+    assert second["created"] == [] and second["comments"] == []
+    assert p["properties"] == before
+    score = next(x for x in st["scores"] if x["edu_id"] == "EDU-2026-H2-08")
+    score["action"] = "유지"
+    publish_to_notion(c, st, client)
+    assert not props["업데이트 필요"]["checkbox"]
+    assert prop_value(props["고칠 곳"]) == ""
+    assert props["검토 완료"]["checkbox"]
+    # 이번 실행에서 승인하지 않은 초안에는 연결하지 않고 오래된 연결도 지운다.
+    from edurenew.notion_sink import _write_verdicts
+    from edurenew.notion_source import DEFAULT_MAP
+    score["action"] = "수정"
+    score["action_reasons"] = ["1,000원 비용 확인 / 500원 추가", "타임아웃 추가", "타임아웃 추가"]
+    _write_verdicts(client, r["database_id"], st, {}, set(), DEFAULT_MAP)
+    assert props["새 버전(2027 초안)"]["relation"] == []
+    text = prop_value(props["고칠 곳"])
+    assert "1,000원" not in text and "500원" not in text and text.count("☐ 타임아웃 추가") == 1
+
+
+def test_verdict_schema_rejects_conflicts():
+    from edurenew.notion_ops import ensure_verdict_props
+    fake = BootstrapNotion()
+    r = _bootstrap_module().bootstrap(CFG, "aaaaaaaabbbbccccddddeeeeeeeeeeee", NotionClient(transport=fake))
+    fake.schemas[r["database_id"]]["판정"] = {"checkbox": {}}
+    with pytest.raises(NotionError, match="형식 불일치"):
+        ensure_verdict_props(NotionClient(transport=fake), r["database_id"], r["database_id"])
+    del fake.schemas[r["database_id"]]["판정"]
+    fake.schemas[r["database_id"]]["새 버전(2027 초안)"] = {"relation": {"database_id": r["events_db"]}}
+    with pytest.raises(NotionError, match="대상 DB가 다릅니다"):
+        ensure_verdict_props(NotionClient(transport=fake), r["database_id"], r["database_id"])
 
 
 def test_load_ops_keeps_snapshot_values_when_notion_is_sparse():

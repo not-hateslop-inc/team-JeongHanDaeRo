@@ -1,6 +1,6 @@
 # HANDOFF — EduRenew 인수인계 (2026-11-29 갱신)
 
-claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서다. 규칙은 `CLAUDE.md`, 내일 할 일 원본은 `TODO_1129.md`.
+claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서다. 규칙은 `docs/CLAUDE.md`, 내일 할 일 원본은 `docs/TODO_1129.md`.
 
 ---
 
@@ -34,7 +34,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 - **11/29 실제 환경 실행**
   - 노션: `tools/notion_bootstrap.py`로 "이한나의 Notion"에 사본 DB 생성(세션 49 · relation 102, `config notion.sessions_db`). `run --source notion` 판정 = 스냅샷 모드. `--publish-notion` 1회차 2027 행 13건 생성·판정 댓글 29건, 2회차 생성 0·댓글 0(멱등). 2회차는 본문 블록을 하나씩 지워 API 513회 — 느리지만 정상
   - LLM: `.env` `OPENAI_API_KEY`(학회 키, 기본 모델 gpt-4o-mini)로 실호출 40회, D3 인용 검증 채택 36건 → **등급 B 0.328 · 수정 3 · 확인 필요 6 · 승인 13건**(오프라인은 0.234). 캐시는 `.cache/llm/`(gitignore) — 시연 PC에서 한 번 돌려 둘 것
-  - 동향: GitHub 포함 17곳 재수집, 오탐 정리 후 등급 영향 없음(TRENDS.md 6절)
+  - 동향: GitHub 포함 17곳 재수집, 오탐 정리 후 등급 영향 없음(docs/TRENDS.md 6절)
   - 세 부서 연동: 운영 행사(EVT 21)·운영 문서(OPS 5) 노션 사본 DB(`notion.events_db`·`ops_db`, `tools/notion_bootstrap.py --ops-only`), `--finance sheet`로 회계 시트 바로 읽기(예산 24·거래 79·정산·지급예정 66). `--source notion --finance sheet` 결과도 B 0.234·예산 초과 288,602원. `--publish-notion`은 세션 행에 관련 행사·근거 운영 문서 relation, 비용 기록 ID(금액 없음)를 씀
   - 검증용으로 노션 사본의 2027 워크숍 날짜를 4/15로 바꾸면 빨강 '행사×OPS-035' 경보가 사라지고, 5/22로 되돌리면 다시 뜸(되돌려 둠)
   - 사본에 판정 댓글 29건이 한 번 중복으로 남음(노션 API는 댓글 삭제 불가 → 노션 화면에서 직접 삭제). 이후 회차·판정이 같으면 다시 달지 않음
@@ -117,7 +117,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 
 ### B. AI 동향 수집 — 코드 완료
 - 노트북에서 `GITHUB_TOKEN` 넣고 `python tools/trend_collector.py` → GitHub 릴리스 노트까지 수집. `--llm`이면 LLM 추출(인용 검증)
-- 11/29: GitHub 포함 재수집·오탐 정리 완료(TRENDS.md 6절). 남은 개선: `watch_topics` 보강, `--llm` 추출 검증
+- 11/29: GitHub 포함 재수집·오탐 정리 완료(docs/TRENDS.md 6절). 남은 개선: `watch_topics` 보강, `--llm` 추출 검증
 
 ### C. LLM 실제 실행
 - `pip install anthropic`, `.env`에 `ANTHROPIC_API_KEY`(+ 선택 `EDURENEW_MODEL=claude-sonnet-5-5`)
@@ -147,7 +147,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 
 ## 10. Claude Code 첫 프롬프트 예시
 ```
-HANDOFF.md와 CLAUDE.md를 읽고 현재 상태를 확인해 줘. pytest가 38 passed인지, run --approve all 결과가 HANDOFF 3절과 같은지 본 다음,
+docs/HANDOFF.md와 docs/CLAUDE.md를 읽고 현재 상태를 확인해 줘. pytest가 38 passed인지, run --approve all 결과가 HANDOFF 3절과 같은지 본 다음,
 7절 A(노션 연동)부터 시작하자. 노션 사본 주소는 <URL>이고 토큰은 .env에 넣어 뒀어.
 ```
 
@@ -168,3 +168,11 @@ EDURENEW_MODEL=
 NOTION_TOKEN=
 GITHUB_TOKEN=
 ```
+
+## 12. 11/30 정인 작업 — 노션 판정 표시
+- 브랜치: `codex/notion-verdict-properties`.
+- 발행 시 세션 사본에 `판정`·`업데이트 필요`·`고칠 곳`·`새 버전(2027 초안)`·`검토 완료` 열을 생성한다. 판정 이유·초안 변경 이력을 표시하고 승인된 새 초안에 연결한다. 사람의 검토 완료 값과 기존 다음 버전 속성은 덮어쓰지 않는다.
+- 정인 개발용 사본에서 실제 검증: 기존 49건 판정 기록, 승인 초안 12건 생성. H2-08은 수정·업데이트 필요 체크, OPS-035 타임아웃 보완 문구, EDU-2027-H1-08 연결 확인.
+- 같은 결과를 두 번 발행해 기존 49건의 표시 값이 동일함을 확인했다. 2회차 새 행 0·새 댓글 0. 기존 본문 전체 재작성 방식 때문에 재발행은 느리다.
+- 테스트: `python -X utf8 -m pytest -q` → 39 passed, 1 skipped(MCP 미설치). 판정 변경 시 체크 해제, 검토 완료 보존, 미승인 초안 연결 제외, 금액 가림, 승인 0건 쓰기 차단, 속성 충돌·원본 쓰기 거부 포함.
+- 실제 검증 기록은 로컬 `.cache/notion-verdict-verification.json`(gitignore). 정인 DB ID는 로컬 `config.yaml` 변경이므로 커밋에서 제외한다. `notion.allow_write`·`messaging.allow_send`는 false 유지.

@@ -1,6 +1,6 @@
 # AI 동향 수집 파이프라인 명세 (2026-11-29)
 
-EduRenew의 "2차 점수 = AI 동향 정합" 입력을 만드는 수집기다. Claude Code에서 이어서 작업할 때 이 문서와 `CLAUDE.md`, `HANDOFF.md`를 함께 본다.
+EduRenew의 "2차 점수 = AI 동향 정합" 입력을 만드는 수집기다. Claude Code에서 이어서 작업할 때 이 문서와 `docs/CLAUDE.md`, `docs/HANDOFF.md`를 함께 본다.
 
 ## 1. 한눈에 보기
 

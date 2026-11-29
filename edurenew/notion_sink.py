@@ -3,10 +3,12 @@
 1) 2027 상반기 세션: 대상 DB(notion.target_db, 없으면 sessions_db)에 행을 만들거나(EDU-ID 같으면) 갱신 — 멱등
    본문 = 교육 자료 초안(마크다운 → 블록)
 2) 기존 세션: 판정이 '이전 버전 표시'·'수정'인 회차에 판정과 근거를 댓글로 남긴다
-   (속성은 바꾸지 않는다 — 사람이 댓글을 보고 고친다. notion.write_status_property 를 켜면 상태 속성도 갱신)
+3) 기존 세션: 판정·업데이트 필요·고칠 곳·새 버전 연결을 기록한다. 검토 완료는 사람이 관리한다.
 안전장치: notion.allow_write: true 와 --publish-notion 둘 다 있어야 쓴다. 원본 DB ID가 sessions_db와 같으면 거부.
 """
 from __future__ import annotations
+
+import re
 
 from .notion_api import NotionClient, NotionError, md_to_blocks, notion_id, plain, prop_value, rich
 from .notion_source import DEFAULT_MAP, _find_prop
@@ -53,8 +55,9 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
     if not ncfg.get("allow_write"):
         raise NotionError("config.yaml notion.allow_write 가 false — 노션 쓰기를 막아 두었습니다")
     target = notion_id(ncfg.get("target_db") or ncfg["sessions_db"])
+    source = notion_id(ncfg["sessions_db"])
     originals = {notion_id(x) for x in ncfg.get("original_ids", [])}
-    if target in originals:
+    if target in originals or source in originals:
         raise NotionError("대상 DB가 해커톤 원본입니다 — 원본은 읽기 전용, 복제한 사본 주소를 넣으세요")
     client = client or NotionClient(version=ncfg.get("api_version", "2022-06-28"))
     pmap = {**DEFAULT_MAP, **(ncfg.get("property_map") or {})}
@@ -62,6 +65,9 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
     approved = set(state.get("approval", {}).get("approved", []))
     if not approved:
         return {"created": [], "updated": [], "comments": [], "skipped": "승인 0건 — 노션에 쓰지 않음"}
+
+    from .notion_ops import ensure_verdict_props
+    ensure_verdict_props(client, source, target)
 
     # EDU-ID → 기존 page (멱등)
     existing = {}
@@ -91,6 +97,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             created.append(rec["EDU-ID"])
 
     linked = _write_links(client, ncfg, target, state, existing, approved)
+    verdicts = _write_verdicts(client, source, state, existing, approved, pmap)
 
     comments = []
     if ncfg.get("comment_judgements", True):
@@ -106,7 +113,44 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
                 continue  # 회차·판정이 같으면 한 번만(LLM·오프라인 이유 문구 차이나 입력 해시 변경으로 중복 댓글이 생기지 않게)
             client.add_comment(pid, f"{mark} {body}")
             comments.append(r["edu_id"])
-    return {"created": created, "updated": updated, "linked": linked, "comments": comments, "api_calls": client.calls}
+    return {"created": created, "updated": updated, "linked": linked, "verdicts": verdicts,
+            "verdict_count": len(verdicts), "comments": comments, "api_calls": client.calls}
+
+
+def _write_verdicts(client, source, state, drafts, approved, pmap):
+    """EDU-ID로 조회한 사본 행에만 쓴다. 입력에 담긴 page ID를 신뢰하지 않는다."""
+    from .validate import AMOUNT_RE
+    pages = {}
+    for page in client.query_database(source):
+        prop = _find_prop(page.get("properties", {}), pmap["edu_id"])
+        if prop:
+            pages[prop_value(prop)] = page["id"]
+    changes, successors = {}, {}
+    for rec in state["records"]:
+        eid = rec["EDU-ID"]
+        for previous in rec.get("이전 버전", []):
+            changes.setdefault(previous, []).extend(rec.get("변경 이력", []))
+            if eid in approved and eid in drafts:
+                successors.setdefault(previous, set()).add(drafts[eid])
+    done = []
+    for score in state["scores"]:
+        eid = score["edu_id"]
+        if eid not in pages:
+            continue
+        needs_update = score["action"] in ("수정", "이전 버전 표시")
+        lines = score.get("action_reasons", []) + changes.get(eid, []) if needs_update else []
+        lines = list(dict.fromkeys(
+            re.sub(r"\d[\d,]*(?:\.\d+)?\s*(?:만\s*)?원", "(금액은 재무 기록 참고)",
+                   AMOUNT_RE.sub("(금액은 재무 기록 참고)", str(x)))
+            for x in lines if str(x).strip()))
+        client.update_page(pages[eid], {
+            "판정": {"select": {"name": score["action"]}},
+            "업데이트 필요": {"checkbox": needs_update},
+            "고칠 곳": {"rich_text": rich("\n".join(f"☐ {line}" for line in lines))},
+            "새 버전(2027 초안)": {"relation": [{"id": x} for x in sorted(successors.get(eid, set()))]},
+        })
+        done.append(eid)
+    return done
 
 
 def _write_links(client: NotionClient, ncfg: dict, target: str, state: dict, existing: dict, approved: set) -> list[str]:
