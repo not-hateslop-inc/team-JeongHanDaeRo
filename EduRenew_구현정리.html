@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EduRenew 구현 정리 — 팀 정한대로 (11/29)</title>
+<style>
+  :root {
+    --bg: #fbfaf8; --card: #ffffff; --ink: #1d1d1f; --sub: #5c5c66; --line: #e6e3de;
+    --accent: #2f5bd3; --accent-soft: #eaf0ff; --ok: #1f8a4c; --ok-soft: #e6f5ec; --warn: #b26a00; --warn-soft: #fff4e0;
+    --code: #f3f1ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161618; --card: #1f1f22; --ink: #ececf0; --sub: #a3a3ad; --line: #34343a;
+      --accent: #7ea0ff; --accent-soft: #232c45; --ok: #5cc98a; --ok-soft: #1d3326; --warn: #f0b04a; --warn-soft: #3a2e17; --code: #2a2a2e; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 40px 22px 80px; }
+  h1 { font-size: 28px; margin: 0 0 6px; letter-spacing: -0.02em; }
+  h2 { font-size: 20px; margin: 44px 0 12px; padding-top: 8px; border-top: 1px solid var(--line); letter-spacing: -0.01em; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  p { margin: 8px 0; }
+  .lead { color: var(--sub); margin: 0 0 18px; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-right: 6px; }
+  .tag.ok { background: var(--ok-soft); color: var(--ok); }
+  .tag.warn { background: var(--warn-soft); color: var(--warn); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card b { display: block; font-size: 22px; letter-spacing: -0.02em; }
+  .card span { color: var(--sub); font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+  th { background: var(--code); font-weight: 600; font-size: 13px; color: var(--sub); }
+  tr:last-child td { border-bottom: 0; }
+  code { background: var(--code); padding: 1px 6px; border-radius: 5px; font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  pre { background: var(--code); padding: 12px 14px; border-radius: 10px; overflow-x: auto; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; margin: 8px 0; }
+  .flow { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 12px 0; }
+  .step { flex: 1 1 120px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13px; position: relative; }
+  .step b { display: block; font-size: 14px; margin-bottom: 2px; }
+  .step.hl { border-color: var(--accent); background: var(--accent-soft); }
+  .src { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 700px) { .src { grid-template-columns: 1fr; } }
+  .src .card h4 { margin: 0 0 6px; font-size: 15px; }
+  ul { margin: 6px 0 6px 20px; padding: 0; }
+  li { margin: 3px 0; }
+  .task { border-left: 4px solid var(--accent); }
+  .muted { color: var(--sub); font-size: 13px; }
+  nav { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px; margin: 10px 0 0; }
+  nav a { color: var(--accent); text-decoration: none; }
+</style>
+</head>
+<body>
+<main>
+  <span class="tag">팀 정한대로</span><span class="tag">제1회 홍철톤</span><span class="tag warn">마감 12/3(목) 18:00 · 시연 19:00</span>
+  <h1>EduRenew 구현 정리</h1>
+  <p class="lead">교육 세션 49건을 교육·운영·재무 세 부서 근거로 점수화하고, 2027 상반기 세션 16개와 교육 자료를 자동으로 만들어, 담당자 승인 후 노션 사본에 발행하는 LangGraph 에이전트. 2026-11-29 기준, 브랜치 <code>feat/edurenew-agent</code> (PR #1).</p>
+  <nav>
+    <a href="#now">현재 상태</a><a href="#flow">작동 순서</a><a href="#data">세 부서 데이터</a><a href="#files">파일별 역할</a>
+    <a href="#run">실행 방법</a><a href="#demo">시연 순서</a><a href="#rules">지킬 것</a><a href="#todo">남은 일</a><a href="#task">정인 담당</a>
+  </nav>
+
+  <h2 id="now">1. 현재 상태</h2>
+  <div class="grid">
+    <div class="card"><b>B 0.234</b><span>등급(오프라인 규칙 모드)<br>LLM 모드는 B 0.328</span></div>
+    <div class="card"><b>288,602원</b><span>2027 상반기 예산 초과<br>(노헤슬 결정 안건)</span></div>
+    <div class="card"><b>16회차</b><span>2027 상반기 초안·교육 자료<br>승인 12건(LLM 모드 13건)</span></div>
+    <div class="card"><b>38 passed</b><span>테스트(네트워크·키 없이)<br>노션·시트·메일은 가짜 응답</span></div>
+  </div>
+  <p class="muted">판정(오프라인): 이전 버전 표시 26 · 유지 14 · 수정 2(H2-08·11, OPS-035 타임아웃) · 확인 필요 7. 빨강 경보: 2027 워크숍 직전 '미니 해커톤' 회차가 OPS-035 타임아웃 미충족.</p>
+
+  <h3>11/29에 실제 환경에서 확인한 것</h3>
+  <ul>
+    <li><span class="tag ok">완료</span>노션: 한나 노션에 사본 생성(세션 49 · relation 102 · 운영 행사 21 · 운영 문서 5). <code>--source notion</code> 판정이 스냅샷과 같음. 발행 두 번째는 새 행·댓글 0건(멱등)</li>
+    <li><span class="tag ok">완료</span>재무: 회계 구글 시트를 바로 읽기(<code>--finance sheet</code>). 결과 동일(예산 초과 288,602원)</li>
+    <li><span class="tag ok">완료</span>AI 동향: GitHub 릴리스 포함 공식 출처 17곳(URL 41개) 수집, 실패 0. 오탐 정리 후 등급 영향 없음</li>
+    <li><span class="tag ok">완료</span>LLM: OpenAI 키로 실호출 40회, 내용 판정(D3) 36건이 인용 검증 통과 → B 0.328</li>
+    <li><span class="tag ok">완료</span>운영 데이터 반영 확인: 노션에서 2027 워크숍 날짜를 바꾸면 빨강 경보가 사라짐(확인 후 원래대로 되돌림)</li>
+    <li><span class="tag warn">대기</span>4명 알림 메일: 기능 완성, 받는 주소·SMTP만 정하면 시연 때 실제 발송</li>
+  </ul>
+
+  <h2 id="flow">2. 작동 순서 (LangGraph 7단계)</h2>
+  <div class="flow">
+    <div class="step"><b>① 데이터 읽기</b>세션·운영(노션 사본 또는 스냅샷), 재무(회계 시트 또는 스냅샷), 저장소·회고·동향</div>
+    <div class="step"><b>② 연결·태깅</b>본문의 EVT/OPS/EDU-ID·날짜로 부서 간 연결</div>
+    <div class="step"><b>③ 점수·판정</b>게이트(마이그레이션·OPS-035) → 1차 노후도 D1~D5 → 2차 동향 정합</div>
+    <div class="step"><b>④ 2027 계획</b>목요일 16슬롯, 행사 정렬, 예산 산출서, 경보</div>
+    <div class="step"><b>⑤ 자료 생성·검사</b>교육 자료 초안, 금액·키·시간 합계·OPS-035 검사, 실패 시 1회 재생성</div>
+    <div class="step hl"><b>⑥ 사람 승인</b>기본 0건. 승인자는 김헤슬·노헤슬만</div>
+    <div class="step"><b>⑦ 발행</b><code>outputs/run-…/</code>, 노션 사본(<code>--publish-notion</code>), 알림 메일(<code>remind</code>)</div>
+  </div>
+  <p class="muted">판정 우선순위: 다음 버전 있음 → 이전 버전 표시 / 미실시 → 확인 필요 / 근거 부족 → 확인 필요 / 게이트 → 수정 / 점수 &lt; 60 → 수정 / 그 외 유지. 지우지 않고 '이전 버전 표시'(11/21 팀 결정). 증거가 없으면 0점이 아니라 '측정 안 함'.</p>
+
+  <h2 id="data">3. 세 부서 데이터가 들어가는 곳</h2>
+  <div class="src">
+    <div class="card"><h4>교육·지식관리부</h4>
+      <ul><li>세션 49건(노션 사본/스냅샷)</li><li>실습 저장소 24개(GitHub 스냅샷)</li><li>회고·피드백 13건</li></ul>
+      <p class="muted">→ 판정, 2027 회차, 교육 자료</p></div>
+    <div class="card"><h4>운영·기획부</h4>
+      <ul><li>행사 EVT 21건(노션 사본)</li><li>운영 문서 OPS 5건(노션 사본)</li><li>OPS-035 = Agent 실습 안전장치</li></ul>
+      <p class="muted">→ OPS-035 게이트, 행사 정렬 경보, 시간표</p></div>
+    <div class="card"><h4>재무·회계부</h4>
+      <ul><li>예산·거래·정산·지급예정·권한(회계 시트, 읽기 전용)</li><li>POL-003: 김헤슬은 교육부 기록만</li></ul>
+      <p class="muted">→ 예산 산출서, 회계 결함, 판정 보류</p></div>
+  </div>
+  <p>발행하면 노션 사본 세션 행에 <b>관련 행사·근거 운영 문서(relation)</b>와 <b>비용 기록 ID(금액 없음)</b>가 채워져, 세 부서 연결이 노션에서 바로 보입니다.</p>
+
+  <h2 id="files">4. 파일별 역할</h2>
+  <table>
+    <tr><th style="width:28%">파일</th><th>하는 일</th><th style="width:18%">11/29 변경</th></tr>
+    <tr><td><code>config.yaml</code></td><td>기준일·가중치·등급 임계값·캘린더·재무·LLM·노션·메일 설정(임의 상수는 출처 주석)</td><td>사본 DB ID, 시트 ID, 메일</td></tr>
+    <tr><td><code>edurenew/graph.py</code></td><td>LangGraph 7단계와 승인 대기(interrupt)</td><td>—</td></tr>
+    <tr><td><code>edurenew/snapshot.py</code></td><td>데이터 적재, 결함 주입, 입력 해시(같은 입력 = 같은 결과 폴더)</td><td>운영·재무 원본 읽기 연결</td></tr>
+    <tr><td><code>edurenew/links.py</code></td><td>부서 간 연결 추출, 정답 10건 재현율</td><td>—</td></tr>
+    <tr><td><code>edurenew/scoring.py</code></td><td>게이트, D1~D5, 2차 동향 정합, 조치 결정, LLM D3, 민감도</td><td>—</td></tr>
+    <tr><td><code>edurenew/curriculum.py</code></td><td>2027 상반기 16회차 배치, 행사 정렬, 등급, 경보</td><td>—</td></tr>
+    <tr><td><code>edurenew/finance.py</code></td><td>회계 결함, 교육 API 비용, 예산 산출서, 열람 권한</td><td>—</td></tr>
+    <tr><td><code>edurenew/finance_sheet.py</code></td><td>회계 구글 시트 바로 읽기. 열 이름이 바뀌면 멈춤</td><td><span class="tag ok">새 파일</span></td></tr>
+    <tr><td><code>edurenew/materials.py</code> · <code>validate.py</code></td><td>2027 세션 기록·교육 자료 / 금액·키·시간·OPS-035 검사</td><td>API 예산 ID 부서 한정</td></tr>
+    <tr><td><code>edurenew/llm.py</code></td><td>.env 로드, Anthropic/OpenAI/오프라인, 캐시, 호출 상한 120</td><td><code>EDURENEW_LLM=offline</code></td></tr>
+    <tr><td><code>edurenew/notion_api.py</code></td><td>노션 공식 API 클라이언트(속도 제한·재시도)</td><td>DB 생성·수정</td></tr>
+    <tr><td><code>edurenew/notion_source.py</code></td><td>노션 사본에서 세션 읽기(<code>--source notion</code>)</td><td>—</td></tr>
+    <tr><td><code>edurenew/notion_ops.py</code></td><td>운영 행사·문서 사본 DB 만들기·읽기, 세션 연결 값</td><td><span class="tag ok">새 파일</span></td></tr>
+    <tr><td><code>edurenew/notion_sink.py</code></td><td>승인분을 사본에 쓰기: 2027 행·교육 자료 본문·판정 댓글·연결</td><td>연결 쓰기, 댓글 중복 방지</td></tr>
+    <tr><td><code>edurenew/trends.py</code> · <code>tools/trend_collector.py</code></td><td>공식 출처 동향 수집 → 대체된 코드 심볼 추출 → 2차 점수·자료</td><td>오탐 필터</td></tr>
+    <tr><td><code>edurenew/messages.py</code></td><td>4명 역할별 알림 메일 생성·검사·미리 보기·발송·중복 기록</td><td><span class="tag ok">새 파일</span></td></tr>
+    <tr><td><code>edurenew/publish.py</code> · <code>report.py</code></td><td>결과 폴더와 담당자 리포트</td><td>messages.json</td></tr>
+    <tr><td><code>edurenew/__main__.py</code> · <code>app.py</code></td><td>명령어(<code>run</code>, <code>remind</code>) / Streamlit 화면</td><td><code>--finance</code>, <code>remind</code></td></tr>
+    <tr><td><code>edurenew/mcp_server.py</code></td><td>파이프라인·판정·노션을 MCP 도구로 노출</td><td>—</td></tr>
+    <tr><td><code>tools/notion_bootstrap.py</code></td><td>스냅샷으로 노션 사본 만들기(<code>--ops-only</code>는 운영 DB만)</td><td><span class="tag ok">새 파일</span></td></tr>
+    <tr><td><code>tests/</code></td><td>파이프라인·노션·동향·MCP·재무 시트·메일 38개</td><td>+9개</td></tr>
+  </table>
+  <p class="muted">더 자세한 배경·설계 결정은 <code>HANDOFF.md</code>, 동향 수집은 <code>TRENDS.md</code>, 규칙은 <code>CLAUDE.md</code>.</p>
+
+  <h2 id="run">5. 실행 방법</h2>
+<pre>python3.12 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt openai "mcp>=2"
+python -m pytest -q                                        # 38 passed
+
+EDURENEW_LLM=offline python -m edurenew run --approve all  # 기준값: B 0.234 · 예산 초과 288,602원 · 승인 12건
+python -m edurenew run --approve all                       # .env에 OPENAI_API_KEY 있으면 LLM 모드
+python -m edurenew run --source notion --finance sheet --approve all   # 세 부서 모두 원본에서
+python -m edurenew remind --today 2027-02-25               # 알림 메일 미리 보기
+streamlit run app.py</pre>
+  <p class="muted"><code>.env</code>는 저장소에 올리지 않음. 키 이름은 <code>.env.example</code>. macOS python.org 파이썬에서 인증서 오류가 나면 <code>SSL_CERT_FILE=$(python -m certifi)</code>를 붙입니다.</p>
+
+  <h2 id="demo">6. 시연 순서 (한나 노션 사본으로)</h2>
+  <ol>
+    <li>노션 사본 띄워 두고 <code>run --source notion --approve all</code> → 49건 읽어 등급 B, 수정 2, 확인 필요 7</li>
+    <li>5/23 워크숍 사고가 교육·운영·재무에 서로를 가리키며 남아 있음 → 빨강 경보</li>
+    <li><code>--trends</code> → <code>FastMCP → MCPServer</code>가 MCP 회차 2차 점수 근거로</li>
+    <li>예산 산출서 3줄, 예산 초과 288,602원</li>
+    <li><code>--inject-missing-evidence TXN-2026-H1-002</code> → 예산만 '보류' / <code>--user 이헤슬</code> → 승인 0건</li>
+    <li><code>--publish-notion</code> → 사본에 2027 행·교육 자료·판정 댓글·연결</li>
+    <li><code>remind --today 2027-02-25 --send</code> → 4명에게 한 통씩, 다시 실행하면 0건</li>
+  </ol>
+
+  <h2 id="rules">7. 꼭 지킬 것</h2>
+  <ul>
+    <li>원본(해커톤 노션·GitHub edu-*·회계 시트)은 <b>읽기만</b>. 쓰기는 <code>outputs/</code>와 <b>본인 노션 사본</b>에만</li>
+    <li>키·토큰은 <code>.env</code>에만. 채팅·PR·코드에 붙이지 않기</li>
+    <li>금액·일정 계산은 LLM에 맡기지 않음. 교육·운영 문서와 메일에는 금액 없이 ID만</li>
+    <li>기능을 바꾸면 테스트 추가, 테스트는 네트워크 없이 통과해야 함</li>
+    <li><code>notion.allow_write</code>·<code>messaging.allow_send</code>는 커밋본에서 false. 필요할 때 로컬에서만 true</li>
+  </ul>
+
+  <h2 id="todo">8. 남은 일</h2>
+  <table>
+    <tr><th style="width:34%">일</th><th>내용</th><th style="width:14%">담당</th></tr>
+    <tr><td>노션 '업데이트 필요' 표시 + 고칠 곳 체크</td><td>아래 9절</td><td>정인</td></tr>
+    <tr><td>κ 라벨 10건</td><td><code>data/eval/labels_template.csv</code> 작성 → <code>tools/kappa.py</code> → README 반영(사람이 해야 하는 유일한 평가 항목)</td><td>정인</td></tr>
+    <tr><td>LLM 판정 근거 검토</td><td>LLM 모드에서 H2-10이 약한 근거로 '수정'이 됨. 그대로 갈지 <code>--override</code>로 뒤집을지</td><td>정인</td></tr>
+    <tr><td>발표 자료·3분 대본</td><td>6절 시연 순서 기준</td><td>정인</td></tr>
+    <tr><td>README 빈칸</td><td>팀원 GitHub 아이디, 검토 담당, 라이선스 동의</td><td>정인</td></tr>
+    <tr><td>메일 주소·SMTP</td><td>가상 주소 4개 + 보내는 계정을 <code>.env</code>에</td><td>한나</td></tr>
+    <tr><td>노션 중복 댓글 정리</td><td>시험 중 생긴 판정 댓글 중복 29건(API로 삭제 불가)</td><td>한나</td></tr>
+    <tr><td>저장소 Public 전환</td><td>최종 제출 전</td><td>한나</td></tr>
+  </table>
+
+  <h2 id="task">9. 정인 담당: 노션에 '업데이트 필요' 표시와 고칠 곳 체크</h2>
+  <div class="card task">
+    <h3 style="margin-top:0">목표</h3>
+    <p>지금은 판정 근거가 <b>댓글</b>로만 남아서 노션 표에서 한눈에 안 보입니다. 세션 DB에 열을 추가해, 업데이트가 필요하다고 판정된 회차를 표시하고, 어디를 고쳐야 하는지 체크리스트로 보여 준 다음, 고친 새 버전(2027 초안 페이지)과 연결합니다.</p>
+    <h3>추가할 열 (세션 사본 DB)</h3>
+    <table>
+      <tr><th>열</th><th>종류</th><th>채우는 값</th></tr>
+      <tr><td>판정</td><td>select</td><td><code>scores[].action</code> (유지 / 수정 / 이전 버전 표시 / 확인 필요)</td></tr>
+      <tr><td>업데이트 필요</td><td>checkbox</td><td>판정이 '수정' 또는 '이전 버전 표시'면 체크</td></tr>
+      <tr><td>고칠 곳</td><td>rich_text</td><td><code>action_reasons</code>와 해당 2027 초안의 <code>변경 이력</code>을 "☐ …" 줄로(금액 없이)</td></tr>
+      <tr><td>새 버전(2027 초안)</td><td>relation(같은 DB)</td><td>이 회차를 이전 버전으로 둔 2027 초안 행(<code>records[].이전 버전</code>). 원본 속성 '다음 버전'과 섞지 않으려고 별도 열</td></tr>
+      <tr><td>검토 완료</td><td>checkbox</td><td>사람이 체크하는 칸(코드는 건드리지 않음)</td></tr>
+    </table>
+    <h3>어디를 고치면 되나</h3>
+    <ul>
+      <li><code>edurenew/notion_ops.py</code>의 <code>ensure_link_props</code>처럼 없는 열을 만드는 함수 추가</li>
+      <li><code>edurenew/notion_sink.py</code>의 <code>_write_links</code> 옆에 판정 열을 쓰는 함수 추가, <code>publish_to_notion</code>에서 호출(결과 dict에 건수)</li>
+      <li>'새 파일'은 이미 있음: 승인된 2027 초안이 교육 자료 본문과 함께 새 행으로 생성됨(<code>materials.py</code>). 여기서는 <b>연결</b>만 하면 됨</li>
+      <li>테스트: <code>tests/test_notion.py</code>의 <code>BootstrapNotion</code> 가짜 노션으로 "H2-08은 업데이트 필요 체크 + 고칠 곳에 'OPS-035 타임아웃' + 새 버전 = EDU-2027-H1-08", 두 번 발행해도 같은 값</li>
+    </ul>
+    <h3>먼저 본인 노션에서 한 번 돌려 보기 (한나 사본은 시연용이라 건드리지 않기)</h3>
+<pre># 1) notion.so/profile/integrations 에서 내부 통합 생성(콘텐츠 읽기·입력·업데이트, 댓글 읽기·입력)
+# 2) 본인 노션에 빈 페이지 → ⋯ → 연결에서 그 통합 추가 → .env 에 NOTION_TOKEN
+python tools/notion_bootstrap.py --parent &lt;본인 빈 페이지 URL&gt;   # 1~2분, 세션 49·운영 DB 2개 생성
+# 3) 출력된 DB ID 3개를 config.yaml notion.sessions_db·events_db·ops_db 에 (커밋하지 말 것)
+EDURENEW_LLM=offline python -m edurenew run --source notion --approve all   # B 0.234 나오면 정상
+# 4) 기능 구현 후 본인 사본에서 확인 (allow_write 는 로컬에서만 true)
+EDURENEW_LLM=offline python -m edurenew run --source notion --approve all --publish-notion</pre>
+    <p class="muted">config.yaml의 사본 ID는 한나 사본 기준으로 커밋돼 있으니, 본인 ID로 바꾼 건 커밋에서 빼 주세요. 완료 기준: 본인 사본 표에서 '업데이트 필요' 체크된 회차와 고칠 곳이 보이고, 두 번 발행해도 값이 그대로, 테스트 통과.</p>
+  </div>
+</main>
+</body>
+</html>
