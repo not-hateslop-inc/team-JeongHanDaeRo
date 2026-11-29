@@ -8,3 +8,4 @@ outputs/LATEST
 # 실행 결과는 로컬에만. 저장소에는 샘플 두 폴더만 추적(git ls-files outputs)
 outputs/run-*/
 outputs/sent_messages.json
+outputs/sent_messages.json.lock

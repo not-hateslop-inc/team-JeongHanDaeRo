@@ -34,6 +34,7 @@ def main(argv: list[str] | None = None) -> int:
     rm.add_argument("--send", action="store_true", help="실제 발송(messaging.allow_send + 승인자 + .env SMTP·주소 필요)")
     rm.add_argument("--user", default=None, help="발송 실행자(승인자만 발송 가능). 기본: config.yaml")
     rm.add_argument("--run", default=None, help="outputs/run-… 폴더(기본: outputs/LATEST)")
+    rm.add_argument("--ledger", default=None, help="발송 기록 경로(기본: outputs/sent_messages.json). 시연은 별도 경로 사용")
     args = ap.parse_args(argv)
     if args.cmd == "remind":
         return _remind(args)
@@ -120,7 +121,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def _remind(args) -> int:
-    from datetime import date
+    from datetime import datetime, timedelta, timezone
     from pathlib import Path
 
     from . import llm  # noqa: F401 — .env 로드(SMTP·주소)
@@ -128,15 +129,17 @@ def _remind(args) -> int:
     from .snapshot import ROOT
     cfg = load_config()
     out = ROOT / "outputs"
-    run_dir = Path(args.run) if args.run else out / (out / "LATEST").read_text(encoding="utf-8").strip()
-    if not (run_dir / "messages.json").exists():
-        print(f"오류: {run_dir}/messages.json 없음 — 먼저 python -m edurenew run --approve all", file=sys.stderr)
-        return 2
     try:
-        r = remind(cfg, run_dir, args.today or date.today().isoformat(), args.send, args.user or cfg["user"],
-                   out / "sent_messages.json")
-    except (PermissionError, OSError) as e:
-        print(f"발송 안 함: {e}", file=sys.stderr)
+        run_dir = Path(args.run) if args.run else out / (out / "LATEST").read_text(encoding="utf-8").strip()
+        today = args.today or datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+        r = remind(cfg, run_dir, today, args.send, args.user or cfg["user"],
+                   Path(args.ledger) if args.ledger else out / "sent_messages.json")
+    except PermissionError as e:
+        print(f"발송 중단: {e}", file=sys.stderr)
+        return 3
+    except (OSError, ValueError, KeyError) as e:
+        # 서버 응답 등에 계정 정보가 포함될 수 있어 예외 원문은 출력하지 않는다.
+        print(f"발송 중단: {type(e).__name__} — 결과 파일·발송 기록·SMTP 설정을 확인하세요", file=sys.stderr)
         return 3
     print(f"[{r['mode']}] {r['today']} 기준 보낼 메시지 {r['due']}건 · 통과 {len(r['ok'])} · 검사 실패 {len(r['blocked'])}")
     for m in r["ok"]:
@@ -147,7 +150,7 @@ def _remind(args) -> int:
         print(f"  발송: {s['to']} {s['count']}건")
     for s in r["skipped"]:
         print(f"  건너뜀: {s}")
-    return 0
+    return 3 if r["blocked"] else 0
 
 
 if __name__ == "__main__":
