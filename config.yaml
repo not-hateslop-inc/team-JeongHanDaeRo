@@ -58,11 +58,11 @@ llm:
 notion:
   # 노션에서 바로 돌리기 — 해커톤 원본이 아니라 팀 워크스페이스에 '복제한' 사본 주소를 넣는다.
   # 토큰은 .env 의 NOTION_TOKEN (내부 integration, 사본 페이지에 연결해야 보임)
-  sessions_db: ""            # 복제한 '정기 교육 세션' DB 주소 또는 ID
+  sessions_db: "4277f11864488139811cc0f1fa8ba5b3"   # 11/29 tools/notion_bootstrap.py로 만든 사본(이한나의 Notion). 복제한 '정기 교육 세션' DB 주소 또는 ID
   target_db: ""              # 2027 세션을 쓸 DB (비우면 sessions_db에 행 추가)
   original_ids: ["42375c7c556281e5bed0e853c0abf636"]   # 해커톤 원본(과제 페이지) — 여기에 쓰기 시도하면 거부
   api_version: "2022-06-28"
-  allow_write: false         # true 로 바꾸고 --publish-notion 을 줘야 노션에 씀
+  allow_write: true          # 11/29 사본(sessions_db)에 쓰기 허용. 원본 ID는 여전히 거부. true 로 바꾸고 --publish-notion 을 줘야 노션에 씀
   read_bodies: true          # 페이지 본문 전체를 읽음(스냅샷은 발췌)
   body_depth: 2
   comment_judgements: true   # '이전 버전 표시'·'수정' 회차에 판정 근거 댓글

@@ -31,6 +31,12 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
   - MCP: `edurenew/mcp_server.py`(mcp 2.x MCPServer / 1.x FastMCP), `.mcp.json`, `tests/test_mcp.py`(mcp 미설치면 skip)
 - 현재 스냅샷 결과(변화 없음): 이전 버전 표시 26 · 유지 14 · 수정 2(H2-08·11) · 확인 필요 7 · 등급 B 0.234 · 예산 초과 288,602원 · 빨강 경보(워크숍 직전 미니 해커톤 OPS-035)
 - 샘플 출력: `outputs/run-76e7504a1d14-9944a3f3/`(기본), `outputs/run-51b32e10e705-9944a3f3/`(동향 반영)
+- **11/29 실제 환경 실행**
+  - 노션: `tools/notion_bootstrap.py`로 "이한나의 Notion"에 사본 DB 생성(세션 49 · relation 102, `config notion.sessions_db`). `run --source notion` 판정 = 스냅샷 모드. `--publish-notion` 1회차 2027 행 13건 생성·판정 댓글 29건, 2회차 생성 0·댓글 0(멱등). 2회차는 본문 블록을 하나씩 지워 API 513회 — 느리지만 정상
+  - LLM: `.env` `OPENAI_API_KEY`(학회 키, 기본 모델 gpt-4o-mini)로 실호출 40회, D3 인용 검증 채택 36건 → **등급 B 0.328 · 수정 3 · 확인 필요 6 · 승인 13건**(오프라인은 0.234). 캐시는 `.cache/llm/`(gitignore) — 시연 PC에서 한 번 돌려 둘 것
+  - 동향: GitHub 포함 17곳 재수집, 오탐 정리 후 등급 영향 없음(TRENDS.md 6절)
+  - 테스트는 `.env` 키가 있어도 오프라인으로 돈다(`tests/conftest.py`). 32 passed
+  - macOS python.org 파이썬은 `SSL_CERT_FILE=$(python -m certifi)` 필요
 
 ## 4. 데이터 출처 (모두 읽기 전용으로 수집, `data/snapshot/`)
 | 파일 | 출처 | 비고 |

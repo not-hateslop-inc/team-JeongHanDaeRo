@@ -16,7 +16,7 @@ CFG = load_config()
 
 def ncfg(**kw):
     c = copy.deepcopy(CFG)
-    c["notion"].update({"sessions_db": "https://www.notion.so/ws/Sessions-11111111222233334444555555555555", **kw})
+    c["notion"].update({"sessions_db": "https://www.notion.so/ws/Sessions-11111111222233334444555555555555", "allow_write": False, **kw})  # 쓰기는 테스트가 직접 켬
     return c
 
 
