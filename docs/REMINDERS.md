@@ -123,6 +123,22 @@ Unregister-ScheduledTask -TaskName 'EduRenew-DailyReminders' -Confirm:$false
 
 등록을 해제한 뒤 새로운 `$pythonExe`·`$runDirectory`·`-At`으로 다시 등록한다. `outputs/sent_messages.json`은 유지한다. 폴더를 옮기거나 다른 PC에서 같은 운영을 이어가려면 이 기록도 옮긴다. 여러 PC에서 같은 알림을 동시에 운영하지 않는다. 로컬 파일 잠금은 서로 다른 PC 사이에서는 작동하지 않는다.
 
+## 4-1. macOS 매일 자동 실행 (한나 시연 PC)
+
+Windows 예약 작업과 같은 역할을 launchd 사용자 에이전트로 한다. cron은 `~/Library` 아래 저장소를 macOS 권한 때문에 못 읽는 경우가 있어 쓰지 않는다.
+
+```bash
+EDURENEW_LLM=offline .venv/bin/python -m edurenew run --source notion --approve all --user 김헤슬
+RUN="outputs/$(cat outputs/LATEST)"
+sh tools/run_reminders.sh "$PWD/.venv/bin/python" "$RUN" --preview     # 미리 보기(보내지 않음), 로그는 .cache/reminders/logs
+sh tools/register_reminders_mac.sh "$RUN" "$PWD/.venv/bin/python" 09:00 # 매일 09:00 등록
+launchctl unload ~/Library/LaunchAgents/com.edurenew.reminders.plist && rm ~/Library/LaunchAgents/com.edurenew.reminders.plist   # 해제
+```
+
+- Mac 시간대가 `Asia/Seoul`이 아니거나, `messages.json`이 없거나, 이미 등록돼 있으면 등록을 거부한다.
+- 실행 조건·발송 기록 잠금·실제 한국 날짜 사용은 Windows와 같다(같은 `remind` CLI). 로그인 중일 때만 실행되고, 잠자기 중 놓친 실행은 깨어난 뒤 한 번 돈다.
+- 11/30 확인: 미리 보기 실행과 등록 스크립트(임시 홈·가짜 launchctl로 plist 생성·중복 거부)만 확인했다. 실제 launchd 등록·발송은 한나 PC에서 한 번 확인한다.
+
 ## 5. 테스트와 실제 검증 결과
 
 ```powershell

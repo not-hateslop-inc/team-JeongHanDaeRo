@@ -1,4 +1,4 @@
-# docs/CLAUDE.md — EduRenew (팀 정한대로 · 제1회 홍철톤)
+# CLAUDE.md — EduRenew (팀 정한대로 · 제1회 홍철톤)
 
 Claude Code가 이 저장소에서 작업할 때 따르는 규칙이다. 배경·결정·남은 일은 **`docs/HANDOFF.md`를 먼저 읽는다.** AI 동향 수집 작업은 **`docs/TRENDS.md`**(출처·판정 기준·반영 방식·다음 작업).
 
@@ -56,6 +56,7 @@ streamlit run app.py
 | `tools/notion_bootstrap.py` | 스냅샷 49건으로 노션 사본 DB 생성(손 복제 대신, relation을 사본 안에서 연결) |
 | `edurenew/trends.py`, `tools/trend_collector.py` | 공식 출처 동향 수집·추출, 2차 점수 병합, 커리큘럼·자료 반영 |
 | `edurenew/messages.py` | 4명 알림 메일: 역할별 메시지 생성(발행 때 messages.json), 검사(금액·키·POL-003), 미리 보기·SMTP 발송·중복 기록 |
+| `tools/register_reminders_mac.sh`·`tools/run_reminders.sh` | macOS(launchd) 매일 예약 실행 등록·실행. Windows 스크립트와 같은 조건 |
 | `tools/register_reminders.ps1`·`tools/run_reminders.ps1` | Windows 매일 예약 실행 등록·실행. 승인 결과 경로 고정, 실제 한국 날짜, 오프라인 LLM, 로그 저장 |
 | `docs/REMINDERS.md` | 메일 설정·등록·실행·중지·검증 결과와 한나 시연 PC 적용 순서 |
 | `edurenew/mcp_server.py`, `.mcp.json` | MCP 도구 노출 |

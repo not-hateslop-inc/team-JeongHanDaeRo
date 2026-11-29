@@ -1,6 +1,6 @@
 # HANDOFF — EduRenew 인수인계 (2026-11-30 갱신)
 
-claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서다. 규칙은 `docs/CLAUDE.md`, 내일 할 일 원본은 `docs/TODO_1129.md`.
+claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서다. 규칙은 `CLAUDE.md`(저장소 루트), 내일 할 일 원본은 `docs/TODO_1129.md`.
 
 ---
 
@@ -147,7 +147,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 
 ## 10. Claude Code 첫 프롬프트 예시
 ```
-docs/HANDOFF.md와 docs/CLAUDE.md를 읽고 현재 상태를 확인해 줘. pytest가 38 passed인지, run --approve all 결과가 HANDOFF 3절과 같은지 본 다음,
+docs/HANDOFF.md와 CLAUDE.md를 읽고 현재 상태를 확인해 줘. pytest가 48 passed인지, run --approve all 결과가 HANDOFF 3절과 같은지 본 다음,
 7절 A(노션 연동)부터 시작하자. 노션 사본 주소는 <URL>이고 토큰은 .env에 넣어 뒀어.
 ```
 
