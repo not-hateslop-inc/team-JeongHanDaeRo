@@ -90,6 +90,8 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             existing[rec["EDU-ID"]] = page["id"]
             created.append(rec["EDU-ID"])
 
+    linked = _write_links(client, ncfg, target, state, existing, approved)
+
     comments = []
     if ncfg.get("comment_judgements", True):
         for r in state["scores"]:
@@ -97,9 +99,38 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             if not pid or r["action"] not in ("이전 버전 표시", "수정"):
                 continue
             mark = f"[EduRenew {state['digest']}]"
+            body = f"판정: {r['action']} — " + " / ".join(r["action_reasons"][:3])
             old = client.request("GET", f"/comments?block_id={pid}").get("results", [])
-            if any(mark in plain(c.get("rich_text")) for c in old):
-                continue  # 같은 스냅샷 판정 댓글은 한 번만
-            client.add_comment(pid, f"{mark} 판정: {r['action']} — " + " / ".join(r["action_reasons"][:3]))
+            if any(mark in plain(c.get("rich_text")) or plain(c.get("rich_text")).endswith(body) for c in old):
+                continue  # 같은 스냅샷이거나 같은 판정 내용이면 한 번만(입력 해시만 바뀐 재실행에 중복 댓글 방지)
+            client.add_comment(pid, f"{mark} {body}")
             comments.append(r["edu_id"])
-    return {"created": created, "updated": updated, "comments": comments, "api_calls": client.calls}
+    return {"created": created, "updated": updated, "linked": linked, "comments": comments, "api_calls": client.calls}
+
+
+def _write_links(client: NotionClient, ncfg: dict, target: str, state: dict, existing: dict, approved: set) -> list[str]:
+    """세 부서 연결을 사본 세션 행에 쓴다(plan §9): 관련 행사·근거 운영 문서 relation, 비용 기록 ID(금액 없음).
+    기존 회차는 본문에서 추출한 연결, 2027 초안은 승인된 레코드의 연결. 운영 사본 DB가 없으면 건너뛴다."""
+    if not (ncfg.get("events_db") and ncfg.get("ops_db")):
+        return []
+    from .links import events_of, ops_of
+    from .notion_ops import ensure_link_props, id_map, link_values
+    evt_db, ops_db = notion_id(ncfg["events_db"]), notion_id(ncfg["ops_db"])
+    ensure_link_props(client, target, evt_db, ops_db)
+    evt_page, ops_page = id_map(client, evt_db, "EVT-ID"), id_map(client, ops_db, "OPS-ID")
+    costs = state.get("event_costs") or {}
+    todo = {}
+    for sid in state.get("links", {}):
+        evts = events_of(state["links"], sid)
+        refs = [x for e in evts for x in (costs.get(e) or {}).get("budget_ids", []) + (costs.get(e) or {}).get("txn_ids", [])]
+        todo[sid] = (evts, ops_of(state["links"], sid), refs)
+    for rec in state["records"]:
+        if rec["EDU-ID"] in approved:
+            todo[rec["EDU-ID"]] = (rec.get("관련 행사(EVT-ID)", []), rec.get("근거 운영 문서(OPS-ID)", []),
+                                   [c.split("(")[0] for c in rec.get("이전 버전 비용 기록(참조)", [])])
+    done = []
+    for sid, (evts, opss, refs) in sorted(todo.items()):
+        if sid in existing and (evts or opss or refs):
+            client.update_page(existing[sid], link_values(evts, opss, refs, evt_page, ops_page))
+            done.append(sid)
+    return done

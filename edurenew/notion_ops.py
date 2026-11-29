@@ -1,0 +1,131 @@
+"""운영·기획부를 노션 사본에서 — 행사(EVT)·운영 문서(OPS) DB를 만들고(bootstrap), 읽고(--source notion), 교육 세션과 잇는다(publish).
+
+- 만들기: 스냅샷 events.json·ops_rules.json → 사본 페이지 아래 '운영 행사 (EVT)'·'운영 문서 (OPS)' DB
+- 읽기: ID가 같으면 노션 값(날짜·이름·종류·관련 OPS·본문·기준)이 스냅샷보다 우선. 게이트 항목 정의(gate_items)는 코드 규칙이라 스냅샷 유지
+- 잇기: 세션 행의 '관련 행사'·'근거 운영 문서' relation과 '비용 기록 ID'(금액 없이 ID만, plan §9)
+"""
+from __future__ import annotations
+
+from .notion_api import NotionClient, md_to_blocks, plain, prop_value, rich
+
+NEXT = "2027-H1 가정"
+PAST = "지난 행사"
+
+
+def _sel(v):
+    return {"select": {"name": v} if v else None}
+
+
+def _date(v):
+    return {"date": {"start": v} if v else None}
+
+
+def id_map(client: NotionClient, db: str, prop: str) -> dict[str, str]:
+    """DB의 ID 속성 값 → page id."""
+    out = {}
+    for p in client.query_database(db):
+        v = prop_value((p.get("properties") or {}).get(prop))
+        if v:
+            out[v] = p["id"]
+    return out
+
+
+def bootstrap_ops(client: NotionClient, parent_id: str, ev: dict, ops: dict, sessions_db: str, sessions: dict[str, str]) -> dict:
+    """ev = events.json, ops = ops_rules.json, sessions = 사본 세션 DB의 EDU-ID → page id. 반환: DB id·건수."""
+    ops_db = client.create_database(parent_id, "운영 문서 (OPS)", {
+        "제목": {"title": {}}, "OPS-ID": {"rich_text": {}}, "작성일": {"date": {}}, "관련 행사 ID": {"rich_text": {}},
+        "대체 문서": {"rich_text": {}},
+        "관련 교육": {"relation": {"database_id": sessions_db, "type": "single_property", "single_property": {}}}})["id"]
+    ops_page = {}
+    for r in ops["rules"]:
+        body = "## 본문\n" + (r.get("background") or r.get("text") or "")
+        if r.get("criteria"):
+            body += "\n## 기준\n" + "\n".join(f"- {c}" for c in r["criteria"])
+        props = {"제목": {"title": rich(r["title"])}, "OPS-ID": {"rich_text": rich(r["ops_id"])}, "작성일": _date(r.get("written")),
+                 "관련 행사 ID": {"rich_text": rich(r.get("event") or "")}, "대체 문서": {"rich_text": rich(r.get("replaces") or "")}}
+        props["관련 교육"] = {"relation": [{"id": sessions[x]} for x in r.get("education_links", []) if x in sessions]}
+        ops_page[r["ops_id"]] = client.create_page({"database_id": ops_db}, props, md_to_blocks(body))["id"]
+    evt_db = client.create_database(parent_id, "운영 행사 (EVT)", {
+        "행사명": {"title": {}}, "EVT-ID": {"rich_text": {}}, "날짜": {"date": {}}, "부서": {"select": {}}, "종류": {"select": {}},
+        "구분": {"select": {}}, "근거": {"rich_text": {}}, "운영 문서 ID": {"rich_text": {}},
+        "운영 문서": {"relation": {"database_id": ops_db, "type": "single_property", "single_property": {}}}})["id"]
+    rows = [(e, PAST) for e in ev["events"]] + [(e, NEXT) for e in ev["next_half_events_assumed"]["events"]]
+    for e, kind in rows:
+        client.create_page({"database_id": evt_db}, {
+            "행사명": {"title": rich(e.get("name") or e["evt_id"])}, "EVT-ID": {"rich_text": rich(e["evt_id"])},
+            "날짜": _date(e.get("date")), "부서": _sel(e.get("dept")), "종류": _sel(e.get("kind")), "구분": _sel(kind),
+            "근거": {"rich_text": rich(e.get("basis") or "")}, "운영 문서 ID": {"rich_text": rich(", ".join(e.get("ops_docs", [])))},
+            "운영 문서": {"relation": [{"id": ops_page[x]} for x in e.get("ops_docs", []) if x in ops_page]}})
+    return {"events_db": evt_db, "ops_db": ops_db, "events": len(rows), "ops": len(ops_page)}
+
+
+def load_ops(cfg: dict, client: NotionClient, ev: dict, ops: dict) -> tuple[list, list, dict, list[str]]:
+    """노션 EVT·OPS DB를 읽어 스냅샷 값 위에 덮는다. 반환: (events, next_events, ops_rules, 메모)."""
+    n = cfg.get("notion", {})
+    events = {e["evt_id"]: dict(e) for e in ev["events"]}
+    nxt = {e["evt_id"]: dict(e) for e in ev["next_half_events_assumed"]["events"]}
+    rules = {r["ops_id"]: dict(r) for r in ops["rules"]}
+    ops_pages = client.query_database(n["ops_db"])
+    ops_id_of = {}
+    for p in ops_pages:
+        pr = p["properties"]
+        oid = prop_value(pr.get("OPS-ID"))
+        if not oid:
+            continue
+        ops_id_of[p["id"]] = oid
+        r = rules.setdefault(oid, {"ops_id": oid})
+        r.update({"title": prop_value(pr.get("제목")) or r.get("title", ""), "written": prop_value(pr.get("작성일")),
+                  "event": prop_value(pr.get("관련 행사 ID")) or r.get("event")})
+        paras, crit, sec = [], [], None
+        for b in client.block_children(p["id"], depth=1):
+            t = b.get("type", "")
+            txt = plain((b.get(t) or {}).get("rich_text"))
+            if t.startswith("heading"):
+                sec = txt.strip()
+            elif t == "bulleted_list_item" and sec == "기준":
+                crit.append(txt)
+            elif txt.strip():
+                paras.append(txt)
+        key = "background" if "background" in r else "text"
+        r[key] = "\n".join(paras)
+        if crit or "criteria" in r:
+            r["criteria"] = crit
+    for p in client.query_database(n["events_db"]):
+        pr = p["properties"]
+        eid = prop_value(pr.get("EVT-ID"))
+        if not eid:
+            continue
+        target = nxt if prop_value(pr.get("구분")) == NEXT else events
+        e = target.setdefault(eid, {"evt_id": eid})
+        e.update({"date": prop_value(pr.get("날짜")), "kind": prop_value(pr.get("종류")) or e.get("kind")})
+        if target is events:
+            e.update({"name": prop_value(pr.get("행사명")) or e.get("name"), "dept": prop_value(pr.get("부서")) or e.get("dept"),
+                      # 운영 문서 36건 중 사본에 옮긴 5건만 relation이라, 전체 목록은 'ID' 텍스트에서 읽는다
+                      "ops_docs": sorted({x.strip() for x in (prop_value(pr.get("운영 문서 ID")) or "").split(",") if x.strip()}
+                                         | {ops_id_of[x] for x in prop_value(pr.get("운영 문서")) or [] if x in ops_id_of})})
+        else:
+            e["basis"] = prop_value(pr.get("근거")) or e.get("basis")
+    order = lambda d: sorted(d.values(), key=lambda x: x["evt_id"])
+    out_rules = {**ops, "rules": [rules[k] for k in [r["ops_id"] for r in ops["rules"]] + sorted(set(rules) - {r["ops_id"] for r in ops["rules"]})]}
+    note = f"노션 사본에서 운영 행사 {len(events) + len(nxt)}건·운영 문서 {len(ops_id_of)}건을 읽음"
+    return order(events), sorted(nxt.values(), key=lambda x: x.get("date") or ""), out_rules, [note]
+
+
+def ensure_link_props(client: NotionClient, sessions_db: str, events_db: str, ops_db: str) -> None:
+    """세션 DB에 '관련 행사'·'근거 운영 문서' relation, '비용 기록 ID' 텍스트가 없으면 만든다."""
+    have = client.retrieve_database(sessions_db).get("properties", {})
+    add = {}
+    if "관련 행사" not in have:
+        add["관련 행사"] = {"relation": {"database_id": events_db, "type": "single_property", "single_property": {}}}
+    if "근거 운영 문서" not in have:
+        add["근거 운영 문서"] = {"relation": {"database_id": ops_db, "type": "single_property", "single_property": {}}}
+    if "비용 기록 ID" not in have:
+        add["비용 기록 ID"] = {"rich_text": {}}
+    if add:
+        client.update_database(sessions_db, add)
+
+
+def link_values(evts: list[str], opss: list[str], costs: list[str], evt_page: dict, ops_page: dict) -> dict:
+    return {"관련 행사": {"relation": [{"id": evt_page[x]} for x in sorted(set(evts)) if x in evt_page]},
+            "근거 운영 문서": {"relation": [{"id": ops_page[x]} for x in sorted(set(opss)) if x in ops_page]},
+            "비용 기록 ID": {"rich_text": rich(", ".join(sorted(set(costs))))}}

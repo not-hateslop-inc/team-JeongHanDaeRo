@@ -24,6 +24,8 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--inject-missing-evidence", action="append", default=[], help="검증용: 해당 거래의 증빙을 제거하고 실행")
     run.add_argument("--source", choices=["snapshot", "notion"], default="snapshot",
                      help="snapshot(고정본, 기본) | notion(복제한 노션 사본에서 세션·본문을 바로 읽음, NOTION_TOKEN 필요)")
+    run.add_argument("--finance", choices=["snapshot", "sheet"], default="snapshot",
+                     help="재무 데이터: snapshot(고정본, 기본) | sheet(회계 구글 시트를 바로 읽음, 읽기 전용)")
     run.add_argument("--trends", default=None, help="tools/trend_collector.py 결과 파일(예: data/live/trends.json) — 2차 점수·자료에 반영")
     run.add_argument("--publish-notion", action="store_true", help="승인된 결과를 노션 사본에 쓰기(config notion.allow_write 필요)")
     run.add_argument("--json", action="store_true", help="요약을 JSON으로 출력")
@@ -33,12 +35,13 @@ def main(argv: list[str] | None = None) -> int:
     user = args.user or cfg["user"]
     inject = {"drop_evidence": args.inject_missing_evidence} if args.inject_missing_evidence else None
     graph = build_graph()
+    cfg["finance_source"] = args.finance
     conf = {"configurable": {"thread_id": "edurenew"}, "recursion_limit": cfg["llm"]["recursion_limit"]}
     try:
         result = graph.invoke({"cfg": cfg, "user": user, "inject": inject, "budget_input": args.budget,
                                "source": args.source, "trends": args.trends}, conf)
     except Exception as e:  # 노션 토큰·주소 문제는 메시지만 보이고 끝낸다(시연 중 스택트레이스 방지)
-        if args.source == "notion" or args.trends:
+        if args.source == "notion" or args.trends or args.finance == "sheet":
             print(f"오류: {e}\n→ 스냅샷 모드로 다시 실행: python -m edurenew run --approve {args.approve}", file=sys.stderr)
             return 3
         raise

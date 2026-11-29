@@ -8,7 +8,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙이다. 배경�
 ## 자주 쓰는 명령
 ```bash
 pip install -r requirements.txt            # LLM 모드면 pip install anthropic 추가
-python -m pytest -q                        # 현재 32 passed — 작업 전후 항상 실행
+python -m pytest -q                        # 현재 33 passed — 작업 전후 항상 실행
 EDURENEW_LLM=offline python -m edurenew run --approve all   # 기대: 등급 B (0.234) · 예산 초과 288,602원 · 승인 12건
 python -m edurenew run --approve all       # LLM 모드(.env 키): 등급 B (0.328) · 수정 3 · 승인 13건 (11/29 OpenAI)
 python -m edurenew run --approve all --inject-missing-evidence TXN-2026-H1-002   # 예산만 '보류'
@@ -16,6 +16,8 @@ python -m edurenew run --user 이헤슬        # 승인 0건(검토본)
 python -m edurenew run --trends data/live/trends.json --approve all   # 동향 반영
 python tools/notion_bootstrap.py --parent <내 노션 페이지 URL>         # 스냅샷으로 노션 사본 DB 생성(relation 포함)
 python -m edurenew run --source notion --approve all                  # 노션 사본(NOTION_TOKEN, notion.sessions_db)
+python -m edurenew run --source notion --finance sheet --approve all # 세 부서 모두 원본에서: 세션·운영(노션 사본) + 재무(회계 시트, 읽기 전용)
+python tools/notion_bootstrap.py --ops-only --parent <같은 페이지>      # 기존 사본에 운영 행사·문서 DB만 추가
 python tools/trend_collector.py                                       # 동향 수집(인터넷)
 python -m edurenew.mcp_server                                         # MCP 서버
 streamlit run app.py
@@ -47,10 +49,12 @@ streamlit run app.py
 | `edurenew/publish.py`, `report.py` | outputs/run-…/ 발행, 리포트 |
 | `edurenew/__main__.py`, `app.py` | CLI, Streamlit |
 | `edurenew/notion_api.py`·`notion_source.py`·`notion_sink.py` | 노션 공식 API 클라이언트, 사본 읽기(`--source notion`), 승인분 쓰기(`--publish-notion`) |
+| `edurenew/notion_ops.py` | 운영 행사(EVT)·운영 문서(OPS) 노션 사본 생성·읽기, 세션↔행사·OPS·비용 ID 연결 |
+| `edurenew/finance_sheet.py` | 회계 구글 시트 바로 읽기(`--finance sheet`, 열 위치 맞춤) |
 | `tools/notion_bootstrap.py` | 스냅샷 49건으로 노션 사본 DB 생성(손 복제 대신, relation을 사본 안에서 연결) |
 | `edurenew/trends.py`, `tools/trend_collector.py` | 공식 출처 동향 수집·추출, 2차 점수 병합, 커리큘럼·자료 반영 |
 | `edurenew/mcp_server.py`, `.mcp.json` | MCP 도구 노출 |
-| `tests/` | 파이프라인·노션(가짜 응답)·동향(픽스처)·MCP 32개 |
+| `tests/` | 파이프라인·노션(가짜 응답)·동향(픽스처)·MCP·재무 시트 33개 |
 
 ## Git
 - 작업 브랜치: `feat/edurenew-agent` (PR #1 → `main`). `main`에 직접 커밋하지 않는다.

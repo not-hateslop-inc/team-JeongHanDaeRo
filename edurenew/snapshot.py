@@ -66,6 +66,15 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         sessions, context, pre_notes = load_from_notion(cfg, notion_client)
     repos = {r["repo"]: r for r in _json("repos.json")["repos"]}
     ev = _json("events.json")
+    ops = _json("ops_rules.json")
+    events, next_events = ev["events"], ev["next_half_events_assumed"]["events"]
+    ncfg = cfg.get("notion", {})
+    if source == "notion" and ncfg.get("events_db") and ncfg.get("ops_db"):  # 운영·기획부도 노션 사본에서
+        from .notion_api import NotionClient
+        from .notion_ops import load_ops
+        client = notion_client or NotionClient(version=ncfg.get("api_version", "2022-06-28"))
+        events, next_events, ops, ops_notes = load_ops(cfg, client, ev, ops)
+        pre_notes = pre_notes + ops_notes
     fin = {
         "budget": _csv("budget.csv"),
         "transactions": _csv("transactions.csv"),
@@ -73,6 +82,10 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         "access_policy": _csv("access_policy.csv"),
         "injected": [],
     }
+    if cfg.get("finance_source") == "sheet":  # 재무·회계부 원본 구글 시트를 바로 읽음(run --finance sheet)
+        from .finance_sheet import load_finance_sheet
+        fin, fin_notes = load_finance_sheet(cfg["finance_sheet_id"])
+        pre_notes = pre_notes + fin_notes
     notes = list(pre_notes)
     if inject and inject.get("drop_evidence"):
         for t in fin["transactions"]:
@@ -84,9 +97,9 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         sessions=sessions,
         repos=repos,
         context=context,
-        events=ev["events"],
-        next_events=ev["next_half_events_assumed"]["events"],
-        ops_rules=_json("ops_rules.json"),
+        events=events,
+        next_events=next_events,
+        ops_rules=ops,
         feedback=_json("feedback.json")["items"],
         signals=merge_trends(_json("signals.json"), trends, notes),
         finance=fin,
@@ -94,8 +107,10 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         notes=notes,
     )
     extra = None
-    if source != "snapshot" or trends:
-        extra = json.dumps({"source": source, "sessions": sessions, "context": context, "signals": snap.signals},
+    if source != "snapshot" or trends or cfg.get("finance_source") == "sheet":
+        extra = json.dumps({"source": source, "sessions": sessions, "context": context, "signals": snap.signals,
+                            "events": events, "next_events": next_events, "ops": ops,
+                            "finance": fin if cfg.get("finance_source") == "sheet" else None},
                            sort_keys=True, ensure_ascii=False, default=str)
     snap.digest = snapshot_digest(cfg, inject, extra)
     return snap

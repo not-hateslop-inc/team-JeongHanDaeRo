@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 import edurenew.llm  # noqa: E402,F401 — import 시 저장소 .env 를 읽는다(NOTION_TOKEN)
 from edurenew.notion_api import NotionClient, NotionError, md_to_blocks, notion_id, rich  # noqa: E402
+from edurenew.notion_ops import bootstrap_ops, id_map  # noqa: E402
 from edurenew.notion_source import DEFAULT_MAP  # noqa: E402
 from edurenew.snapshot import load_config  # noqa: E402
 
@@ -69,20 +70,38 @@ def bootstrap(cfg: dict, parent: str, client: NotionClient, title: str = "정기
         if any(v["relation"] for v in rel.values()):
             client.update_page(page[s["edu_id"]], rel)
             links += sum(len(v["relation"]) for v in rel.values())
-    return {"database_id": dbid, "url": db.get("url"), "pages": len(page), "relations": links, "calls": client.calls}
+    ops = add_ops(client, pid, dbid, page)
+    return {"database_id": dbid, "url": db.get("url"), "pages": len(page), "relations": links, **ops, "calls": client.calls}
+
+
+def add_ops(client: NotionClient, parent_id: str, sessions_db: str, sessions: dict[str, str] | None = None) -> dict:
+    """운영·기획부(EVT·OPS) DB를 같은 부모 페이지에 만든다. OPS의 '관련 교육'은 세션 DB 행을 가리킨다."""
+    sessions = sessions or id_map(client, sessions_db, DEFAULT_MAP["edu_id"])
+    ev = json.loads((SNAP / "events.json").read_text(encoding="utf-8"))
+    ops = json.loads((SNAP / "ops_rules.json").read_text(encoding="utf-8"))
+    return bootstrap_ops(client, parent_id, ev, ops, sessions_db, sessions)
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--parent", required=True, help="integration을 연결한 내 노션 페이지 URL 또는 ID")
     ap.add_argument("--title", default="정기 교육 세션 (EduRenew 사본)")
+    ap.add_argument("--ops-only", action="store_true", help="세션 사본(config notion.sessions_db)은 두고 운영 행사·문서 DB만 추가")
     a = ap.parse_args(argv)
     cfg = load_config()
-    r = bootstrap(cfg, a.parent, NotionClient(version=cfg.get("notion", {}).get("api_version", "2022-06-28")), a.title)
-    print(f"사본 DB 생성: 세션 {r['pages']}건 · relation {r['relations']}개 · API 호출 {r['calls']}회")
-    print(f"config.yaml notion.sessions_db 에 넣을 값: {r['database_id']}")
-    if r.get("url"):
-        print(f"주소: {r['url']}")
+    client = NotionClient(version=cfg.get("notion", {}).get("api_version", "2022-06-28"))
+    if a.ops_only:
+        pid = notion_id(a.parent)
+        if pid in {notion_id(x) for x in cfg.get("notion", {}).get("original_ids", [])}:
+            raise NotionError("부모 페이지가 해커톤 원본입니다")
+        r = add_ops(client, pid, notion_id(cfg["notion"]["sessions_db"]))
+    else:
+        r = bootstrap(cfg, a.parent, client, a.title)
+        print(f"사본 DB 생성: 세션 {r['pages']}건 · relation {r['relations']}개")
+        print(f"config.yaml notion.sessions_db: {r['database_id']}")
+    print(f"운영 행사 {r['events']}건 · 운영 문서 {r['ops']}건 · API 호출 {client.calls}회")
+    print(f"config.yaml notion.events_db: {r['events_db']}")
+    print(f"config.yaml notion.ops_db: {r['ops_db']}")
     return 0
 
 

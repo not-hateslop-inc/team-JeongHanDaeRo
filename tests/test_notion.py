@@ -84,50 +84,55 @@ def test_ids_and_blocks():
 
 
 class BootstrapNotion:
-    """빈 워크스페이스 흉내: DB·페이지 생성/수정을 기억하고 조회에 돌려준다."""
+    """빈 워크스페이스 흉내: DB 여러 개와 페이지 생성/수정을 기억하고 조회에 돌려준다."""
     def __init__(self):
-        self.schema, self.pages, self.blocks, self.db = {}, {}, {}, None
+        self.schemas, self.pages, self.blocks, self.comments, self.first_db = {}, {}, {}, {}, None
+
+    def rows(self, db):
+        return [p for p in self.pages.values() if p["db"] == db]
 
     def __call__(self, method, path, body):
         import uuid
+        parts = path.split("?")[0].split("/")
         if path == "/databases" and method == "POST":
-            self.db, self.schema = str(uuid.uuid4()), dict(body["properties"])
-            return {"id": self.db, "url": "https://www.notion.so/x"}
-        if path == f"/databases/{self.db}" and method == "PATCH":
-            self.schema.update(body["properties"])
-            return {}
+            db = str(uuid.uuid4())
+            self.schemas[db] = dict(body["properties"])
+            self.first_db = self.first_db or db
+            return {"id": db, "url": "https://www.notion.so/x"}
+        if parts[1] == "databases" and len(parts) == 3:
+            if method == "PATCH":
+                self.schemas[parts[2]].update(body["properties"])
+                return {}
+            return {"properties": {k: {"type": next(iter(v)), **v} for k, v in self.schemas[parts[2]].items()}}
+        if path.endswith("/query"):
+            return {"results": self.rows(parts[2]), "has_more": False}
         if path == "/pages" and method == "POST":
             pid = str(uuid.uuid4())
-            self.pages[pid] = {"id": pid, "properties": {}}
+            self.pages[pid] = {"id": pid, "db": body["parent"]["database_id"], "properties": {}}
             self.blocks[pid] = [{"id": str(uuid.uuid4()), "has_children": False, **b} for b in body["children"]]
-            path, method = f"/pages/{pid}", "PATCH"
-        if path.startswith("/pages/") and method == "PATCH":
-            pid = path.split("/")[2]
+            path, method, parts = f"/pages/{pid}", "PATCH", ["", "pages", pid]
+        if parts[1] == "pages" and method == "PATCH":
+            page = self.pages[parts[2]]
             for k, v in body["properties"].items():
-                t = next(iter(self.schema[k]))
+                t = next(iter(self.schemas[page["db"]][k]))
                 val = v[t]
                 if t in ("title", "rich_text"):
                     val = [{**x, "plain_text": x["text"]["content"]} for x in val]
-                self.pages[pid]["properties"][k] = {"type": t, t: val}
-            return {"id": pid}
-        if path.endswith("/query"):
-            return {"results": list(self.pages.values()), "has_more": False}
-        if path == f"/databases/{self.db}" and method == "GET":
-            return {"properties": {k: {"type": next(iter(v)), **v} for k, v in self.schema.items()}}
-        if path.startswith("/comments"):
-            self.comments = getattr(self, "comments", {})
+                page["properties"][k] = {"type": t, t: val}
+            return {"id": parts[2]}
+        if parts[1] == "comments":
             if method == "GET":
                 return {"results": [{"rich_text": t} for t in self.comments.get(path.split("block_id=")[1], [])]}
             self.comments.setdefault(body["parent"]["page_id"], []).append(
                 [{**x, "plain_text": x["text"]["content"]} for x in body["rich_text"]])
             return {}
-        if path.startswith("/blocks/") and method == "DELETE":
+        if parts[1] == "blocks" and method == "DELETE":
             return {}
-        if path.startswith("/blocks/") and method == "PATCH":
-            self.blocks.setdefault(path.split("/")[2], []).extend(body["children"])
+        if parts[1] == "blocks" and method == "PATCH":
+            self.blocks.setdefault(parts[2], []).extend(body["children"])
             return {}
-        if path.startswith("/blocks/") and method == "GET":
-            return {"results": self.blocks.get(path.split("/")[2], []), "has_more": False}
+        if parts[1] == "blocks" and method == "GET":
+            return {"results": self.blocks.get(parts[2], []), "has_more": False}
         raise AssertionError(f"예상 밖 호출 {method} {path}")
 
 
@@ -162,7 +167,11 @@ def test_demo_flow_on_bootstrapped_copy():
     """시연 흐름: 사본 생성 → run --source notion(판정 = 스냅샷) → --publish-notion 두 번(멱등)."""
     fake = BootstrapNotion()
     r = _bootstrap_module().bootstrap(CFG, "aaaaaaaabbbbccccddddeeeeeeeeeeee", NotionClient(transport=fake))
-    c = ncfg(sessions_db=r["database_id"], allow_write=True)
+    c = ncfg(sessions_db=r["database_id"], events_db=r["events_db"], ops_db=r["ops_db"], allow_write=True)
+    snap_n = load_snapshot(c, source="notion", notion_client=NotionClient(transport=fake))
+    snap_s = load_snapshot(CFG)
+    assert snap_n.events == snap_s.events and snap_n.next_events == snap_s.next_events   # 운영 행사 왕복
+    assert snap_n.ops_rules["rules"] == snap_s.ops_rules["rules"]                         # 운영 문서(기준 목록 포함) 왕복
     st = run(c, fake)
     base = {x["edu_id"]: x["action"] for x in G.scoring.score_all(CFG, load_snapshot(CFG))}
     assert {x["edu_id"]: x["action"] for x in st["scores"]} == base
@@ -170,5 +179,12 @@ def test_demo_flow_on_bootstrapped_copy():
     assert len(r1["created"]) == len(st["approval"]["approved"]) > 0 and r1["comments"]
     r2 = publish_to_notion(c, st, NotionClient(transport=fake))
     assert r2["created"] == [] and r2["comments"] == []
-    draft = next(p for p in fake.pages.values() if p["properties"]["EDU-ID"]["rich_text"][0]["plain_text"] == r1["created"][0])
+    rows = fake.rows(r["database_id"])
+    eid = lambda p: p["properties"]["EDU-ID"]["rich_text"][0]["plain_text"]
+    draft = next(p for p in rows if eid(p) == r1["created"][0])
     assert draft["properties"]["상태"]["select"]["name"]   # select 상태 속성에도 값이 들어감
+    # 세 부서 연결: H2-03은 OPS-035가 지목한 회차 → 근거 운영 문서 relation, 행사 relation이 붙음
+    h203 = next(p for p in rows if eid(p) == "EDU-2026-H2-03")["properties"]
+    ops_ids = {fake.pages[x["id"]]["properties"]["OPS-ID"]["rich_text"][0]["plain_text"] for x in h203["근거 운영 문서"]["relation"]}
+    assert "OPS-035" in ops_ids and h203["관련 행사"]["relation"]
+    assert r1["linked"] and r2["linked"] == r1["linked"]   # 다시 써도 같은 값(멱등)
