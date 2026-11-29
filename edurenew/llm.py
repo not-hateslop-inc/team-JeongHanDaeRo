@@ -45,6 +45,8 @@ class LLM:
 
     @staticmethod
     def _detect() -> str:
+        if os.getenv("EDURENEW_LLM") == "offline":  # .env에 키가 있어도 규칙·템플릿 모드로(오프라인 기준값 재현용)
+            return "offline"
         if os.getenv("ANTHROPIC_API_KEY"):
             return "anthropic"
         if os.getenv("OPENAI_API_KEY"):

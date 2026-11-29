@@ -9,7 +9,8 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙이다. 배경�
 ```bash
 pip install -r requirements.txt            # LLM 모드면 pip install anthropic 추가
 python -m pytest -q                        # 현재 32 passed — 작업 전후 항상 실행
-python -m edurenew run --approve all       # 기대: 등급 B (0.234) · 예산 초과 288,602원 · 승인 12건
+EDURENEW_LLM=offline python -m edurenew run --approve all   # 기대: 등급 B (0.234) · 예산 초과 288,602원 · 승인 12건
+python -m edurenew run --approve all       # LLM 모드(.env 키): 등급 B (0.328) · 수정 3 · 승인 13건 (11/29 OpenAI)
 python -m edurenew run --approve all --inject-missing-evidence TXN-2026-H1-002   # 예산만 '보류'
 python -m edurenew run --user 이헤슬        # 승인 0건(검토본)
 python -m edurenew run --trends data/live/trends.json --approve all   # 동향 반영
