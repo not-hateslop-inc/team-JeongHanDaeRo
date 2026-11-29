@@ -61,9 +61,11 @@ python -m edurenew run --user 이헤슬 --budget 700000      # 재무 담당자 
 python -m edurenew run --inject-missing-evidence TXN-2026-H1-002 --approve all                  # 검증용 결함 주입
 
 # 노션에서 바로 (NOTION_TOKEN + config.yaml notion.sessions_db 필요)
-python tools/notion_bootstrap.py --parent <integration을 연결한 내 노션 페이지 URL>   # 사본 DB가 없을 때: 스냅샷 49건으로 생성
+python tools/notion_bootstrap.py --parent <integration을 연결한 내 노션 페이지 URL>   # 사본이 없을 때: 세션 49 + 운영 행사·문서 DB 생성
+python tools/notion_bootstrap.py --ops-only --parent <같은 페이지>                     # 기존 세션 사본에 운영 행사·문서 DB만 추가(config notion.events_db·ops_db)
 python -m edurenew run --source notion --approve all
-python -m edurenew run --source notion --approve all --publish-notion    # notion.allow_write: true 일 때 사본에 쓰기
+python -m edurenew run --source notion --finance sheet --approve all   # 세 부서 모두 원본에서: 세션·운영(노션 사본) + 재무(회계 시트, 읽기 전용)
+python -m edurenew run --source notion --approve all --publish-notion    # notion.allow_write: true(커밋본은 false)일 때 사본에 쓰기
 
 # AI 동향 수집 → 반영
 python tools/trend_collector.py              # → data/live/trends.json (공식 출처, 수집일·URL 기록)
@@ -71,7 +73,7 @@ python -m edurenew run --trends data/live/trends.json --approve all
 
 python -m edurenew.mcp_server                # MCP 서버(stdio) — pip install "mcp>=2"
 streamlit run app.py      # 화면
-python -m pytest -q       # 테스트 32개 (노션·동향·MCP는 가짜 응답으로, .env에 키가 있어도 네트워크 없이)
+python -m pytest -q       # 테스트 35개 (노션·동향·MCP·재무 시트는 가짜 응답으로, .env에 키가 있어도 네트워크 없이)
 ```
 
 - 결과 폴더: `outputs/run-<스냅샷 해시>-<실행 입력 해시>/` — 사용자·예산·승인·반려가 다르면 다른 폴더(이전 결과 보존), 같으면 같은 폴더·같은 내용(멱등)
@@ -89,7 +91,7 @@ python -m pytest -q       # 테스트 32개 (노션·동향·MCP는 가짜 응�
 | LLM 구조화 출력 + 환각 차단 | `scoring.llm_d3_judgements`, `materials._llm_body`: JSON 출력만 받고 **인용 구절이 원문 부분문자열인지**, 시간 합계가 맞는지 코드로 검증. 실패하면 버리고 규칙 결과 사용(테스트로 가짜 인용 폐기 확인). 11/29 실호출 40회에서 D3 판정 36건 채택 |
 | Harness·Loop Engineering / AgentOps | 서비스 자신에게 OPS-035 적용: `recursion_limit` 25, LLM 호출 상한 120회(초과 시 템플릿으로 내려가고 기록), timeout 60초·max_retries 2, 프롬프트+모델 해시 캐시, temperature 0, `trace.jsonl` |
 | 컨텍스트 엔지니어링 | 노드마다 필요한 근거만 주입(본문 발췌, README 일부, 회고, 변경 사항). 원문 초안 문구('준비 중' 등)는 걸러서 넣음 |
-| 평가·LLMOps | 부서 간 연결 추출 재현율(보고서가 확인한 정답 세트 10건), 가중치·반감기 ±50%·수정 기준 45/75 민감도, 회귀·실패 경로 테스트 32개 |
+| 평가·LLMOps | 부서 간 연결 추출 재현율(보고서가 확인한 정답 세트 10건), 가중치·반감기 ±50%·수정 기준 45/75 민감도, 회귀·실패 경로 테스트 35개 |
 | MCP | `edurenew/mcp_server.py`(mcp 2.x `MCPServer`, 1.x면 FastMCP): 파이프라인·판정 조회·노션 읽기·노션 쓰기를 도구로 노출. 노션 공식 MCP 서버와 함께 붙이면 Claude가 노션과 EduRenew를 한 대화에서 다룸 |
 | 외부 지식 갱신(RAG 성격) | 동향 수집기가 공식 문서 원문을 가져와 인용 단위로 근거를 붙이고, 그 근거로만 2차 점수를 바꿈 |
 
@@ -97,17 +99,17 @@ python -m pytest -q       # 테스트 32개 (노션·동향·MCP는 가짜 응�
 
 1. **0:00 노션 사본 → 실행**: 노션 사본 세션 DB를 띄워 둔 채 `python -m edurenew run --source notion --approve all` → 노션에서 세션 49건·본문을 읽어 등급 B, 수정 2(H2-08·11 OPS-035), 확인 필요 7, 노헤슬 안건 2(LLM 모드면 0.328 · 수정 3 · 확인 필요 6). "판정할 근거가 없는 회차는 숨기지 않고 보류로 남깁니다."
 2. **0:40 세 부서 연결**: 5/23 워크숍(EVT-011) 사고가 교육(EDU-2026-H2-03)·운영(OPS-024·035)·재무(TXN-2026-H1-007·008, CLM-2026-H1-004)에 서로를 가리키며 남아 있음 → 빨강 경보: 워크숍 직전 '미니 해커톤' 회차가 OPS-035 타임아웃 미충족 → 자료 `EDU-2027-H1-11`에 timeout 목표·통과 기준·체크리스트.
-3. **1:10 AI 동향**: `--trends data/live/trends.json`(GitHub 릴리스 포함 공식 출처 17곳) → 공식 MCP 마이그레이션 가이드의 `FastMCP → MCPServer`가 2026 상반기 MCP 회차의 2차 점수 근거(URL·인용)로 잡히고, 다루는 회차가 없는 주제는 신규 제안 후보로.
+3. **1:10 AI 동향**: `--trends data/live/trends.json`(GitHub 릴리스 포함 공식 출처 17곳, URL 41개) → 공식 MCP 마이그레이션 가이드의 `FastMCP → MCPServer`가 2026 상반기 MCP 회차의 2차 점수 근거(URL·인용)로 잡히고, 다루는 회차가 없는 주제는 신규 제안 후보로.
 4. **1:40 예산**: 리포트 §3 기준분·개편 증분·버퍼 3줄, **예산 초과 288,602원**, TXN-2026-H1-001은 정정 권고. "개편 때문에 늘어나는 돈은 1.8만 원이고 나머지는 버퍼입니다."
 5. **2:10 클라이맥스**: `--inject-missing-evidence TXN-2026-H1-002` → 예산 판정만 '보류', 세션 판정·교육 자료는 그대로. `--user 이헤슬` → 전체 비용은 보이지만 승인 0건.
-6. **2:40 노션에 쓰기**: `--publish-notion` → 노션 사본에 2027 세션 행과 교육 자료 본문이 생기고, '수정'·'이전 버전 표시' 회차에 판정 근거 댓글. 다시 실행해도 중복 생성 없음.
+6. **2:40 노션에 쓰기**: `--publish-notion` → 노션 사본에 2027 세션 행과 교육 자료 본문이 생기고, '수정'·'이전 버전 표시' 회차에 판정 근거 댓글, 세션 행에는 관련 행사·근거 운영 문서 relation과 비용 기록 ID(금액 없음). 다시 실행해도 중복 생성 없음.
 
 > 노션·인터넷이 안 되면 `--source`를 빼고 같은 흐름을 스냅샷으로 진행합니다.
 
 ## 6. 데이터와 한계
 
 - 출처: Notion 교육·지식관리부(세션 49건)·운영·기획부(행사·문서, OPS-022·024·025·033·035), GitHub `not-hateslop-inc` edu-* 저장소 24개, 회계 데이터(예산·거래·정산·지급예정·권한기준). 모두 읽기 전용으로 수집했고 수집일은 각 파일에 적었습니다.
-- 교육·지식 문서 DB(54건)는 스냅샷에 넣지 않았고, 스냅샷의 세션 본문은 핵심 문장만 발췌했습니다. `--source notion`이면 사본에서 본문 전문을 읽습니다(세션 DB만 노션에서 읽고, 저장소·행사·운영 문서·회고·회계는 스냅샷 사용).
+- 교육·지식 문서 DB(54건)는 스냅샷에 넣지 않았고, 스냅샷의 세션 본문은 핵심 문장만 발췌했습니다. `--source notion`이면 세션(본문 전문)·운영 행사·운영 문서를 노션 사본에서 읽고, `--finance sheet`면 회계 시트를 바로 읽습니다. 저장소·회고는 스냅샷입니다. 회계 시트 모드는 교육·운영 부서 행 전체를 읽어 스냅샷(손으로 고른 부분집합)보다 행이 많지만, 현재 결과(예산 초과 288,602원)는 같습니다. 시트 열 구조가 바뀌면 멈추고 알립니다.
 - **LLM 실호출은 11/29 한 번 했고(OpenAI gpt-4o-mini, 40회), 응답 캐시는 저장소에 없습니다**(`.cache/llm/`, gitignore). 시연 PC에서 한 번 실행해 두면 이후에는 같은 결과로 재생됩니다.
 - **인용 검증은 인용이 원문에 있는지만 봅니다.** 인용이 판정 근거로 맞는지는 보지 않습니다. 실제로 "행사용 API Key도 … 약 60%였습니다"를 근거로 '최신 기준에 맞지 않음'이라 한 판정이 채택됐습니다. LLM 모드의 D3 판정 이유는 사람이 리포트에서 확인해야 합니다.
 - 사람 라벨 일치도(κ)는 계산하지 않았습니다(`data/eval/labels_template.csv` 미작성). 연결 추출 정답 세트는 튜닝과 평가에 같은 10건을 써서 재현율이 낙관적일 수 있습니다.
@@ -115,7 +117,9 @@ python -m pytest -q       # 테스트 32개 (노션·동향·MCP는 가짜 응�
 - 2027 상반기 운영 행사 일정은 아직 받지 못해 지난 반기 같은 종류 행사 시기를 **가정값**으로 썼습니다(박헤슬 확인 필요).
 - 동향 수집본 `data/live/trends.json`(11/29 수집, 수집일 표기 2026-12-03)은 GitHub 릴리스 6개 저장소·PyPI 8개·공식 마이그레이션 가이드 3개, 모두 17곳에서 실패 없이 모은 것입니다. 이 수집본으로 실행하면 `FastMCP → MCPServer`(MCP Python SDK 2.x) 신호가 2026 상반기 MCP 회차(H1-11·12)의 2차 점수 근거로 잡힙니다. 릴리스 노트의 PR 목록 줄처럼 내부 정리를 뜻하는 'remove'는 오탐이라 걸러 냅니다(TRENDS.md 6절).
 - 규칙 추출은 한 단어 심볼(Context 등)을 버려 잡음을 줄였지만 오탐이 남을 수 있습니다. 근거 인용과 URL을 리포트에 함께 실어 사람이 확인합니다. pypistats·Thoughtworks Radar는 쓰지 않습니다.
-- 노션 연동은 11/29 실제 사본에서 실행했습니다. `tools/notion_bootstrap.py`로 만든 사본(세션 49 · relation 102)에서 `--source notion` 판정이 스냅샷과 같고, `--publish-notion` 두 번째 실행은 새 행·댓글 0건(멱등)입니다. 두 번째 실행은 본문 블록을 하나씩 지우고 다시 써서 API 호출이 500회가 넘습니다. 손으로 복제한 사본은 속성 이름이 다르면 `config.yaml notion.property_map`으로 맞춥니다.
+- 노션 연동은 11/29 실제 사본에서 실행했습니다. `tools/notion_bootstrap.py`로 만든 사본(세션 49 · relation 102)에서 `--source notion` 판정이 스냅샷과 같고, `--publish-notion` 두 번째 실행은 새 행·댓글 0건(멱등)입니다. 두 번째 실행은 본문 블록을 하나씩 지우고 다시 써서 API 호출이 500회가 넘습니다. 손으로 복제한 사본은 속성 이름이 다르면 `config.yaml notion.property_map`으로 맞춥니다. 판정 댓글은 회차·판정이 같으면 다시 달지 않습니다(11/29 시험 중 한 번 생긴 중복 29건은 노션 API로 지울 수 없어 화면에서 지워야 합니다). 링크 쓰기는 사본을 결과물로 보고 덮어씁니다(사람이 손으로 고친 relation도 바뀜).
+- macOS의 python.org 파이썬은 인증서가 없어 노션·시트·GitHub 호출이 `CERTIFICATE_VERIFY_FAILED`로 실패할 수 있습니다. `Install Certificates.command`를 실행하거나 `SSL_CERT_FILE=$(python -m certifi)`를 붙입니다. 실패하면 스냅샷 모드로 진행합니다.
+- 만들지 않은 것(plan §5·§7·§9): 공통 캘린더 연동('일정 검증 불가' 표시), 교육·지식 문서 DB(회고)의 노션 사본, '실행 미검증' 라벨, 이전 사본으로 되돌리기.
 - 반감기 H, 가중치, 등급 임계값(0.15/0.35), 버퍼 30%는 문헌 수치가 아니라 `config.yaml`의 가정값이며 보정 대상입니다.
 
 ## 근거 문헌

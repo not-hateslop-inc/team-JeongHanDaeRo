@@ -21,7 +21,7 @@ from datetime import date
 UA = {"User-Agent": "EduRenew-trend-collector/1.0 (+https://github.com/not-hateslop-inc/team-JeongHanDaeRo)"}
 
 DEPREC_RE = re.compile(r"(\bdeprecat\w*|\bremoved?\b|\breplaced by\b|\bno longer supported\b|\bsunset\b|\brenamed\b|→)", re.I)
-BY_RE = re.compile(r"(?:in favou?r of|use|replaced by|migrate to|switch to|renamed to|→)\s+`?([A-Za-z_][\w.()]{2,})`?", re.I)
+BY_RE = re.compile(r"(?:\b(?:in favou?r of|use|replaced by|migrate to|switch to|renamed to)\b|→)\s+`?([A-Za-z_][\w.()]{2,})`?", re.I)
 SYM_RE = re.compile(r"`([A-Za-z_][\w.]{2,})(?:\(\))?`|\b([A-Z][a-z0-9]+(?:[A-Z][a-z0-9]+)+|[a-z]+_[a-z_]+)\b")
 STOP = {"await", "async", "import", "return", "self", "None", "True", "False", "print", "the", "this", "that", "support", "version", "python", "package", "feature", "features", "and", "for", "argument",
         "parameter", "parameters", "method", "methods", "function", "functions", "class", "classes", "module", "api",
@@ -109,6 +109,8 @@ def extract_rule(items: list[dict], cfg: dict) -> list[dict]:
                 continue
             bym = BY_RE.search(sent)
             by = bym.group(1).strip("`.") if bym else None
+            if by and (by.lower() in STOP or by.lower() in ("the", "a", "an", "it", "this", "that", "them")):
+                bym, by = None, None  # "use the default"처럼 대체 대상이 아닌 일반 단어
             if PR_LINE_RE.search(sent) and not by:
                 continue  # 대체 대상이 없는 PR 줄의 remove는 내부 정리(리팩터링·문서 수정)라 API 중단 근거가 아님
             for m in SYM_RE.finditer(sent):

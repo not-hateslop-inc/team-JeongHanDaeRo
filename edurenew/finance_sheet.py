@@ -28,6 +28,18 @@ CLAIM_KEYS = ["id", "kind", "date", "dept", "requester", "purpose", "category", 
               "schedule_id", "evidence_type", "evidence_ref", "status", "approver", "memo", "txn_id"]
 CLAIM_POS = {"정산요청": [0, None, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 18, 19],   # approver = 승인자 열(검토자 아님)
              "지급예정": [0, None, 1, 3, 4, 6, 7, 8, 9, 10, 11, 13, 14, 15, 17, 19, 20]}
+# 11/29 시트의 머리 행(병합 칸은 ''). 위치 맞춤 전에 비어 있지 않은 칸이 이 이름과 같은지 확인 → 열이 밀리면 멈춤
+HEADERS = {
+    "예산": ["예산 ID", "반기", "사용 부서", "담당자명", "지출 항목", "", "산출 근거", "승인자"],
+    "거래내역": ["거래 ID", "", "반기", "입출금 구분", "", "분류", "거래 내역", "업무 부서", "담당자명", "거래 상대", "예산 ID",
+                "관련 일정 ID", "관련 업무 ID", "원천 유형", "원천 ID", "증빙 참조"],
+    "권한기준": ["규칙 ID", "규칙 유형", "적용 대상자", "대상 데이터", "부서 범위", "허용 작업", "적용 조건"],
+    "정산요청": ["정산 ID", "", "", "요청 부서", "요청자", "사용 목적", "지출 항목", "", "", "예산 ID", "관련 일정 ID", "증빙 유형",
+               "증빙 참조", "상태", "검토자", "승인자", "", "", "처리 메모", "연결 거래 ID"],
+    "지급예정": ["지급예정 ID", "", "", "요청 부서", "요청자", "거래처 ID", "지급 목적", "지출 항목", "", "", "예산 ID", "관련 일정 ID",
+               "관련 업무 ID", "증빙 유형", "증빙 참조", "상태", "검토자", "승인자", "", "처리 메모", "연결 거래 ID"],
+}
+REQUIRED_MONEY = {"transactions": ("amount",), "claims_payments": ("requested",)}  # 합산에 쓰는 금액이 비면 행 제외(승인액 빈칸은 검토 중이라 유지)
 MONEY = {"planned", "spent", "approved_unpaid", "remaining_before_pay", "remaining_after_pay", "amount", "requested", "approved"}
 
 
@@ -37,8 +49,16 @@ def _fetch(sheet_id: str, tab: str) -> str:
         return r.read().decode("utf-8")
 
 
-def _rows(text: str) -> list[list[str]]:
-    return [r for r in csv.reader(io.StringIO(text)) if r and ID_RE.match(r[0])]
+def _rows(text: str, tab: str) -> list[list[str]]:
+    rows = list(csv.reader(io.StringIO(text)))
+    head = next((r for r in rows if r and r[0].strip().endswith("ID")), None)
+    if head is None:
+        raise ValueError(f"회계 시트 '{tab}' 머리 행을 찾지 못함")
+    for i, want in enumerate(HEADERS.get(tab, [])):
+        got = head[i].strip() if i < len(head) else ""
+        if want and got and got != want:
+            raise ValueError(f"회계 시트 '{tab}' 열 구조가 바뀜: {i + 1}번째 열 '{got}' ≠ '{want}' — finance_sheet.HEADERS·COLS 확인")
+    return [r for r in rows if r and ID_RE.match(r[0])]
 
 
 def _rec(row: list[str], keys: list[str], pos: list) -> dict:
@@ -55,19 +75,25 @@ def _rec(row: list[str], keys: list[str], pos: list) -> dict:
 
 def load_finance_sheet(sheet_id: str, fetch=_fetch) -> tuple[dict, list[str]]:
     """반환: (스냅샷과 같은 모양의 finance dict, 메모). fetch는 테스트에서 가짜로 바꾼다."""
-    fin = {}
+    fin, skipped = {}, []
     for key, (tab, keys, pos) in COLS.items():
-        recs = [_rec(r, keys, pos) for r in _rows(fetch(sheet_id, tab))]
+        recs = [_rec(r, keys, pos) for r in _rows(fetch(sheet_id, tab), tab)]
         fin[key] = recs if key == "access_policy" else [x for x in recs if x["dept"] in DEPTS]
     claims = []
     for tab, pos in CLAIM_POS.items():
-        for r in _rows(fetch(sheet_id, tab)):
+        for r in _rows(fetch(sheet_id, tab), tab):
             x = _rec(r, CLAIM_KEYS, pos)
             x["kind"] = tab
             if x["dept"] in DEPTS:
                 claims.append(x)
     fin["claims_payments"] = claims
+    for key, need in REQUIRED_MONEY.items():
+        ok = [x for x in fin[key] if all(x[k] is not None for k in need)]
+        skipped += [next(iter(x.values())) for x in fin[key] if x not in ok]
+        fin[key] = ok
     fin["injected"] = []
-    note = (f"회계 시트에서 바로 읽음(읽기 전용): 예산 {len(fin['budget'])} · 거래 {len(fin['transactions'])} · "
-            f"정산·지급예정 {len(claims)} · 권한 기준 {len(fin['access_policy'])}건")
-    return fin, [note]
+    notes = [f"회계 시트에서 바로 읽음(읽기 전용): 예산 {len(fin['budget'])} · 거래 {len(fin['transactions'])} · "
+             f"정산·지급예정 {len(fin['claims_payments'])} · 권한 기준 {len(fin['access_policy'])}건"]
+    if skipped:
+        notes.append(f"회계 시트 금액 빈칸으로 계산에서 뺀 행: {', '.join(skipped)}")
+    return fin, notes

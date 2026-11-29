@@ -1,6 +1,8 @@
 """담당자용 리포트(markdown). 학습자 안내에는 회계 정보를 넣지 않는다."""
 from __future__ import annotations
 
+import re
+
 
 def _won(v):
     return f"{v:,}원" if isinstance(v, (int, float)) else "-"
@@ -64,7 +66,9 @@ def render_report(state: dict) -> str:
         L.append("- 이번 실행은 동향 수집본 없이 실행(스냅샷 신호만). 수집: `python tools/trend_collector.py` → `run --trends data/live/trends.json`")
     else:
         lv = ts["live"]
-        L.append(f"- 수집일 {lv.get('collected_at')} · 출처 {len(lv.get('sources', []))}곳 · 새 기술 신호 {len(ts.get('entities', []))}건")
+        urls = lv.get("sources", [])
+        n_src = len({re.sub(r"^(https://[^/]+/[^/]+/[^/?#]+).*", r"\1", u) for u in urls})  # 저장소·패키지·문서 단위(릴리스 URL은 저장소로 묶음)
+        L.append(f"- 수집일 {lv.get('collected_at')} · 출처 {n_src}곳(URL {len(urls)}개) · 새 기술 신호 {len(ts.get('entities', []))}건")
         if ts.get("entities"):
             L.append("- 새 기술 신호(2차 점수 근거): " + ", ".join(e.replace("live:", "") for e in ts["entities"][:12]))
         L += ["", "| 신규 주제·기술 신호 | 반영한 2027 회차 |", "| --- | --- |"]

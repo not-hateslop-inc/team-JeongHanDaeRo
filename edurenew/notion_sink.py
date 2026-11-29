@@ -101,8 +101,9 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             mark = f"[EduRenew {state['digest']}]"
             body = f"판정: {r['action']} — " + " / ".join(r["action_reasons"][:3])
             old = client.request("GET", f"/comments?block_id={pid}").get("results", [])
-            if any(mark in plain(c.get("rich_text")) or plain(c.get("rich_text")).endswith(body) for c in old):
-                continue  # 같은 스냅샷이거나 같은 판정 내용이면 한 번만(입력 해시만 바뀐 재실행에 중복 댓글 방지)
+            same = f"판정: {r['action']} —"
+            if any("[EduRenew" in (t := plain(c.get("rich_text"))) and same in t for c in old):
+                continue  # 회차·판정이 같으면 한 번만(LLM·오프라인 이유 문구 차이나 입력 해시 변경으로 중복 댓글이 생기지 않게)
             client.add_comment(pid, f"{mark} {body}")
             comments.append(r["edu_id"])
     return {"created": created, "updated": updated, "linked": linked, "comments": comments, "api_calls": client.calls}
@@ -122,7 +123,7 @@ def _write_links(client: NotionClient, ncfg: dict, target: str, state: dict, exi
     todo = {}
     for sid in state.get("links", {}):
         evts = events_of(state["links"], sid)
-        refs = [x for e in evts for x in (costs.get(e) or {}).get("budget_ids", []) + (costs.get(e) or {}).get("txn_ids", [])]
+        refs = [x for k in evts + [sid] for x in (costs.get(k) or {}).get("budget_ids", []) + (costs.get(k) or {}).get("txn_ids", [])]  # 행사 + 회차 자체 비용(event_costs는 열람 권한으로 이미 걸러짐)
         todo[sid] = (evts, ops_of(state["links"], sid), refs)
     for rec in state["records"]:
         if rec["EDU-ID"] in approved:

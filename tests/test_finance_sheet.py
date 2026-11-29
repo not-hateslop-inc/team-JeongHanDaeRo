@@ -27,3 +27,13 @@ def test_sheet_columns_map_to_snapshot_shape():
     assert c["CLM-1"]["kind"] == "정산요청" and c["CLM-1"]["approver"] == "노헤슬" and c["CLM-1"]["txn_id"] == "TXN-9"
     assert c["PAY-1"]["kind"] == "지급예정" and c["PAY-1"]["evidence_ref"] == "DOC-1" and c["PAY-1"]["txn_id"] == "TXN-1"
     assert fin["access_policy"][0]["priority"] == "1" and "회계 시트" in notes[0]
+
+
+def test_sheet_column_change_stops_and_blank_amount_is_skipped():
+    import pytest
+    moved = dict(SHEETS, 거래내역=SHEETS["거래내역"].replace('"거래 ID","","반기"', '"거래 ID","","분류"'))
+    with pytest.raises(ValueError, match="열 구조"):                      # 열이 밀리면 조용히 틀리지 않고 멈춤
+        load_finance_sheet("x", fetch=lambda sid, tab: moved[tab])
+    blank = dict(SHEETS, 거래내역=SHEETS["거래내역"].replace('"150,000"', '""'))
+    fin, notes = load_finance_sheet("x", fetch=lambda sid, tab: blank[tab])
+    assert fin["transactions"] == [] and "TXN-1" in notes[-1]              # 금액 빈칸은 계산에서 빼고 메모

@@ -1,7 +1,7 @@
 # EduRenew 실행 리포트 — 2027-H1 개편 점검
 
-- 스냅샷 기준일 2026-11-27 · 스냅샷 해시 `51b32e10e705` · 실행 사용자 김헤슬 · LLM 모드 `offline`
-- ⚠ AI 동향 수집본 병합: 기술 신호 +14건, 신규 주제 1건 (2026-11-28)
+- 스냅샷 기준일 2026-11-27 · 스냅샷 해시 `c83e510ee9f8` · 실행 사용자 김헤슬 · LLM 모드 `offline`
+- ⚠ AI 동향 수집본 병합: 기술 신호 +17건, 신규 주제 1건 (2026-12-03)
 
 ## 한눈에 보기
 
@@ -73,55 +73,55 @@
   - D2: requirements 대체 신호 없음
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-10 Agent 평가와 LLMOps**
   - D1: 경과 0.5개월, 반감기 H=12개월(평가·LLMOps/Agent)
   - D2: 실습 저장소 없음(측정 안 함)
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: FB-10 메타데이터 의견(미반영): '실습 저장소가 세션 속성에 안 보인다 — 답변: 확인 후 수정 예정' — 점수 밖 정비 목록; 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-11 LLM Agent 미니 해커톤**
   - D1: 경과 0.3개월, 반감기 H=12개월(Agent/평가·LLMOps)
   - D2: requirements 대체 신호 없음
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-12 Transformer와 Hugging Face**
   - D1: 경과 0.0개월, 반감기 H=30개월(모델 이해)
   - D2: requirements 대체 신호 없음
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-13 Fine-tuning과 LoRA**
   - D1: 미실시 회차(교육일 2026-12-03) — 측정 안 함
   - D2: requirements 대체 신호 없음
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-14 Model Serving과 Adapter 배포**
   - D1: 미실시 회차(교육일 2026-12-10) — 측정 안 함
   - D2: 실습 저장소 없음(측정 안 함)
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-15 하반기 프로젝트 발표 리허설**
   - D1: 미실시 회차(교육일 2026-12-17) — 측정 안 함
   - D2: 실습 저장소 없음(측정 안 함)
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-16 Agent Orchestration**
   - D1: 미실시 회차(교육일 2026-12-24) — 측정 안 함
   - D2: requirements 대체 신호 없음
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 - **EDU-2026-H2-17 하반기 교육 회고와 다음 커리큘럼 개선**
   - D1: 미실시 회차(교육일 2026-12-31) — 측정 안 함
   - D2: 실습 저장소 없음(측정 안 함)
   - D3: 본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)
   - D5: 이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함
-  - 동향: 매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)
+  - 동향: 매칭된 외부 신호 없음
 
 ### 메타데이터 정비 목록 (점수 밖)
 
@@ -182,12 +182,12 @@
 
 ### AI 동향 반영 (공식 출처 자동 수집)
 
-- 수집일 2026-11-28 · 출처 11곳 · 새 기술 신호 14건
-- 새 기술 신호(2차 점수 근거): WebSocket, streamablehttp_client, mcp.shared.version, mcp.types, RequestParams.Meta, meta.progressToken, SUPPORTED_PROTOCOL_VERSIONS, McpError, FastMCP, get_context, MCPServerError, langchain.agents.AgentState
+- 수집일 2026-12-03 · 출처 17곳(URL 41개) · 새 기술 신호 17건
+- 새 기술 신호(2차 점수 근거): past_key_values, modeling_attn_mask_utils.py, modules_to_not_convert, WebSocket, streamablehttp_client, mcp.shared.version, mcp.types, RequestParams.Meta, meta.progressToken, SUPPORTED_PROTOCOL_VERSIONS, McpError, FastMCP
 
-| 신규 주제 | 반영한 2027 회차 |
+| 신규 주제·기술 신호 | 반영한 2027 회차 |
 | --- | --- |
-| 구조화 출력 | 없음 → **신규 제안 후보**(노헤슬 안건): https://pypi.org/project/mcp/, https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx |
+| 구조화 출력 | 없음 → **신규 제안 후보**(노헤슬 안건): https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.11.0, https://pypi.org/project/mcp/ |
 
 ## 3. 재무 연결 — 개편 필요 예산 산출서 (이헤슬 전달용)
 

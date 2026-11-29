@@ -8,6 +8,6 @@ import pytest
 
 @pytest.fixture(autouse=True)
 def _offline_llm(monkeypatch):
-    """테스트는 네트워크 없이: .env에 LLM 키가 있어도 오프라인 모드로 돈다."""
-    for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
+    """테스트는 네트워크 없이: .env에 키가 있어도 LLM 오프라인, 노션·GitHub 토큰 없음."""
+    for k in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "NOTION_TOKEN", "GITHUB_TOKEN", "EDURENEW_LLM"):
         monkeypatch.delenv(k, raising=False)

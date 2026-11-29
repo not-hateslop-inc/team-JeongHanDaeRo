@@ -188,3 +188,26 @@ def test_demo_flow_on_bootstrapped_copy():
     ops_ids = {fake.pages[x["id"]]["properties"]["OPS-ID"]["rich_text"][0]["plain_text"] for x in h203["근거 운영 문서"]["relation"]}
     assert "OPS-035" in ops_ids and h203["관련 행사"]["relation"]
     assert r1["linked"] and r2["linked"] == r1["linked"]   # 다시 써도 같은 값(멱등)
+
+
+def test_load_ops_keeps_snapshot_values_when_notion_is_sparse():
+    """노션 행에 속성·본문이 없으면 스냅샷 값을 지운다 → 리뷰 A1 회귀."""
+    import json
+    from pathlib import Path
+    from edurenew.notion_ops import load_ops
+    snap = Path(__file__).resolve().parents[1] / "data/snapshot"
+    ev, ops = json.loads((snap / "events.json").read_text()), json.loads((snap / "ops_rules.json").read_text())
+    t = lambda v: {"type": "rich_text", "rich_text": [{"plain_text": v, "text": {"content": v}}]}
+    pages = {"o": [{"id": "p1", "properties": {"OPS-ID": t("OPS-035")}}], "e": [{"id": "p2", "properties": {"EVT-ID": t("EVT-003")}}]}
+    def transport(method, path, body):
+        if path.endswith("/query"):
+            return {"results": pages[path.split("/")[2]], "has_more": False}
+        return {"results": [], "has_more": False}   # 본문 없음
+    c = copy.deepcopy(CFG)
+    c["notion"].update({"ops_db": "o", "events_db": "e"})
+    events, _, rules, _ = load_ops(c, NotionClient(transport=transport), ev, ops)
+    before = next(e for e in ev["events"] if e["evt_id"] == "EVT-003")
+    after = next(e for e in events if e["evt_id"] == "EVT-003")
+    assert after["date"] == before["date"] and after["ops_docs"] == before["ops_docs"]
+    r35 = next(r for r in rules["rules"] if r["ops_id"] == "OPS-035")
+    assert r35["criteria"] == ops["rules"][0]["criteria"] and r35["written"] == ops["rules"][0]["written"]

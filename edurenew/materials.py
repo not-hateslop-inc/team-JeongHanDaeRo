@@ -38,7 +38,8 @@ def session_record(cfg: dict, snap: Snapshot, item: dict, links: dict, event_cos
         ec = event_costs.get(sid)
         if ec:
             cost_refs += ec["budget_ids"] + ec["txn_ids"][:3]
-    api_budget = next((b["budget_id"] for b in reversed(snap.finance["budget"]) if b["category"] == "API·클라우드비"), None)
+    api_budget = next((b["budget_id"] for b in reversed(snap.finance["budget"])
+                       if b["category"] == "API·클라우드비" and b["dept"] == cfg["finance"]["edu_dept"]), None)
     if item.get("llm_heavy") and api_budget:
         cost_refs.append(f"{api_budget}(정기 교육 API, 월별 청구)")
     repo_name = None

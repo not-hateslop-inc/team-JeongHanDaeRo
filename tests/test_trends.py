@@ -101,9 +101,11 @@ def test_rule_extraction_drops_known_false_positives():
             "**Two new `DeprecationWarning`s** (#3431, #3451)\n"
             "`modeling_attn_mask_utils.py` has been removed.\n"
             "The old `mcp.shared.version` module was removed.\n"
-            "### Cache renaming: `past_key_values` → `cache` (#50585)\n")
+            "### Cache renaming: `past_key_values` → `cache` (#50585)\n"
+            "* Remove old_helper because the code moved (#123)\n"          # 'because'의 use, 'use the'는 대체 표현이 아님
+            "* Removed unused_param and use the default (#45)\n")
     ents = {e["entity"]: e for e in extract_rule([{"source": "github:x/y", "url": "https://example.test/r", "text": text}], CFG)}
-    assert not {"live:GitHub", "live:no_grad", "live:DeprecationWarning"} & set(ents)   # PR 줄·경고 클래스
+    assert not {"live:GitHub", "live:no_grad", "live:DeprecationWarning", "live:old_helper", "live:unused_param"} & set(ents)
     assert ents["live:modeling_attn_mask_utils.py"]["match"] == ["modeling_attn_mask_utils.py"]  # 'py'로 잘리지 않음
     assert ents["live:mcp.shared.version"]["match"] == ["mcp.shared.version"]
     assert ents["live:past_key_values"]["official_replacement"]["by"] == "cache"         # 대체가 있는 PR 줄은 유지

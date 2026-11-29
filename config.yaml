@@ -50,24 +50,25 @@ finance:
   approval_limit_won: 300000       # POL-007: 건별 30만원 초과는 노헤슬 최종 승인
 
 llm:
-  max_calls: 120   # D3 판정(완료 회차) ~43 + 자료 16 + 반려·재시도 여유                    # 서비스 자체 호출 상한 (OPS-035를 서비스에도 적용)
+  max_calls: 120   # 서비스 자체 호출 상한(OPS-035를 서비스에도 적용): D3 판정 ~43 + 자료 16 + 반려·재시도 여유
   temperature: 0
   recursion_limit: 25
   cache_dir: ".cache/llm"
 
-# 재무·회계부 원본 회계 시트(읽기 전용). run --finance sheet 일 때만 바로 읽는다. 기본은 data/snapshot/finance 고정본
+# 재무·회계부 원본 회계 시트 — 해커톤 운영진이 공개한 원본(plan.md 참고 자료와 같은 링크). 읽기 전용.
+# run --finance sheet 일 때만 바로 읽는다. 기본은 data/snapshot/finance 고정본
 finance_sheet_id: "1Adfyu2guK1JCacHwyz3zZoWtpF5fx_lFcVGc3zjfkOw"
 
 notion:
   # 노션에서 바로 돌리기 — 해커톤 원본이 아니라 팀 워크스페이스에 '복제한' 사본 주소를 넣는다.
   # 토큰은 .env 의 NOTION_TOKEN (내부 integration, 사본 페이지에 연결해야 보임)
-  sessions_db: "4277f11864488139811cc0f1fa8ba5b3"   # 11/29 tools/notion_bootstrap.py로 만든 사본(이한나의 Notion). 복제한 '정기 교육 세션' DB 주소 또는 ID
+  sessions_db: "4277f11864488139811cc0f1fa8ba5b3"   # 교육 세션 사본 DB(11/29 tools/notion_bootstrap.py로 생성). 토큰 없이는 접근 불가
   target_db: ""              # 2027 세션을 쓸 DB (비우면 sessions_db에 행 추가)
-  events_db: "4277f1186448810daebbfa5ca0c45536"   # 11/29 사본            # 운영 행사(EVT) 사본 DB — 있으면 --source notion이 행사 일정도 노션에서 읽음(tools/notion_bootstrap.py)
-  ops_db: "4277f11864488177861bec3886725965"   # 11/29 사본            # 운영 문서(OPS) 사본 DB — 있으면 OPS-035 등 운영 문서도 노션에서 읽음
+  events_db: "4277f1186448810daebbfa5ca0c45536"    # 운영 행사(EVT) 사본 DB — 있으면 --source notion이 행사 일정도 노션에서 읽음
+  ops_db: "4277f11864488177861bec3886725965"       # 운영 문서(OPS) 사본 DB — 있으면 OPS-035 등 운영 문서도 노션에서 읽음
   original_ids: ["42375c7c556281e5bed0e853c0abf636"]   # 해커톤 원본(과제 페이지) — 여기에 쓰기 시도하면 거부
   api_version: "2022-06-28"
-  allow_write: true          # 11/29 사본(sessions_db)에 쓰기 허용. 원본 ID는 여전히 거부. true 로 바꾸고 --publish-notion 을 줘야 노션에 씀
+  allow_write: false         # true 로 바꾸고 --publish-notion 을 줘야 노션 사본에 씀(시연 직전에 로컬에서만 켬). 원본 ID는 항상 거부
   read_bodies: true          # 페이지 본문 전체를 읽음(스냅샷은 발췌)
   body_depth: 2
   comment_judgements: true   # '이전 버전 표시'·'수정' 회차에 판정 근거 댓글

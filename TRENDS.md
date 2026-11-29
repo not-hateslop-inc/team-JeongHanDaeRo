@@ -120,10 +120,10 @@ python -m pytest -q tests/test_trends.py
 
 ## 8. Claude Code 다음 작업 (우선순위순)
 
-1. **GitHub 릴리스 포함 재수집**: `.env`에 `GITHUB_TOKEN` → `python tools/trend_collector.py --today <시연일>` → `errors`가 비었는지 확인하고 `data/live/trends.json`을 커밋한다.
+1. **(11/29 완료, §6) GitHub 릴리스 포함 재수집**: `.env`에 `GITHUB_TOKEN` → `python tools/trend_collector.py --today <시연일>` → `errors`가 비었는지 확인하고 `data/live/trends.json`을 커밋한다.
    - 수용 기준: GitHub 6곳 수집 성공, 리포트 출처 수 17곳 이상
 2. **LLM 추출 검증**: `--llm`으로 실행하고 `llm_validation`에서 채택·폐기 수를 확인한다. README 5기 주제 표에 "인용 검증으로 N건 폐기"를 기록한다.
-3. **오탐 정리**: 수집본의 기술 신호를 사람이 검토해 오탐 패턴을 `STOP`·정규식에 반영하고, `tests/test_trends.py`에 회귀 케이스를 추가한다.
+3. **(11/29 완료, §6) 오탐 정리**: 수집본의 기술 신호를 사람이 검토해 오탐 패턴을 `STOP`·정규식에 반영하고, `tests/test_trends.py`에 회귀 케이스를 추가한다.
 4. **감시 주제 보강**: `에이전트 스킬` 키워드 좁히기. 필요하면 교육 세션 주제 계열(Agent·RAG·MCP·학습·튜닝·평가)과 1:1로 맞추기.
 5. **출처 확장(선택)**: LangGraph·Anthropic·OpenAI의 CHANGELOG 원문(raw)을 `pages`에 추가. 공식 저장소 파일만 넣는다.
 - 지켜야 할 것: 공식 출처만, 수집일·URL·인용 필수, 금액·일정 계산과 무관, 테스트는 네트워크 없이 통과해야 함

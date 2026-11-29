@@ -59,6 +59,11 @@ def bootstrap_ops(client: NotionClient, parent_id: str, ev: dict, ops: dict, ses
     return {"events_db": evt_db, "ops_db": ops_db, "events": len(rows), "ops": len(ops_page)}
 
 
+def _take(pr: dict, name: str, old):
+    """속성이 DB에 있으면 노션 값(비운 것도 사람이 비운 것으로 존중), 속성 자체가 없으면 스냅샷 값 유지."""
+    return prop_value(pr[name]) if name in pr else old
+
+
 def load_ops(cfg: dict, client: NotionClient, ev: dict, ops: dict) -> tuple[list, list, dict, list[str]]:
     """노션 EVT·OPS DB를 읽어 스냅샷 값 위에 덮는다. 반환: (events, next_events, ops_rules, 메모)."""
     n = cfg.get("notion", {})
@@ -74,8 +79,8 @@ def load_ops(cfg: dict, client: NotionClient, ev: dict, ops: dict) -> tuple[list
             continue
         ops_id_of[p["id"]] = oid
         r = rules.setdefault(oid, {"ops_id": oid})
-        r.update({"title": prop_value(pr.get("제목")) or r.get("title", ""), "written": prop_value(pr.get("작성일")),
-                  "event": prop_value(pr.get("관련 행사 ID")) or r.get("event")})
+        r.update({"title": _take(pr, "제목", r.get("title")) or r.get("title", ""), "written": _take(pr, "작성일", r.get("written")),
+                  "event": _take(pr, "관련 행사 ID", r.get("event")) or r.get("event")})
         paras, crit, sec = [], [], None
         for b in client.block_children(p["id"], depth=1):
             t = b.get("type", "")
@@ -86,28 +91,31 @@ def load_ops(cfg: dict, client: NotionClient, ev: dict, ops: dict) -> tuple[list
                 crit.append(txt)
             elif txt.strip():
                 paras.append(txt)
-        key = "background" if "background" in r else "text"
-        r[key] = "\n".join(paras)
-        if crit or "criteria" in r:
-            r["criteria"] = crit
+        if paras or crit:  # 본문이 비어 있으면(읽기 실패·새 행) 스냅샷 본문·기준 유지
+            r["background" if "background" in r else "text"] = "\n".join(paras)
+            if crit or "criteria" in r:
+                r["criteria"] = crit
+    n_evt = 0
     for p in client.query_database(n["events_db"]):
         pr = p["properties"]
         eid = prop_value(pr.get("EVT-ID"))
         if not eid:
             continue
+        n_evt += 1
         target = nxt if prop_value(pr.get("구분")) == NEXT else events
         e = target.setdefault(eid, {"evt_id": eid})
-        e.update({"date": prop_value(pr.get("날짜")), "kind": prop_value(pr.get("종류")) or e.get("kind")})
+        e.update({"date": _take(pr, "날짜", e.get("date")), "kind": _take(pr, "종류", e.get("kind")) or e.get("kind")})
         if target is events:
-            e.update({"name": prop_value(pr.get("행사명")) or e.get("name"), "dept": prop_value(pr.get("부서")) or e.get("dept"),
-                      # 운영 문서 36건 중 사본에 옮긴 5건만 relation이라, 전체 목록은 'ID' 텍스트에서 읽는다
-                      "ops_docs": sorted({x.strip() for x in (prop_value(pr.get("운영 문서 ID")) or "").split(",") if x.strip()}
-                                         | {ops_id_of[x] for x in prop_value(pr.get("운영 문서")) or [] if x in ops_id_of})})
+            e.update({"name": _take(pr, "행사명", e.get("name")) or e.get("name"), "dept": _take(pr, "부서", e.get("dept")) or e.get("dept")})
+            if "운영 문서 ID" in pr or "운영 문서" in pr:
+                # 운영 문서 36건 중 사본에 옮긴 5건만 relation이라, 전체 목록은 'ID' 텍스트에서 읽는다
+                e["ops_docs"] = sorted({x.strip() for x in (_take(pr, "운영 문서 ID", "") or "").split(",") if x.strip()}
+                                       | {ops_id_of[x] for x in _take(pr, "운영 문서", []) or [] if x in ops_id_of})
         else:
-            e["basis"] = prop_value(pr.get("근거")) or e.get("basis")
+            e["basis"] = _take(pr, "근거", e.get("basis")) or e.get("basis")
     order = lambda d: sorted(d.values(), key=lambda x: x["evt_id"])
     out_rules = {**ops, "rules": [rules[k] for k in [r["ops_id"] for r in ops["rules"]] + sorted(set(rules) - {r["ops_id"] for r in ops["rules"]})]}
-    note = f"노션 사본에서 운영 행사 {len(events) + len(nxt)}건·운영 문서 {len(ops_id_of)}건을 읽음"
+    note = f"노션 사본에서 운영 행사 {n_evt}건·운영 문서 {len(ops_id_of)}건을 읽음"
     return order(events), sorted(nxt.values(), key=lambda x: x.get("date") or ""), out_rules, [note]
 
 

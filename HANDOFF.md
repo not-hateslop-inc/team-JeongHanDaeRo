@@ -1,4 +1,4 @@
-# HANDOFF — EduRenew 인수인계 (2026-11-28 오후 갱신)
+# HANDOFF — EduRenew 인수인계 (2026-11-29 갱신)
 
 claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서다. 규칙은 `CLAUDE.md`, 내일 할 일 원본은 `TODO_1129.md`.
 
@@ -20,22 +20,26 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 4. 변경량으로 **A/B/C 상황 등급** → 사람이 결정
 5. **재무(예산)·운영(회사 캘린더·행사)** 전 과정 반영
 6. (11/27 추가) **다음 반기 교육 세션 갱신 + 교육 자료까지 자동 생성**
-7. (11/28 추가) **노션에서 바로 읽고 노션에 쓰는 에이전트** — 지금은 스냅샷 파일로만 동작
+7. (11/28 추가) **노션에서 바로 읽고 노션에 쓰는 에이전트** — 11/29 실제 사본에서 동작 확인
 8. 사용자 성향: 짧은 답 선호, 직접 반영("검토만 말고 md에 반영해"), 팀 이름 '정한대로'
 
 ## 3. 현재 상태
-- **PR #1** `feat/edurenew-agent` → `main`. 테스트 **32개 통과**(노션·동향·MCP 포함, 네트워크·토큰 없이 가짜 응답으로).
+- **PR #1** `feat/edurenew-agent` → `main`. 테스트 **35개 통과**(노션·동향·MCP·재무 시트 포함, 네트워크·토큰 없이 가짜 응답으로).
 - **11/28 추가 구현 (7절 A·B는 코드 완료, 실제 환경 실행만 남음)**
   - 노션: `edurenew/notion_api.py`(urllib 클라이언트, 속도 제한·재시도), `notion_source.py`(`--source notion`), `notion_sink.py`(`--publish-notion`, 멱등, 원본 ID·allow_write 가드), `tests/fake_notion.py`·`test_notion.py`
-  - 동향: `edurenew/trends.py`, `tools/trend_collector.py`, `run --trends`, `config.yaml trends`, `tests/test_trends.py`. 실제 수집본 `data/live/trends.json`(11/28, PyPI·마이그레이션 가이드 — 이 환경은 GitHub API 403) → `FastMCP → MCPServer`가 H1-11·12 2차 점수 근거로 잡힘
+  - 동향: `edurenew/trends.py`, `tools/trend_collector.py`, `run --trends`, `config.yaml trends`, `tests/test_trends.py`. 실제 수집본 `data/live/trends.json`(11/29 재수집, GitHub 릴리스 포함 17곳) → `FastMCP → MCPServer`가 H1-11·12 2차 점수 근거로 잡힘
   - MCP: `edurenew/mcp_server.py`(mcp 2.x MCPServer / 1.x FastMCP), `.mcp.json`, `tests/test_mcp.py`(mcp 미설치면 skip)
 - 현재 스냅샷 결과(변화 없음): 이전 버전 표시 26 · 유지 14 · 수정 2(H2-08·11) · 확인 필요 7 · 등급 B 0.234 · 예산 초과 288,602원 · 빨강 경보(워크숍 직전 미니 해커톤 OPS-035)
-- 샘플 출력: `outputs/run-76e7504a1d14-9944a3f3/`(기본), `outputs/run-51b32e10e705-9944a3f3/`(동향 반영)
+- 샘플 출력(오프라인 재생성): `outputs/run-fc0066e5f859-9944a3f3/`(기본), `outputs/run-c83e510ee9f8-9944a3f3/`(동향 반영). 나머지 run 폴더는 gitignore
 - **11/29 실제 환경 실행**
   - 노션: `tools/notion_bootstrap.py`로 "이한나의 Notion"에 사본 DB 생성(세션 49 · relation 102, `config notion.sessions_db`). `run --source notion` 판정 = 스냅샷 모드. `--publish-notion` 1회차 2027 행 13건 생성·판정 댓글 29건, 2회차 생성 0·댓글 0(멱등). 2회차는 본문 블록을 하나씩 지워 API 513회 — 느리지만 정상
   - LLM: `.env` `OPENAI_API_KEY`(학회 키, 기본 모델 gpt-4o-mini)로 실호출 40회, D3 인용 검증 채택 36건 → **등급 B 0.328 · 수정 3 · 확인 필요 6 · 승인 13건**(오프라인은 0.234). 캐시는 `.cache/llm/`(gitignore) — 시연 PC에서 한 번 돌려 둘 것
   - 동향: GitHub 포함 17곳 재수집, 오탐 정리 후 등급 영향 없음(TRENDS.md 6절)
-  - 테스트는 `.env` 키가 있어도 오프라인으로 돈다(`tests/conftest.py`). 32 passed
+  - 세 부서 연동: 운영 행사(EVT 21)·운영 문서(OPS 5) 노션 사본 DB(`notion.events_db`·`ops_db`, `tools/notion_bootstrap.py --ops-only`), `--finance sheet`로 회계 시트 바로 읽기(예산 24·거래 79·정산·지급예정 66). `--source notion --finance sheet` 결과도 B 0.234·예산 초과 288,602원. `--publish-notion`은 세션 행에 관련 행사·근거 운영 문서 relation, 비용 기록 ID(금액 없음)를 씀
+  - 검증용으로 노션 사본의 2027 워크숍 날짜를 4/15로 바꾸면 빨강 '행사×OPS-035' 경보가 사라지고, 5/22로 되돌리면 다시 뜸(되돌려 둠)
+  - 사본에 판정 댓글 29건이 한 번 중복으로 남음(노션 API는 댓글 삭제 불가 → 노션 화면에서 직접 삭제). 이후 회차·판정이 같으면 다시 달지 않음
+  - 테스트는 `.env` 키가 있어도 오프라인으로 돈다(`tests/conftest.py`). 35 passed
+  - `notion.allow_write`는 커밋본에서 false. 시연 직전 로컬에서만 true
   - macOS python.org 파이썬은 `SSL_CERT_FILE=$(python -m certifi)` 필요
 
 ## 4. 데이터 출처 (모두 읽기 전용으로 수집, `data/snapshot/`)
@@ -102,7 +106,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 
 ## 7. 남은 일 (우선순위순)
 
-### A. 노션 직접 연동 — 코드 완료, 실제 사본 실행만 남음
+### A. 노션 직접 연동 — 11/29 실제 사본 완료(아래는 다시 만들 때 순서)
 1. 사용자: notion.so/my-integrations에서 내부 integration(읽기·삽입·수정) 생성 → 내 워크스페이스에 빈 페이지 하나 만들고 integration 연결 → `.env`에 `NOTION_TOKEN`
 2. (11/29) 손 복제 대신 `python tools/notion_bootstrap.py --parent <그 페이지 URL>` → 스냅샷 49건으로 사본 DB 생성(속성·본문 발췌·relation). 출력된 DB ID를 `config.yaml notion.sessions_db`에. 상태는 select로 만든다.
    - 해커톤 원본을 손으로 복제했다면 그 주소를 넣고, 속성 이름이 다르면 `notion.property_map`(기본값은 `notion_source.DEFAULT_MAP`)
@@ -112,12 +116,12 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 
 ### B. AI 동향 수집 — 코드 완료
 - 노트북에서 `GITHUB_TOKEN` 넣고 `python tools/trend_collector.py` → GitHub 릴리스 노트까지 수집. `--llm`이면 LLM 추출(인용 검증)
-- 남은 개선: 규칙 추출 오탐 줄이기(`trends.STOP`, 심볼 필터), `watch_topics` 보강, 수집본을 시연 전 날짜로 고정해 커밋
+- 11/29: GitHub 포함 재수집·오탐 정리 완료(TRENDS.md 6절). 남은 개선: `watch_topics` 보강, `--llm` 추출 검증
 
 ### C. LLM 실제 실행
 - `pip install anthropic`, `.env`에 `ANTHROPIC_API_KEY`(+ 선택 `EDURENEW_MODEL=claude-sonnet-5-5`)
 - `python -m edurenew run --approve all --json`을 실행해 `"llm_mode": "anthropic"`인지 확인하고, `trace.jsonl`의 `llm_d3_accepted`·`llm_calls`를 본다.
-- 첫 실행은 약 60회 호출한다. 응답은 `.cache/llm/`에 쌓여 재실행 시 재생된다. 실키로는 아직 한 번도 안 돌렸으니 오류가 나면 `llm.py`의 `_call`부터 본다.
+- 첫 실행은 약 60회 호출한다. 응답은 `.cache/llm/`에 쌓여 재실행 시 재생된다. 11/29 OpenAI 키로 한 번 실행했다(3절). 오류가 나면 `llm.py`의 `_call`부터 본다.
 
 ### D. 문서·제출
 - README "현재 결과"·시연 순서·5기 주제 표를 A·B·C 반영해 갱신한다. plan.md는 제출 본문을 유지하고 §14만 갱신한다.
@@ -142,7 +146,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 
 ## 10. Claude Code 첫 프롬프트 예시
 ```
-HANDOFF.md와 CLAUDE.md를 읽고 현재 상태를 확인해 줘. pytest가 29 passed인지, run --approve all 결과가 HANDOFF 3절과 같은지 본 다음,
+HANDOFF.md와 CLAUDE.md를 읽고 현재 상태를 확인해 줘. pytest가 35 passed인지, run --approve all 결과가 HANDOFF 3절과 같은지 본 다음,
 7절 A(노션 연동)부터 시작하자. 노션 사본 주소는 <URL>이고 토큰은 .env에 넣어 뒀어.
 ```
 

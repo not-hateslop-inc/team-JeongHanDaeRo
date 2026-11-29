@@ -8,7 +8,7 @@ Claude Code가 이 저장소에서 작업할 때 따르는 규칙이다. 배경�
 ## 자주 쓰는 명령
 ```bash
 pip install -r requirements.txt            # LLM 모드면 pip install anthropic 추가
-python -m pytest -q                        # 현재 33 passed — 작업 전후 항상 실행
+python -m pytest -q                        # 현재 35 passed — 작업 전후 항상 실행
 EDURENEW_LLM=offline python -m edurenew run --approve all   # 기대: 등급 B (0.234) · 예산 초과 288,602원 · 승인 12건
 python -m edurenew run --approve all       # LLM 모드(.env 키): 등급 B (0.328) · 수정 3 · 승인 13건 (11/29 OpenAI)
 python -m edurenew run --approve all --inject-missing-evidence TXN-2026-H1-002   # 예산만 '보류'
@@ -54,7 +54,7 @@ streamlit run app.py
 | `tools/notion_bootstrap.py` | 스냅샷 49건으로 노션 사본 DB 생성(손 복제 대신, relation을 사본 안에서 연결) |
 | `edurenew/trends.py`, `tools/trend_collector.py` | 공식 출처 동향 수집·추출, 2차 점수 병합, 커리큘럼·자료 반영 |
 | `edurenew/mcp_server.py`, `.mcp.json` | MCP 도구 노출 |
-| `tests/` | 파이프라인·노션(가짜 응답)·동향(픽스처)·MCP·재무 시트 33개 |
+| `tests/` | 파이프라인·노션(가짜 응답)·동향(픽스처)·MCP·재무 시트 35개 |
 
 ## Git
 - 작업 브랜치: `feat/edurenew-agent` (PR #1 → `main`). `main`에 직접 커밋하지 않는다.
