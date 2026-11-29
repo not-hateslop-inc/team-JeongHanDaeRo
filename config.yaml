@@ -59,6 +59,16 @@ llm:
 # run --finance sheet 일 때만 바로 읽는다. 기본은 data/snapshot/finance 고정본
 finance_sheet_id: "1Adfyu2guK1JCacHwyz3zZoWtpF5fx_lFcVGc3zjfkOw"
 
+messaging:
+  # 4명 알림 메일(python -m edurenew remind). 받는 주소·SMTP는 .env(MAIL_*·SMTP_*) — 저장소에 주소를 넣지 않는다.
+  allow_send: false          # true 로 바꾸고 --send 를 줘야 실제 발송(시연 직전 로컬에서만). 기본은 미리 보기
+  lead_days: [14, 3]         # 2027 회차 수업 14일·3일 전 담당자 리마인더
+  people:                    # 역할 분담: plan §3(박헤슬 공지·진행, 김헤슬 교육 내용, 이헤슬 지출 검토, 노헤슬 총괄)
+    김헤슬: {role: 교육, mail_env: MAIL_TO_KIM, finance_scope: "교육·지식관리부"}   # POL-003: 교육부 기록만
+    이헤슬: {role: 재무, mail_env: MAIL_TO_LEE, finance_scope: 전체, view_only: true}  # POL-002: 전체 열람·관리, 교육 세션 승인 권한 없음
+    박헤슬: {role: 운영, mail_env: MAIL_TO_PARK, finance_scope: "운영·기획부"}   # POL-004
+    노헤슬: {role: 총괄, mail_env: MAIL_TO_NOH, finance_scope: 전체}                  # POL-001
+
 notion:
   # 노션에서 바로 돌리기 — 해커톤 원본이 아니라 팀 워크스페이스에 '복제한' 사본 주소를 넣는다.
   # 토큰은 .env 의 NOTION_TOKEN (내부 integration, 사본 페이지에 연결해야 보임)

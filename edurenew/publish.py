@@ -47,6 +47,12 @@ def publish(state: dict, out_root: Path | None = None) -> Path:
     (run_dir / "changelog.md").write_text("\n".join(cl), encoding="utf-8")
     (run_dir / "report.md").write_text(render_report(state), encoding="utf-8")
     (run_dir / "issues_for_github.md").write_text(_issues(state, records), encoding="utf-8")
+    if state.get("cfg", {}).get("messaging"):  # 4명 알림 메일 초안(보내기는 python -m edurenew remind)
+        from .messages import build_messages
+        msgs = {"run": run_dir.name, "approver": ap.get("by"),
+                "id_dept": {i["id"]: i["dept"] for i in state.get("fin_issues", [])},
+                "messages": build_messages(state, state["cfg"])}
+        (run_dir / "messages.json").write_text(json.dumps(msgs, ensure_ascii=False, indent=1), encoding="utf-8")
     latest = out_root / "LATEST"
     latest.write_text(run_dir.name, encoding="utf-8")
     return run_dir

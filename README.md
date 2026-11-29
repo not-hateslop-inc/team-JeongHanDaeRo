@@ -25,6 +25,7 @@
 | 검증·승인·발행 | 필수 속성·금액 노출·키 문자열·슬롯·선수 순서·초안 문구 누출·시간 합계·OPS-035 오적용을 코드로 검사, 실패하면 1회 재생성. 담당자 승인은 **기본 0건**(고른 것만 발행), 승인자는 김헤슬·노헤슬만. 확인 필요 회차는 승인 대상에서 제외. 원본은 읽기만 하고 outputs/ 사본에만 씀 | — |
 | **노션에서 바로 읽고 쓰기** | `--source notion`: 팀 워크스페이스에 **복제한** 세션 DB를 노션 공식 API로 조회하고 본문 전문을 읽어 같은 파이프라인에 넣음(relation page id → EDU-ID 변환). `--publish-notion`: 승인된 2027 세션을 사본 DB에 행+본문(교육 자료)으로 쓰고, '수정'·'이전 버전 표시' 회차에 판정 근거 댓글. 같은 EDU-ID면 갱신(멱등), 해커톤 원본 ID면 거부, `allow_write` 꺼져 있으면 거부 | 노션 사본(교육 세션 DB) |
 | **AI 동향 자동 수집 → 점수 → 자료 발전** | `tools/trend_collector.py`: 공식 출처만(GitHub releases, PyPI, 공식 마이그레이션 가이드 원문) 수집 → '지원 중단·이름 변경·대체' 문장에서 코드 심볼 추출(LLM 모드는 원문 인용 검증 통과분만) → `run --trends`로 2차 점수 근거에 병합. 감시 주제가 2곳 이상에서 나오면 다루는 2027 회차 자료에 '최신 동향 반영' 절(조치 유지→보완), 없으면 **신규 제안 후보** | 공식 릴리스 노트·문서 |
+| **4명 알림 메일** | 실행 결과로 역할별 알림을 만들고(`messages.json`) `python -m edurenew remind`로 보냄. 김헤슬: 2027 회차 수업 14·3일 전 준비·확인 필요 / 박헤슬: 행사×OPS-035·슬롯 경보 / 이헤슬: 회계 결함·분류 정정(ID만, 승인 요청 없음) / 노헤슬: 예산 초과·개편 안건, 행사 3일 전까지 OPS-035 미해결이면 보고. **금액 없이 ID만**, 받는 사람이 볼 수 없는 재무 ID는 막음(POL-003), 같은 메시지는 다시 안 보냄. 기본은 미리 보기, `--send` + `messaging.allow_send` + 승인자 실행 + 승인된 결과일 때만 SMTP 발송 | 실행 결과, 권한 기준 |
 | **MCP 서버** | `python -m edurenew.mcp_server`: `edurenew_run`·`session_verdict`·`notion_sessions`·`publish_notion` 도구. Claude Code·Claude Desktop에서 바로 호출(`.mcp.json` 포함) | — |
 
 ### 실제 데이터에서 찾은 것 (스냅샷 2026-11-27)
@@ -67,13 +68,17 @@ python -m edurenew run --source notion --approve all
 python -m edurenew run --source notion --finance sheet --approve all   # 세 부서 모두 원본에서: 세션·운영(노션 사본) + 재무(회계 시트, 읽기 전용)
 python -m edurenew run --source notion --approve all --publish-notion    # notion.allow_write: true(커밋본은 false)일 때 사본에 쓰기
 
+# 4명 알림 메일 (주소·SMTP는 .env의 MAIL_*·SMTP_*, .env.example 참고)
+python -m edurenew remind --today 2027-02-25          # 미리 보기(보내지 않음): 그날 보낼 메일을 사람별로
+python -m edurenew remind --today 2027-02-25 --send   # 실제 발송(config messaging.allow_send: true, 승인자 실행) — 다시 실행하면 0건
+
 # AI 동향 수집 → 반영
 python tools/trend_collector.py              # → data/live/trends.json (공식 출처, 수집일·URL 기록)
 python -m edurenew run --trends data/live/trends.json --approve all
 
 python -m edurenew.mcp_server                # MCP 서버(stdio) — pip install "mcp>=2"
 streamlit run app.py      # 화면
-python -m pytest -q       # 테스트 35개 (노션·동향·MCP·재무 시트는 가짜 응답으로, .env에 키가 있어도 네트워크 없이)
+python -m pytest -q       # 테스트 38개 (노션·동향·MCP·재무 시트는 가짜 응답으로, .env에 키가 있어도 네트워크 없이)
 ```
 
 - 결과 폴더: `outputs/run-<스냅샷 해시>-<실행 입력 해시>/` — 사용자·예산·승인·반려가 다르면 다른 폴더(이전 결과 보존), 같으면 같은 폴더·같은 내용(멱등)
@@ -91,11 +96,11 @@ python -m pytest -q       # 테스트 35개 (노션·동향·MCP·재무 시트�
 | LLM 구조화 출력 + 환각 차단 | `scoring.llm_d3_judgements`, `materials._llm_body`: JSON 출력만 받고 **인용 구절이 원문 부분문자열인지**, 시간 합계가 맞는지 코드로 검증. 실패하면 버리고 규칙 결과 사용(테스트로 가짜 인용 폐기 확인). 11/29 실호출 40회에서 D3 판정 36건 채택 |
 | Harness·Loop Engineering / AgentOps | 서비스 자신에게 OPS-035 적용: `recursion_limit` 25, LLM 호출 상한 120회(초과 시 템플릿으로 내려가고 기록), timeout 60초·max_retries 2, 프롬프트+모델 해시 캐시, temperature 0, `trace.jsonl` |
 | 컨텍스트 엔지니어링 | 노드마다 필요한 근거만 주입(본문 발췌, README 일부, 회고, 변경 사항). 원문 초안 문구('준비 중' 등)는 걸러서 넣음 |
-| 평가·LLMOps | 부서 간 연결 추출 재현율(보고서가 확인한 정답 세트 10건), 가중치·반감기 ±50%·수정 기준 45/75 민감도, 회귀·실패 경로 테스트 35개 |
+| 평가·LLMOps | 부서 간 연결 추출 재현율(보고서가 확인한 정답 세트 10건), 가중치·반감기 ±50%·수정 기준 45/75 민감도, 회귀·실패 경로 테스트 38개 |
 | MCP | `edurenew/mcp_server.py`(mcp 2.x `MCPServer`, 1.x면 FastMCP): 파이프라인·판정 조회·노션 읽기·노션 쓰기를 도구로 노출. 노션 공식 MCP 서버와 함께 붙이면 Claude가 노션과 EduRenew를 한 대화에서 다룸 |
 | 외부 지식 갱신(RAG 성격) | 동향 수집기가 공식 문서 원문을 가져와 인용 단위로 근거를 붙이고, 그 근거로만 2차 점수를 바꿈 |
 
-## 5. 시연 순서 (3분)
+## 5. 시연 순서 (3분 남짓)
 
 1. **0:00 노션 사본 → 실행**: 노션 사본 세션 DB를 띄워 둔 채 `python -m edurenew run --source notion --approve all` → 노션에서 세션 49건·본문을 읽어 등급 B, 수정 2(H2-08·11 OPS-035), 확인 필요 7, 노헤슬 안건 2(LLM 모드면 0.328 · 수정 3 · 확인 필요 6). "판정할 근거가 없는 회차는 숨기지 않고 보류로 남깁니다."
 2. **0:40 세 부서 연결**: 5/23 워크숍(EVT-011) 사고가 교육(EDU-2026-H2-03)·운영(OPS-024·035)·재무(TXN-2026-H1-007·008, CLM-2026-H1-004)에 서로를 가리키며 남아 있음 → 빨강 경보: 워크숍 직전 '미니 해커톤' 회차가 OPS-035 타임아웃 미충족 → 자료 `EDU-2027-H1-11`에 timeout 목표·통과 기준·체크리스트.
@@ -103,6 +108,7 @@ python -m pytest -q       # 테스트 35개 (노션·동향·MCP·재무 시트�
 4. **1:40 예산**: 리포트 §3 기준분·개편 증분·버퍼 3줄, **예산 초과 288,602원**, TXN-2026-H1-001은 정정 권고. "개편 때문에 늘어나는 돈은 1.8만 원이고 나머지는 버퍼입니다."
 5. **2:10 클라이맥스**: `--inject-missing-evidence TXN-2026-H1-002` → 예산 판정만 '보류', 세션 판정·교육 자료는 그대로. `--user 이헤슬` → 전체 비용은 보이지만 승인 0건.
 6. **2:40 노션에 쓰기**: `--publish-notion` → 노션 사본에 2027 세션 행과 교육 자료 본문이 생기고, '수정'·'이전 버전 표시' 회차에 판정 근거 댓글, 세션 행에는 관련 행사·근거 운영 문서 relation과 비용 기록 ID(금액 없음). 다시 실행해도 중복 생성 없음.
+7. **2:50 4명에게 알림 메일**: `remind --today 2027-02-25 --send` → 김헤슬(수업 D-14·확인 필요)·박헤슬(행사×OPS-035)·이헤슬(회계 결함 ID)·노헤슬(예산 초과·안건)에게 한 통씩. 다시 실행하면 0건.
 
 > 노션·인터넷이 안 되면 `--source`를 빼고 같은 흐름을 스냅샷으로 진행합니다.
 

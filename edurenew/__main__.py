@@ -29,7 +29,14 @@ def main(argv: list[str] | None = None) -> int:
     run.add_argument("--trends", default=None, help="tools/trend_collector.py 결과 파일(예: data/live/trends.json) — 2차 점수·자료에 반영")
     run.add_argument("--publish-notion", action="store_true", help="승인된 결과를 노션 사본에 쓰기(config notion.allow_write 필요)")
     run.add_argument("--json", action="store_true", help="요약을 JSON으로 출력")
+    rm = sub.add_parser("remind", help="4명 알림 메일: 마지막 실행 결과에서 오늘 보낼 것을 미리 보기(기본) 또는 발송(--send)")
+    rm.add_argument("--today", default=None, help="기준 날짜(기본: 오늘). 시연: 2027-02-25")
+    rm.add_argument("--send", action="store_true", help="실제 발송(messaging.allow_send + 승인자 + .env SMTP·주소 필요)")
+    rm.add_argument("--user", default=None, help="발송 실행자(승인자만 발송 가능). 기본: config.yaml")
+    rm.add_argument("--run", default=None, help="outputs/run-… 폴더(기본: outputs/LATEST)")
     args = ap.parse_args(argv)
+    if args.cmd == "remind":
+        return _remind(args)
 
     cfg = load_config()
     user = args.user or cfg["user"]
@@ -109,6 +116,37 @@ def main(argv: list[str] | None = None) -> int:
     print(json.dumps(summ, ensure_ascii=False, indent=1) if args.json else
           f"\n완료: {out}\n등급 {summ['grade']} ({summ['index']}) · 판정 {summ['actions']} · 예산 {summ['budget']} · 승인 {summ['approved']}건"
           + (f"\n노션: {notion_result}" if notion_result else ""))
+    return 0
+
+
+def _remind(args) -> int:
+    from datetime import date
+    from pathlib import Path
+
+    from . import llm  # noqa: F401 — .env 로드(SMTP·주소)
+    from .messages import remind
+    from .snapshot import ROOT
+    cfg = load_config()
+    out = ROOT / "outputs"
+    run_dir = Path(args.run) if args.run else out / (out / "LATEST").read_text(encoding="utf-8").strip()
+    if not (run_dir / "messages.json").exists():
+        print(f"오류: {run_dir}/messages.json 없음 — 먼저 python -m edurenew run --approve all", file=sys.stderr)
+        return 2
+    try:
+        r = remind(cfg, run_dir, args.today or date.today().isoformat(), args.send, args.user or cfg["user"],
+                   out / "sent_messages.json")
+    except (PermissionError, OSError) as e:
+        print(f"발송 안 함: {e}", file=sys.stderr)
+        return 3
+    print(f"[{r['mode']}] {r['today']} 기준 보낼 메시지 {r['due']}건 · 통과 {len(r['ok'])} · 검사 실패 {len(r['blocked'])}")
+    for m in r["ok"]:
+        print(f"  → {m['to']} | {m['trigger']} | {m['subject']}")
+    for m in r["blocked"]:
+        print(f"  ✗ {m['to']} | {m['subject']} | {'; '.join(m['errors'])}")
+    for s in r["sent"]:
+        print(f"  발송: {s['to']} {s['count']}건")
+    for s in r["skipped"]:
+        print(f"  건너뜀: {s}")
     return 0
 
 
