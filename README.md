@@ -97,7 +97,7 @@ python -X utf8 -m pytest -q  # 11/30: 47 passed, 1 skipped(MCP 미설치). 네�
   - `trace.jsonl`(노드별 실행·재생성·LLM 호출·검증 실패) · `run.json`(실행 입력)
 - **LLM 모드(선택)**: `.env`에 `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`(모델은 `EDURENEW_MODEL`)를 넣으면 ① D3 내용 판정 ② 교육 자료 본문(JSON)을 LLM이 씁니다. 키가 없거나 `EDURENEW_LLM=offline`이면 규칙·템플릿 모드로 끝까지 동작하며, 교육 자료에는 '작업지시서(오프라인 템플릿)'라고 표시됩니다. 금액·일정 계산은 어느 모드에서도 LLM에 맡기지 않습니다.
 - **스냅샷 갱신**: `python tools/build_repo_snapshot.py <clone 폴더>`로 GitHub 실습 저장소 스냅샷을 다시 만듭니다. Notion·회계 데이터는 `data/snapshot/`에 수집일과 출처를 적어 고정했습니다.
-- **Windows 메일 자동 실행**: [메일 설정·예약 실행·검증 결과·한나 시연 절차](docs/REMINDERS.md)를 따릅니다. 현재 개발 PC에는 매일 한국 시간 오전 9시 작업을 등록했고, 로그인 상태에서 실행하며 놓친 실행은 사용 가능해진 뒤 처리합니다. 승인된 결과 폴더를 고정해서 읽으므로 커리큘럼이 바뀌면 연결 경로도 갱신해야 합니다. 다른 PC에는 별도로 등록합니다.
+- **Windows 메일 자동 실행**: [메일 설정·예약 실행·검증 결과·한나 시연 절차](docs/REMINDERS.md)를 따릅니다. 현재 개발 PC에는 매일 한국 시간 오전 9시 작업을 등록했고, 로그인 상태에서 실행하며 놓친 실행은 사용 가능해진 뒤 처리합니다. 승인된 결과 폴더를 고정해서 읽으므로 커리큘럼이 바뀌면 연결 경로도 갱신해야 합니다. 다른 PC에는 별도로 등록합니다. macOS(한나 시연 PC)는 `tools/register_reminders_mac.sh`(launchd)로 등록합니다([4-1절](docs/REMINDERS.md#4-1-macos-매일-자동-실행-한나-시연-pc)).
 
 ## 4. AI와 5기 세션 주제 적용
 
