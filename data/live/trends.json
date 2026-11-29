@@ -1,0 +1,470 @@
+{
+ "collected_at": "2026-12-03",
+ "sources": [
+  "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.10.0",
+  "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.11.0",
+  "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.12.0",
+  "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.13.0",
+  "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.14.0",
+  "https://github.com/huggingface/transformers/releases/tag/v5.22.1",
+  "https://github.com/huggingface/transformers/releases/tag/v5.22.2",
+  "https://github.com/huggingface/transformers/releases/tag/v5.23.0",
+  "https://github.com/huggingface/transformers/releases/tag/v5.24.0",
+  "https://github.com/huggingface/transformers/releases/tag/v5.24.1",
+  "https://github.com/langchain-ai/langchain/releases/tag/langchain-anthropic%3D%3D1.7.13",
+  "https://github.com/langchain-ai/langchain/releases/tag/langchain-core%3D%3D1.8.5",
+  "https://github.com/langchain-ai/langchain/releases/tag/langchain-qdrant%3D%3D1.2.0",
+  "https://github.com/langchain-ai/langchain/releases/tag/langchain-tests%3D%3D1.2.0",
+  "https://github.com/langchain-ai/langchain/releases/tag/langchain-text-splitters%3D%3D1.2.0",
+  "https://github.com/langchain-ai/langgraph/releases/tag/1.2.22",
+  "https://github.com/langchain-ai/langgraph/releases/tag/1.2.23",
+  "https://github.com/langchain-ai/langgraph/releases/tag/1.2.24",
+  "https://github.com/langchain-ai/langgraph/releases/tag/cli%3D%3D0.4.44",
+  "https://github.com/langchain-ai/langgraph/releases/tag/prebuilt%3D%3D1.1.3",
+  "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v1.30.0",
+  "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.0.1",
+  "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.1.1",
+  "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.2.0",
+  "https://github.com/modelcontextprotocol/python-sdk/releases/tag/v2.3.0",
+  "https://github.com/openai/openai-python/releases/tag/v3.56.0",
+  "https://github.com/openai/openai-python/releases/tag/v3.57.0",
+  "https://github.com/openai/openai-python/releases/tag/v3.58.0",
+  "https://github.com/openai/openai-python/releases/tag/v3.59.0",
+  "https://github.com/openai/openai-python/releases/tag/v3.60.0",
+  "https://pypi.org/project/anthropic/",
+  "https://pypi.org/project/langchain-core/",
+  "https://pypi.org/project/langchain/",
+  "https://pypi.org/project/langgraph/",
+  "https://pypi.org/project/mcp/",
+  "https://pypi.org/project/openai/",
+  "https://pypi.org/project/peft/",
+  "https://pypi.org/project/transformers/",
+  "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+  "https://raw.githubusercontent.com/langchain-ai/langchain/master/libs/langchain_v1/README.md",
+  "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md"
+ ],
+ "items": 41,
+ "errors": [],
+ "entities": [
+  {
+   "entity": "live:past_key_values",
+   "family": "학습·튜닝",
+   "match": [
+    "past_key_values"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "cache",
+    "evidence": "### Cache renaming: `past_key_values` / `cache_params` → `cache` (#50585, #50730)",
+    "url": "https://github.com/huggingface/transformers/releases/tag/v5.24.0",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://github.com/huggingface/transformers/releases/tag/v5.24.0",
+     "quote": "### Cache renaming: `past_key_values` / `cache_params` → `cache` (#50585, #50730)",
+     "published": "2026-11-21"
+    }
+   ]
+  },
+  {
+   "entity": "live:modeling_attn_mask_utils.py",
+   "family": "학습·튜닝",
+   "match": [
+    "modeling_attn_mask_utils.py"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "`modeling_attn_mask_utils.py` has been removed.",
+    "url": "https://github.com/huggingface/transformers/releases/tag/v5.24.0",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://github.com/huggingface/transformers/releases/tag/v5.24.0",
+     "quote": "`modeling_attn_mask_utils.py` has been removed.",
+     "published": "2026-11-21"
+    }
+   ]
+  },
+  {
+   "entity": "live:modules_to_not_convert",
+   "family": "학습·튜닝",
+   "match": [
+    "modules_to_not_convert"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "This release fixes several quantization bugs: FP8 `modules_to_not_convert` entries are now renamed like weight names, so modules such as `f_a_proj` and `f_b_proj` are no longer wrongly quantized.",
+    "url": "https://github.com/huggingface/transformers/releases/tag/v5.23.0",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://github.com/huggingface/transformers/releases/tag/v5.23.0",
+     "quote": "This release fixes several quantization bugs: FP8 `modules_to_not_convert` entries are now renamed like weight names, so modules such as `f_a_proj` and `f_b_proj` are no longer wrongly quantized.",
+     "published": "2026-11-13"
+    }
+   ]
+  },
+  {
+   "entity": "live:WebSocket",
+   "family": "Agent",
+   "match": [
+    "WebSocket"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "| `ws` extra | `websockets>=15.0.1` | removed | see [WebSocket transport removed](#websocket-transport-removed) |",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "| `ws` extra | `websockets>=15.0.1` | removed | see [WebSocket transport removed](#websocket-transport-removed) |",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:streamablehttp_client",
+   "family": "Agent",
+   "match": [
+    "streamablehttp_client"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "keep their keyword arguments (covered, with the removed `streamablehttp_client` alias and the",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "keep their keyword arguments (covered, with the removed `streamablehttp_client` alias and the",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:mcp.shared.version",
+   "family": "Agent",
+   "match": [
+    "mcp.shared.version"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "The old `mcp.shared.version` module was removed; import the",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "The old `mcp.shared.version` module was removed; import the",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:mcp.types",
+   "family": "Agent",
+   "match": [
+    "mcp.types"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "The following type aliases and classes have been removed from the protocol types (`mcp.types` / `mcp_types`):",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "The following type aliases and classes have been removed from the protocol types (`mcp.types` / `mcp_types`):",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:RequestParams.Meta",
+   "family": "Agent",
+   "match": [
+    "RequestParams.Meta"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "RequestParamsMeta",
+    "evidence": "- `RequestParams.Meta` (Pydantic model) → `RequestParamsMeta` (TypedDict)",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "- `RequestParams.Meta` (Pydantic model) → `RequestParamsMeta` (TypedDict)",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:meta.progressToken",
+   "family": "Agent",
+   "match": [
+    "progressToken"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "Dictionary",
+    "evidence": "- Attribute access (`meta.progressToken`) → Dictionary access (`meta.get(\"progress_token\")`)",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "- Attribute access (`meta.progressToken`) → Dictionary access (`meta.get(\"progress_token\")`)",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:SUPPORTED_PROTOCOL_VERSIONS",
+   "family": "Agent",
+   "match": [
+    "SUPPORTED_PROTOCOL_VERSIONS"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "### `SUPPORTED_PROTOCOL_VERSIONS` deprecated; `LATEST_PROTOCOL_VERSION` changed meaning",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "### `SUPPORTED_PROTOCOL_VERSIONS` deprecated; `LATEST_PROTOCOL_VERSION` changed meaning",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:McpError",
+   "family": "Agent",
+   "match": [
+    "McpError"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "MCPError",
+    "evidence": "### `McpError` renamed to `MCPError`",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "### `McpError` renamed to `MCPError`",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:FastMCP",
+   "family": "Agent",
+   "match": [
+    "FastMCP"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "MCPServer",
+    "evidence": "### `FastMCP` renamed to `MCPServer`",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "### `FastMCP` renamed to `MCPServer`",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:get_context",
+   "family": "Agent",
+   "match": [
+    "get_context"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "`Context` is the type annotation for the `ctx` parameter injected into tools, resources, and prompts (see [`get_context()` removed](#mcpserverget_context-removed) below).",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "`Context` is the type annotation for the `ctx` parameter injected into tools, resources, and prompts (see [`get_context()` removed](#mcpserverget_context-removed) below).",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:MCPServerError",
+   "family": "Agent",
+   "match": [
+    "MCPServerError"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "- `MCPServerError` (renamed from `FastMCPError`) — from `mcp.server.mcpserver.exceptions`",
+    "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md",
+     "quote": "- `MCPServerError` (renamed from `FastMCPError`) — from `mcp.server.mcpserver.exceptions`",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:create_react_agent",
+   "family": "Agent",
+   "match": [
+    "create_react_agent"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "create_agent",
+    "evidence": "**`create_react_agent` → `create_agent`**: replace `from langgraph.prebuilt import create_react_agent` with `from langchain.agents import create_agent`.",
+    "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+     "quote": "**`create_react_agent` → `create_agent`**: replace `from langgraph.prebuilt import create_react_agent` with `from langchain.agents import create_agent`.",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:langchain.agents.AgentState",
+   "family": "Agent",
+   "match": [
+    "AgentState"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "Prefer `langchain.agents.AgentState` over the deprecated `langgraph.prebuilt` agent state helpers.",
+    "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+     "quote": "Prefer `langchain.agents.AgentState` over the deprecated `langgraph.prebuilt` agent state helpers.",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:response_format",
+   "family": "Agent",
+   "match": [
+    "response_format"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "공식 문서 참조",
+    "evidence": "Prompted output forms such as `response_format=(\"please generate ...\", Schema)` are removed.",
+    "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+     "quote": "Prompted output forms such as `response_format=(\"please generate ...\", Schema)` are removed.",
+     "published": ""
+    }
+   ]
+  },
+  {
+   "entity": "live:system_prompt",
+   "family": "Agent",
+   "match": [
+    "system_prompt"
+   ],
+   "core": false,
+   "official_replacement": {
+    "status": "deprecated",
+    "by": "middleware",
+    "evidence": "| [Prompts](#prompts) | Parameter renamed to @[`system_prompt`], dynamic prompts use middleware |",
+    "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+    "checked": "2026-12-03"
+   },
+   "live_evidence": [
+    {
+     "url": "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx",
+     "quote": "| [Prompts](#prompts) | Parameter renamed to @[`system_prompt`], dynamic prompts use middleware |",
+     "published": ""
+    }
+   ]
+  }
+ ],
+ "emerging_topics": [
+  {
+   "topic": "구조화 출력",
+   "keywords": [
+    "structured output",
+    "response_format",
+    "json schema"
+   ],
+   "signals": [
+    "공식 출처 3곳에서 언급"
+   ],
+   "urls": [
+    "https://github.com/anthropics/anthropic-sdk-python/releases/tag/v2.11.0",
+    "https://pypi.org/project/mcp/",
+    "https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx"
+   ],
+   "quotes": [
+    "* **structured outputs:** build each call's output schema from a cached raw schema",
+    "Notice what you did **not** write: no JSON Schema (`a: int, b: int` _is_ the schema), no request parsing, no validation code, no protocol handling.",
+    "**Structured output**: keep `response_format=`, but use `ToolStrategy` / `ProviderStrategy` from `langchain."
+   ]
+  }
+ ],
+ "llm_validation": []
+}

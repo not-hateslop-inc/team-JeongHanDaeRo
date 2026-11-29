@@ -1,0 +1,2984 @@
+[
+ {
+  "edu_id": "EDU-2025-H2-01",
+  "title": "개발환경 세팅과 LLM API 호출",
+  "half": "2025 하반기",
+  "date": "2025-09-04",
+  "status": "완료",
+  "families": [
+   "개발환경·협업"
+  ],
+  "repo": "edu-2025h2-llm-api-basics",
+  "next": [
+   "EDU-2026-H1-01"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "fa175c7c-5562-839c-841f-81e2fc1aab98",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.157,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 14.8개월, 반감기 H=60개월(개발환경·협업)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-03 다음 버전에서 반영됨(EDU-2026-H1-01)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 81.2,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 81.2,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-01 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-02",
+  "title": "Git·GitHub 협업과 코드리뷰",
+  "half": "2025 하반기",
+  "date": "2025-09-11",
+  "status": "완료",
+  "families": [
+   "개발환경·협업"
+  ],
+  "repo": "edu-2025h2-llm-api-basics",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "40475c7c-5562-8201-b34f-8113a11195c0",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.154,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.34,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 14.5개월, 반감기 H=60개월(개발환경·협업)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [
+    "실습 저장소 README에 EDU-2025-H2-02 없음(edu-2025h2-llm-api-basics가 다른 회차를 가리킴)"
+   ],
+   "D5": [
+    "FB-03 다음 버전에서 반영됨(EDU-2026-H1-01)"
+   ]
+  },
+  "maintenance": [
+   "다음 버전 relation 누락: EDU-2026-H1-01 본문이 이 회차를 재사용·통합한다고 적음"
+  ],
+  "coverage": 0.78,
+  "health": 76.5,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 76.5,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-01 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-03",
+  "title": "웹 크롤링 기초: Requests·BeautifulSoup",
+  "half": "2025 하반기",
+  "date": "2025-09-18",
+  "status": "완료",
+  "families": [
+   "크롤링"
+  ],
+  "repo": "edu-2025h2-crawling",
+  "next": [
+   "EDU-2026-H1-03"
+  ],
+  "post": [
+   "EDU-2025-H2-04"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "fa375c7c-5562-821e-80f6-81e98c510e5a",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.338,
+   "D2": 0.4,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 14.3개월, 반감기 H=24개월(크롤링)",
+   "D2": "selenium 단독 (사내 정책: 새 수집기는 Playwright)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 78.9,
+  "align": 60.0,
+  "align_why": [
+   "selenium-for-new-crawlers: 사내 교육 자료 EDU-2026-H1-04: 새로 만드는 수집기는 Playwright를 기본으로 한다"
+  ],
+  "w": 0.35,
+  "sort": 72.3,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-03 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-04",
+  "title": "동적 페이지 크롤링: Selenium",
+  "half": "2025 하반기",
+  "date": "2025-09-25",
+  "status": "완료",
+  "families": [
+   "크롤링"
+  ],
+  "repo": "edu-2025h2-crawling",
+  "next": [
+   "EDU-2026-H1-03",
+   "EDU-2026-H1-04"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "91175c7c-5562-8297-898e-016c08fdb9d7",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.334,
+   "D2": 0.4,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 14.1개월, 반감기 H=24개월(크롤링)",
+   "D2": "selenium 단독 (사내 정책: 새 수집기는 Playwright)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 79.0,
+  "align": 60.0,
+  "align_why": [
+   "selenium-for-new-crawlers: 사내 교육 자료 EDU-2026-H1-04: 새로 만드는 수집기는 Playwright를 기본으로 한다"
+  ],
+  "w": 0.35,
+  "sort": 72.3,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-03, EDU-2026-H1-04 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-05",
+  "title": "프롬프트 엔지니어링 기초",
+  "half": "2025 하반기",
+  "date": "2025-10-02",
+  "status": "완료",
+  "families": [
+   "프롬프트·컨텍스트"
+  ],
+  "repo": null,
+  "next": [
+   "EDU-2026-H1-05"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "81275c7c-5562-8340-9055-8180a9d95eb8",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.413,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 13.8개월, 반감기 H=18개월(프롬프트·컨텍스트)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 83.5,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 83.5,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-05 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-06",
+  "title": "RAG 기초: Embedding과 Vector DB",
+  "half": "2025 하반기",
+  "date": "2025-10-16",
+  "status": "완료",
+  "families": [
+   "RAG"
+  ],
+  "repo": "edu-2025-h2-rag",
+  "next": [
+   "EDU-2026-H1-07"
+  ],
+  "post": [
+   "EDU-2025-H2-07"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "9e475c7c-5562-83e4-90ee-01ba0998aef8",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.402,
+   "D2": 1.0,
+   "D3": null,
+   "D4": 0.34,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 13.4개월, 반감기 H=18개월(RAG)",
+   "D2": "실습 저장소 링크가 조직에 없음(edu-2025-h2-rag)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [
+    "깨진 실습 저장소 링크: edu-2025-h2-rag"
+   ],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 55.1,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 55.1,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-07 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-07",
+  "title": "RAG 실습: 사내 문서 Q&A 챗봇",
+  "half": "2025 하반기",
+  "date": "2025-10-23",
+  "status": "완료",
+  "families": [
+   "RAG",
+   "평가·LLMOps"
+  ],
+  "repo": "edu-2025h2-rag-chatbot",
+  "next": [
+   "EDU-2026-H1-07"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "33a75c7c-5562-83b1-9c35-015d0c940b44",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.532,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 13.1개월, 반감기 H=12개월(RAG/평가·LLMOps)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-02 다음 버전에서 반영됨(EDU-2026-H2-06)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 70.5,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 70.5,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-07 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-08",
+  "title": "Hugging Face 입문",
+  "half": "2025 하반기",
+  "date": "2025-10-30",
+  "status": "완료",
+  "families": [
+   "모델 이해"
+  ],
+  "repo": "edu-2025h2-huggingface",
+  "next": [
+   "EDU-2026-H1-14"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "cf875c7c-5562-82b7-b617-0107d0aa6d95",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.258,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 12.9개월, 반감기 H=30개월(모델 이해)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 92.6,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 92.6,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-14 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-09",
+  "title": "모델 학습 기초",
+  "half": "2025 하반기",
+  "date": "2025-11-06",
+  "status": "완료",
+  "families": [
+   "학습·튜닝"
+  ],
+  "repo": "edu-2025h2-model-training",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": true,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "e8f75c7c-5562-8250-973b-81ce60b072c1",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.307,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 12.7개월, 반감기 H=24개월(학습·튜닝)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 91.2,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 91.2,
+  "action": "유지",
+  "action_reasons": [
+   "최근 반기 미편성 — 참고 자료로 유지"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-10",
+  "title": "GPU 효율적인 학습",
+  "half": "2025 하반기",
+  "date": "2025-11-13",
+  "status": "완료",
+  "families": [
+   "학습·튜닝"
+  ],
+  "repo": "edu-2025h2-model-training",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": true,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "a1075c7c-5562-831e-9ec8-8174e1c56490",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.302,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 12.5개월, 반감기 H=24개월(학습·튜닝)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 91.4,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 91.4,
+  "action": "유지",
+  "action_reasons": [
+   "최근 반기 미편성 — 참고 자료로 유지"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-11",
+  "title": "바이브코딩과 AgentOps",
+  "half": "2025 하반기",
+  "date": "2025-11-20",
+  "status": "완료",
+  "families": [
+   "개발환경·협업",
+   "평가·LLMOps"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "31c75c7c-5562-8221-ba5a-01c55e639d6d",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.506,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 12.2개월, 반감기 H=12개월(개발환경·협업/평가·LLMOps)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 79.8,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 79.8,
+  "action": "유지",
+  "action_reasons": [
+   "최근 반기 미편성 — 참고 자료로 유지"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-12",
+  "title": "LLM Agent ①: Tool Calling 기초",
+  "half": "2025 하반기",
+  "date": "2025-11-27",
+  "status": "완료",
+  "families": [
+   "Agent"
+  ],
+  "repo": "edu-2025h2-agent-basics",
+  "next": [
+   "EDU-2026-H1-08"
+  ],
+  "post": [
+   "EDU-2025-H2-13"
+  ],
+  "gates": {
+   "migration": {
+    "gate": "마이그레이션",
+    "entity": "langchain-agentexecutor",
+    "by": "langchain.agents.create_agent (LangChain 1.0) / LangGraph",
+    "url": "https://docs.langchain.com/oss/python/migrate/langchain-v1",
+    "evidence": "week13/agent_executor.py:6"
+   },
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": true,
+    "missing": [
+     "타임아웃",
+     "실행 로그(Trace)"
+    ],
+    "missing_soft": [
+     "재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)",
+     "사용 키 표기(교육용/행사용)"
+    ],
+    "evidence": {
+     "has_step_limit": "week13/agent_executor.py:27",
+     "has_timeout": null,
+     "has_retry": null,
+     "has_trace": null
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": true,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "5c975c7c-5562-8337-a3f5-01600b8d6cb3",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.5,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 12.0개월, 반감기 H=12개월(Agent)",
+   "D2": "게이트 근거(langchain-agentexecutor)와 같은 사실 — 재감점하지 않음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 80.0,
+  "align": 40.0,
+  "align_why": [
+   "langchain-0.x → langchain 1.x (2025-10-22 출시, 2.0까지 breaking change 없음 약속) (https://www.langchain.com/blog/langchain-langgraph-1dot0)"
+  ],
+  "w": 0.35,
+  "sort": 66.0,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-08 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)",
+   "마이그레이션 게이트 적중: langchain-agentexecutor → langchain.agents.create_agent (LangChain 1.0) / LangGraph"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-13",
+  "title": "LLM Agent ②: LangChain AgentExecutor",
+  "half": "2025 하반기",
+  "date": "2025-12-04",
+  "status": "완료",
+  "families": [
+   "Agent"
+  ],
+  "repo": "edu-2025h2-agent-basics",
+  "next": [
+   "EDU-2026-H1-08",
+   "EDU-2026-H1-09"
+  ],
+  "post": [
+   "EDU-2025-H2-14"
+  ],
+  "gates": {
+   "migration": {
+    "gate": "마이그레이션",
+    "entity": "langchain-agentexecutor",
+    "by": "langchain.agents.create_agent (LangChain 1.0) / LangGraph",
+    "url": "https://docs.langchain.com/oss/python/migrate/langchain-v1",
+    "evidence": "week13/agent_executor.py:6"
+   },
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": true,
+    "missing": [
+     "타임아웃",
+     "실행 로그(Trace)"
+    ],
+    "missing_soft": [
+     "재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)",
+     "사용 키 표기(교육용/행사용)"
+    ],
+    "evidence": {
+     "has_step_limit": "week13/agent_executor.py:27",
+     "has_timeout": null,
+     "has_retry": null,
+     "has_trace": null
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": true,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "96c75c7c-5562-82b1-81d6-01b3dd60a87f",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.493,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 11.8개월, 반감기 H=12개월(Agent)",
+   "D2": "게이트 근거(langchain-agentexecutor)와 같은 사실 — 재감점하지 않음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-01 다음 버전에서 반영됨(EDU-2026-H1-08)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 60.3,
+  "align": 40.0,
+  "align_why": [
+   "langchain-0.x → langchain 1.x (2025-10-22 출시, 2.0까지 breaking change 없음 약속) (https://www.langchain.com/blog/langchain-langgraph-1dot0)"
+  ],
+  "w": 0.35,
+  "sort": 53.2,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-08, EDU-2026-H1-09 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)",
+   "마이그레이션 게이트 적중: langchain-agentexecutor → langchain.agents.create_agent (LangChain 1.0) / LangGraph"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-14",
+  "title": "LLM Agent ③: 에이전트 미니 해커톤",
+  "half": "2025 하반기",
+  "date": "2025-12-11",
+  "status": "완료",
+  "families": [
+   "Agent",
+   "운영"
+  ],
+  "repo": null,
+  "next": [
+   "EDU-2026-H1-10",
+   "EDU-2026-H1-10"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "a7e75c7c-5562-82b6-8a25-01a61de19c8f",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.486,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 11.5개월, 반감기 H=12개월(Agent/운영)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [
+   "다음 버전 중복 연결",
+   "실습 저장소 속성 빈칸 — README로 역채움 가능: edu-2025h2-agent-basics",
+   "다음 버전 relation 누락: EDU-2026-H2-11 본문이 이 회차를 재사용·통합한다고 적음"
+  ],
+  "coverage": 0.56,
+  "health": 80.6,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 80.6,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H1-10, EDU-2026-H2-11 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2025-H2-15",
+  "title": "하반기 프로젝트 발표 리허설",
+  "half": "2025 하반기",
+  "date": "2025-12-18",
+  "status": "완료",
+  "families": [
+   "운영"
+  ],
+  "repo": null,
+  "next": [
+   "EDU-2025-H2-15"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "79275c7c-5562-8314-8318-012072d214b3",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.063,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 11.3개월, 반감기 H=120개월(운영)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [
+   "다음 버전이 자기 자신을 가리킴",
+   "다음 버전 relation 누락: EDU-2026-H2-15 본문이 이 회차를 재사용·통합한다고 적음"
+  ],
+  "coverage": 0.56,
+  "health": 97.5,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 97.5,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-15 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-01",
+  "title": "개발환경 세팅과 API 호출 (개정판)",
+  "half": "2026 상반기",
+  "date": "2026-03-05",
+  "status": "완료",
+  "families": [
+   "개발환경·협업"
+  ],
+  "repo": "edu-2026h1-dev-setup",
+  "next": [
+   "EDU-2026-H2-02"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": true,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "dd175c7c-5562-8220-ac82-81afe5ad4988",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.096,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 8.8개월, 반감기 H=60개월(개발환경·협업)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 97.3,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 97.3,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-02 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-02",
+  "title": "API Key 보안과 환경 변수 관리",
+  "half": "2026 상반기",
+  "date": "2026-03-12",
+  "status": "완료",
+  "families": [
+   "개발환경·협업"
+  ],
+  "repo": "edu-2026h1-dev-setup",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": true,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "7b775c7c-5562-8390-ac3c-016142fb4690",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.094,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 8.5개월, 반감기 H=60개월(개발환경·협업)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 97.3,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 97.3,
+  "action": "유지",
+  "action_reasons": [
+   "최근 반기 미편성 — 참고 자료로 유지"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-03",
+  "title": "크롤링 개요와 BeautifulSoup·Selenium",
+  "half": "2026 상반기",
+  "date": "2026-03-19",
+  "status": "완료",
+  "families": [
+   "크롤링"
+  ],
+  "repo": "edu-2026h1-crawling-playwright",
+  "next": [
+   "EDU-2026-H2-04"
+  ],
+  "post": [
+   "EDU-2026-H1-04"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "79c75c7c-5562-8314-9d1c-01c780dd313b",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.213,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 8.3개월, 반감기 H=24개월(크롤링)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 93.9,
+  "align": 60.0,
+  "align_why": [
+   "selenium-for-new-crawlers: 사내 교육 자료 EDU-2026-H1-04: 새로 만드는 수집기는 Playwright를 기본으로 한다"
+  ],
+  "w": 0.35,
+  "sort": 82.0,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-04 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-04",
+  "title": "Playwright와 LLM 시대의 크롤링",
+  "half": "2026 상반기",
+  "date": "2026-03-26",
+  "status": "완료",
+  "families": [
+   "크롤링",
+   "프롬프트·컨텍스트"
+  ],
+  "repo": "edu-2026h1-crawling-playwright",
+  "next": [
+   "EDU-2026-H2-04"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "9b975c7c-5562-837b-9920-015d64ac53fd",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.267,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 8.1개월, 반감기 H=18개월(크롤링/프롬프트·컨텍스트)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 92.4,
+  "align": 60.0,
+  "align_why": [
+   "selenium-for-new-crawlers: 사내 교육 자료 EDU-2026-H1-04: 새로 만드는 수집기는 Playwright를 기본으로 한다"
+  ],
+  "w": 0.35,
+  "sort": 81.1,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-04 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-05",
+  "title": "프롬프트 엔지니어링",
+  "half": "2026 상반기",
+  "date": "2026-04-02",
+  "status": "완료",
+  "families": [
+   "프롬프트·컨텍스트"
+  ],
+  "repo": null,
+  "next": [
+   "EDU-2026-H2-05"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "f1b75c7c-5562-828b-94ea-01eac3de1006",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.261,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 7.9개월, 반감기 H=18개월(프롬프트·컨텍스트)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-07 다음 버전에서 반영됨(EDU-2026-H2-05)"
+   ]
+  },
+  "maintenance": [
+   "실습 저장소 속성 빈칸 — README로 역채움 가능: edu-2026h1-rag-pipeline"
+  ],
+  "coverage": 0.56,
+  "health": 69.6,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 69.6,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-05 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-06",
+  "title": "컨텍스트 엔지니어링",
+  "half": "2026 상반기",
+  "date": "2026-04-09",
+  "status": "완료",
+  "families": [
+   "프롬프트·컨텍스트"
+  ],
+  "repo": null,
+  "next": [
+   "EDU-2026-H2-05"
+  ],
+  "post": [
+   "EDU-2026-H1-07"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "94975c7c-5562-8258-a652-014d4c7223dc",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.254,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 7.6개월, 반감기 H=18개월(프롬프트·컨텍스트)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-07 다음 버전에서 반영됨(EDU-2026-H2-05)"
+   ]
+  },
+  "maintenance": [
+   "실습 저장소 속성 빈칸 — README로 역채움 가능: edu-2026h1-rag-pipeline"
+  ],
+  "coverage": 0.56,
+  "health": 69.8,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 69.8,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-05 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-07",
+  "title": "RAG 파이프라인 구축",
+  "half": "2026 상반기",
+  "date": "2026-04-16",
+  "status": "완료",
+  "families": [
+   "RAG",
+   "평가·LLMOps"
+  ],
+  "repo": "edu-2026h1-rag-pipeline",
+  "next": [
+   "EDU-2026-H2-05",
+   "EDU-2026-H2-06"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "13b75c7c-5562-82b0-b167-81e562fb6416",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.348,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 7.4개월, 반감기 H=12개월(RAG/평가·LLMOps)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-09 다음 버전에서 반영됨(EDU-2026-H2-10)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 75.8,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 75.8,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-05, EDU-2026-H2-06 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-08",
+  "title": "LLM Agent와 LangGraph 기초",
+  "half": "2026 상반기",
+  "date": "2026-04-23",
+  "status": "완료",
+  "families": [
+   "Agent"
+  ],
+  "repo": "edu-2026h1-langgraph",
+  "next": [
+   "EDU-2026-H2-03",
+   "EDU-2026-H2-08"
+  ],
+  "post": [
+   "EDU-2026-H1-09"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": true,
+    "missing": [
+     "타임아웃",
+     "실행 로그(Trace)"
+    ],
+    "missing_soft": [
+     "재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)",
+     "사용 키 표기(교육용/행사용)"
+    ],
+    "evidence": {
+     "has_step_limit": "week8/03_state_graph.py:23",
+     "has_timeout": null,
+     "has_retry": null,
+     "has_trace": null
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "90575c7c-5562-83d3-b0c0-8178dfa55976",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.339,
+   "D2": 0.0,
+   "D3": 1.0,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 7.2개월, 반감기 H=12개월(Agent)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문이 대체된 기술(AgentExecutor)을 주제로 다룸 — 근거: '하반기 회고에서 'AgentExecutor 안에서 무슨 일이 일어나는지 모르겠다', '중간에 사람이 확인하는 단계'",
+   "D4": [],
+   "D5": [
+    "FB-04 다음 버전에서 반영됨(EDU-2026-H2-03)",
+    "FB-05 다음 버전에서 반영됨(EDU-2026-H2-08)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 1.0,
+  "health": 59.1,
+  "align": 40.0,
+  "align_why": [
+   "langchain-agentexecutor → langchain.agents.create_agent (LangChain 1.0) / LangGraph (https://docs.langchain.com/oss/python/migrate/langchain-v1)"
+  ],
+  "w": 0.35,
+  "sort": 52.4,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-03, EDU-2026-H2-08 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-09",
+  "title": "LangGraph 심화",
+  "half": "2026 상반기",
+  "date": "2026-04-30",
+  "status": "완료",
+  "families": [
+   "Agent"
+  ],
+  "repo": "edu-2026h1-langgraph",
+  "next": [
+   "EDU-2026-H2-08"
+  ],
+  "post": [
+   "EDU-2026-H1-10"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": true,
+    "missing": [
+     "타임아웃",
+     "실행 로그(Trace)"
+    ],
+    "missing_soft": [
+     "재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)",
+     "사용 키 표기(교육용/행사용)"
+    ],
+    "evidence": {
+     "has_step_limit": "week8/03_state_graph.py:23",
+     "has_timeout": null,
+     "has_retry": null,
+     "has_trace": null
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "eaf75c7c-5562-8238-9a19-81c348f590a3",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.33,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 6.9개월, 반감기 H=12개월(Agent)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-04 다음 버전에서 반영됨(EDU-2026-H2-03)",
+    "FB-05 다음 버전에서 반영됨(EDU-2026-H2-08)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 76.3,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 76.3,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-08 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-10",
+  "title": "LLM Agent 미니 해커톤",
+  "half": "2026 상반기",
+  "date": "2026-05-07",
+  "status": "완료",
+  "families": [
+   "Agent",
+   "운영"
+  ],
+  "repo": "edu-2026h1-mini-hackathon",
+  "next": [
+   "EDU-2026-H1-10"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": true,
+   "has_key_label": true
+  },
+  "notion_page_id": "61175c7c-5562-830a-963c-81d22ff64d6b",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.321,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 6.7개월, 반감기 H=12개월(Agent/운영)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [
+   "다음 버전이 자기 자신을 가리킴",
+   "다음 버전 relation 누락: EDU-2026-H2-11 본문이 이 회차를 재사용·통합한다고 적음"
+  ],
+  "coverage": 0.78,
+  "health": 90.8,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 90.8,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-11 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-11",
+  "title": "MCP 기초",
+  "half": "2026 상반기",
+  "date": "2026-05-14",
+  "status": "완료",
+  "families": [
+   "MCP",
+   "Agent"
+  ],
+  "repo": "edu-2026h1-mcp-docker",
+  "next": [
+   "EDU-2026-H2-07"
+  ],
+  "post": [
+   "EDU-2026-H1-12"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "13f75c7c-5562-8367-b8a3-81d59fbff083",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.312,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.5
+  },
+  "why": {
+   "D1": "경과 6.5개월, 반감기 H=12개월(MCP/Agent)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-06 다음 버전에서 반영됨(EDU-2026-H2-02·04·07·08·16)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 76.8,
+  "align": 40.0,
+  "align_why": [
+   "live:FastMCP → MCPServer (https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md)"
+  ],
+  "w": 0.35,
+  "sort": 63.9,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-07 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-12",
+  "title": "Docker로 실습 환경 배포",
+  "half": "2026 상반기",
+  "date": "2026-05-21",
+  "status": "완료",
+  "families": [
+   "서빙·배포",
+   "MCP"
+  ],
+  "repo": "edu-2026h1-mcp-docker",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "d2a75c7c-5562-8220-812f-81d2b49ece03",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.303,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 6.2개월, 반감기 H=12개월(서빙·배포/MCP)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-08 이 회차 안에서 반영됨(회의록 2026-08-11 (부록으로 이동)) — 감점 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 91.3,
+  "align": 40.0,
+  "align_why": [
+   "live:FastMCP → MCPServer (https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md)"
+  ],
+  "w": 0.35,
+  "sort": 73.3,
+  "action": "유지",
+  "action_reasons": [
+   "최근 반기 미편성 — 참고 자료로 유지"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-13",
+  "title": "Transformer 구조 이해",
+  "half": "2026 상반기",
+  "date": "2026-05-28",
+  "status": "완료",
+  "families": [
+   "모델 이해"
+  ],
+  "repo": null,
+  "next": [
+   "EDU-2026-H2-12"
+  ],
+  "post": [
+   "EDU-2026-H1-14"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "2f375c7c-5562-8342-bf80-819451f5b68d",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.13,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 6.0개월, 반감기 H=30개월(모델 이해)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [
+   "실습 저장소 속성 빈칸 — README로 역채움 가능: edu-2026h1-huggingface"
+  ],
+  "coverage": 0.56,
+  "health": 94.8,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 94.8,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-12 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-14",
+  "title": "Hugging Face 활용",
+  "half": "2026 상반기",
+  "date": "2026-06-04",
+  "status": "완료",
+  "families": [
+   "모델 이해"
+  ],
+  "repo": "edu-2026h1-huggingface",
+  "next": [
+   "EDU-2026-H2-12"
+  ],
+  "post": [
+   "EDU-2026-H1-15"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "d2a75c7c-5562-8227-bf78-01300bf05e39",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.125,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 5.8개월, 반감기 H=30개월(모델 이해)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 96.4,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 96.4,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-12 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-15",
+  "title": "LLM Fine-tuning과 Model Serving",
+  "half": "2026 상반기",
+  "date": "2026-06-11",
+  "status": "완료",
+  "families": [
+   "학습·튜닝",
+   "서빙·배포"
+  ],
+  "repo": "edu-2026h1-finetune-serving",
+  "next": [
+   "EDU-2026-H2-13"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "e0175c7c-5562-83c0-8d18-81f99daf7fa1",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.148,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 5.6개월, 반감기 H=24개월(학습·튜닝/서빙·배포)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 95.8,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 95.8,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-13 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-16",
+  "title": "Multimodal: VLM 활용",
+  "half": "2026 상반기",
+  "date": "2026-06-18",
+  "status": "완료",
+  "families": [
+   "모델 이해",
+   "프롬프트·컨텍스트"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "ff175c7c-5562-8261-b8c4-81928085d688",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.185,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 5.3개월, 반감기 H=18개월(모델 이해/프롬프트·컨텍스트)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 92.6,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 92.6,
+  "action": "유지",
+  "action_reasons": [
+   "최근 반기 미편성 — 참고 자료로 유지"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H1-17",
+  "title": "Multi-Agent Orchestration",
+  "half": "2026 상반기",
+  "date": "2026-06-25",
+  "status": "완료",
+  "families": [
+   "오케스트레이션",
+   "Agent"
+  ],
+  "repo": "edu-2026h1-multi-agent",
+  "next": [
+   "EDU-2026-H2-16"
+  ],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": true,
+    "missing": [
+     "타임아웃",
+     "실행 로그(Trace)"
+    ],
+    "missing_soft": [
+     "재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)",
+     "사용 키 표기(교육용/행사용)"
+    ],
+    "evidence": {
+     "has_step_limit": "supervisor.py:16",
+     "has_timeout": null,
+     "has_retry": null,
+     "has_trace": null
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "49175c7c-5562-83f1-a128-81c036d89957",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.255,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 5.1개월, 반감기 H=12개월(오케스트레이션/Agent)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 92.7,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 92.7,
+  "action": "이전 버전 표시",
+  "action_reasons": [
+   "다음 버전 있음: EDU-2026-H2-16 (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-01",
+  "title": "하반기 교육 오리엔테이션과 학습 로드맵",
+  "half": "2026 하반기",
+  "date": "2026-09-03",
+  "status": "완료",
+  "families": [
+   "운영"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "63d75c7c-5562-8278-acc2-0109525bb0db",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.016,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 2.8개월, 반감기 H=120개월(운영)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 99.4,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 99.4,
+  "action": "유지",
+  "action_reasons": []
+ },
+ {
+  "edu_id": "EDU-2026-H2-02",
+  "title": "개발환경 세팅과 AI 개발 기초",
+  "half": "2026 하반기",
+  "date": "2026-09-10",
+  "status": "완료",
+  "families": [
+   "개발환경·협업",
+   "MCP"
+  ],
+  "repo": "edu-2026h2-dev-foundation",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": true,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "cb975c7c-5562-82e5-8d91-0105612d43bd",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.138,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 2.6개월, 반감기 H=12개월(개발환경·협업/MCP)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 96.1,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 96.1,
+  "action": "유지",
+  "action_reasons": []
+ },
+ {
+  "edu_id": "EDU-2026-H2-03",
+  "title": "Harness·Loop Engineering과 최소 Agent Loop",
+  "half": "2026 하반기",
+  "date": "2026-09-17",
+  "status": "완료",
+  "families": [
+   "Agent",
+   "평가·LLMOps"
+  ],
+  "repo": "edu-2026h2-agent-loop",
+  "next": [],
+  "post": [
+   "EDU-2026-H2-08"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": false,
+    "missing": [],
+    "missing_soft": [
+     "사용 키 표기(교육용/행사용)"
+    ],
+    "evidence": {
+     "has_step_limit": "agent_loop.py:12",
+     "has_timeout": "agent_loop.py:10",
+     "has_retry": "agent_loop.py:13",
+     "has_trace": "tracing.py:6"
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": true,
+   "has_retry": true,
+   "has_trace": true,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "6c175c7c-5562-8214-b66d-81709a8b5aa5",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.126,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 2.3개월, 반감기 H=12개월(Agent/평가·LLMOps)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 96.4,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 96.4,
+  "action": "유지",
+  "action_reasons": [
+   "보완: 사용 키 표기(교육용/행사용)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-04",
+  "title": "웹 크롤링과 Playwright MCP",
+  "half": "2026 하반기",
+  "date": "2026-10-01",
+  "status": "완료",
+  "families": [
+   "크롤링",
+   "MCP"
+  ],
+  "repo": "edu-2026h2-playwright-mcp",
+  "next": [],
+  "post": [
+   "EDU-2026-H2-07"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "cde75c7c-5562-82cb-8e2d-01cf2148bcea",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.103,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 1.9개월, 반감기 H=12개월(크롤링/MCP)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 97.1,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 97.1,
+  "action": "유지",
+  "action_reasons": []
+ },
+ {
+  "edu_id": "EDU-2026-H2-05",
+  "title": "Context Engineering과 RAG",
+  "half": "2026 하반기",
+  "date": "2026-10-08",
+  "status": "완료",
+  "families": [
+   "프롬프트·컨텍스트",
+   "RAG"
+  ],
+  "repo": "edu-2026h2-context-rag",
+  "next": [],
+  "post": [
+   "EDU-2026-H2-06"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "ca075c7c-5562-831e-928f-8144833cf9d5",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.061,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 1.6개월, 반감기 H=18개월(프롬프트·컨텍스트/RAG)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 98.3,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 98.3,
+  "action": "유지",
+  "action_reasons": []
+ },
+ {
+  "edu_id": "EDU-2026-H2-06",
+  "title": "RAG 품질 개선: Hybrid Search·Reranker",
+  "half": "2026 하반기",
+  "date": "2026-10-15",
+  "status": "완료",
+  "families": [
+   "RAG",
+   "평가·LLMOps"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [
+   "EDU-2026-H2-09"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "f1775c7c-5562-825a-9057-0133637d4d24",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.078,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 1.4개월, 반감기 H=12개월(RAG/평가·LLMOps)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-11 이 회차 안에서 반영됨(edu-2026h2-context-rag --use-cache) — 감점 없음"
+   ]
+  },
+  "maintenance": [
+   "실습 저장소 속성 빈칸 — README로 역채움 가능: edu-2026h2-context-rag"
+  ],
+  "coverage": 0.56,
+  "health": 96.9,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 96.9,
+  "action": "유지",
+  "action_reasons": []
+ },
+ {
+  "edu_id": "EDU-2026-H2-07",
+  "title": "MCP 구조와 보안",
+  "half": "2026 하반기",
+  "date": "2026-10-22",
+  "status": "완료",
+  "families": [
+   "MCP"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [
+   "EDU-2026-H2-08"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "54375c7c-5562-823c-825f-817fc018ae38",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.066,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.0
+  },
+  "why": {
+   "D1": "경과 1.2개월, 반감기 H=12개월(MCP)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-10 메타데이터 의견(미반영): '실습 저장소가 세션 속성에 안 보인다 — 답변: 확인 후 수정 예정' — 점수 밖 정비 목록",
+    "회고·피드백이 덮는 기간인데 지적 없음"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 97.4,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 97.4,
+  "action": "유지",
+  "promise_unmet": [
+   "FB-10 메타데이터 의견(미반영): '실습 저장소가 세션 속성에 안 보인다 — 답변: 확인 후 수정 예정' — 점수 밖 정비 목록"
+  ],
+  "action_reasons": [
+   "약속하고 미반영된 의견(메타데이터) — 정비 목록 최우선"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-08",
+  "title": "LangChain·LangGraph LLM Agent",
+  "half": "2026 하반기",
+  "date": "2026-10-29",
+  "status": "완료",
+  "families": [
+   "Agent",
+   "MCP"
+  ],
+  "repo": "edu-2026h2-langgraph-agent",
+  "next": [],
+  "post": [
+   "EDU-2026-H2-10",
+   "EDU-2026-H2-16"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": true,
+    "missing": [
+     "타임아웃"
+    ],
+    "missing_soft": [
+     "재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)",
+     "사용 키 표기(교육용/행사용)"
+    ],
+    "evidence": {
+     "has_step_limit": "step4_mcp.py:17",
+     "has_timeout": null,
+     "has_retry": null,
+     "has_trace": "eval/run_eval.py:42"
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": true,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "25175c7c-5562-83f4-a087-016fbb1be5e1",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.054,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "경과 1.0개월, 반감기 H=12개월(Agent/MCP)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 97.8,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 97.8,
+  "action": "수정",
+  "action_reasons": [
+   "OPS-035 게이트: 타임아웃 없음"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-09",
+  "title": "GraphRAG와 LLM Wiki",
+  "half": "2026 하반기",
+  "date": "2026-11-05",
+  "status": "완료",
+  "families": [
+   "RAG"
+  ],
+  "repo": "edu-2026h2-graphrag-wiki",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": true
+  },
+  "notion_page_id": "e9375c7c-5562-83ca-8550-81cf01399e8f",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.027,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": 0.3
+  },
+  "why": {
+   "D1": "경과 0.7개월, 반감기 H=18개월(RAG)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-12 확인 필요: 'GraphRAG를 더 깊게 다루면 좋겠다' (8건)"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.78,
+  "health": 90.7,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 90.7,
+  "action": "유지",
+  "action_reasons": []
+ },
+ {
+  "edu_id": "EDU-2026-H2-10",
+  "title": "Agent 평가와 LLMOps",
+  "half": "2026 하반기",
+  "date": "2026-11-12",
+  "status": "완료",
+  "families": [
+   "평가·LLMOps",
+   "Agent"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [
+   "EDU-2026-H1-10"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "d7a75c7c-5562-829f-b88a-01f5627f0cad",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.028,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "경과 0.5개월, 반감기 H=12개월(평가·LLMOps/Agent)",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "FB-10 메타데이터 의견(미반영): '실습 저장소가 세션 속성에 안 보인다 — 답변: 확인 후 수정 예정' — 점수 밖 정비 목록",
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [
+   "담당자 빈칸"
+  ],
+  "coverage": 0.33,
+  "health": 98.1,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 98.1,
+  "action": "확인 필요",
+  "promise_unmet": [
+   "FB-10 메타데이터 의견(미반영): '실습 저장소가 세션 속성에 안 보인다 — 답변: 확인 후 수정 예정' — 점수 밖 정비 목록"
+  ],
+  "action_reasons": [
+   "측정 커버리지 33% < 50% (판정 보류)",
+   "약속하고 미반영된 의견(메타데이터) — 정비 목록 최우선"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-11",
+  "title": "LLM Agent 미니 해커톤",
+  "half": "2026 하반기",
+  "date": "2026-11-19",
+  "status": "완료",
+  "families": [
+   "Agent",
+   "평가·LLMOps"
+  ],
+  "repo": "edu-2026h2-mini-hackathon",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": {
+    "gate": "OPS-035",
+    "hard_fail": true,
+    "missing": [
+     "타임아웃"
+    ],
+    "missing_soft": [
+     "재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)"
+    ],
+    "evidence": {
+     "has_step_limit": "template/agent.py:13",
+     "has_timeout": null,
+     "has_retry": null,
+     "has_trace": "template/tracing.py:5"
+    }
+   }
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": true,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": true,
+   "calls_llm": true,
+   "is_agent": true,
+   "has_key_label": true
+  },
+  "notion_page_id": "91175c7c-5562-838a-8bd0-01353097d3a7",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.015,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "경과 0.3개월, 반감기 H=12개월(Agent/평가·LLMOps)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 99.4,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 99.4,
+  "action": "수정",
+  "action_reasons": [
+   "OPS-035 게이트: 타임아웃 없음"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-12",
+  "title": "Transformer와 Hugging Face",
+  "half": "2026 하반기",
+  "date": "2026-11-26",
+  "status": "예정",
+  "families": [
+   "모델 이해"
+  ],
+  "repo": "edu-2026h2-transformer-lora",
+  "next": [],
+  "post": [
+   "EDU-2026-H2-13"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "1fa75c7c-5562-822a-9b65-819d36efc918",
+  "notion_url": null,
+  "dims": {
+   "D1": 0.001,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "경과 0.0개월, 반감기 H=30개월(모델 이해)",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.56,
+  "health": 100.0,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 100.0,
+  "action": "확인 필요",
+  "action_reasons": [
+   "미실시 회차(교육일 2026-11-26) — 실시·피드백 후 판정 (측정 커버리지 56%)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-13",
+  "title": "Fine-tuning과 LoRA",
+  "half": "2026 하반기",
+  "date": "2026-12-03",
+  "status": "예정",
+  "families": [
+   "학습·튜닝"
+  ],
+  "repo": "edu-2026h2-transformer-lora",
+  "next": [],
+  "post": [
+   "EDU-2026-H2-14"
+  ],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": true,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": true,
+   "is_agent": false,
+   "has_key_label": false
+  },
+  "notion_page_id": "17475c7c-5562-82b6-894b-81c8b7d155f5",
+  "notion_url": null,
+  "dims": {
+   "D1": null,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "미실시 회차(교육일 2026-12-03) — 측정 안 함",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.33,
+  "health": 100.0,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 100.0,
+  "action": "확인 필요",
+  "action_reasons": [
+   "미실시 회차(교육일 2026-12-03) — 실시·피드백 후 판정 (측정 커버리지 33%)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-14",
+  "title": "Model Serving과 Adapter 배포",
+  "half": "2026 하반기",
+  "date": "2026-12-10",
+  "status": "예정",
+  "families": [
+   "서빙·배포"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "f3775c7c-5562-835b-a3a0-0166c9a73077",
+  "notion_url": null,
+  "dims": {
+   "D1": null,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "미실시 회차(교육일 2026-12-10) — 측정 안 함",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.11,
+  "health": 100.0,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 100.0,
+  "action": "확인 필요",
+  "action_reasons": [
+   "미실시 회차(교육일 2026-12-10) — 실시·피드백 후 판정 (측정 커버리지 11%)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-15",
+  "title": "하반기 프로젝트 발표 리허설",
+  "half": "2026 하반기",
+  "date": "2026-12-17",
+  "status": "예정",
+  "families": [
+   "운영"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "36e75c7c-5562-834d-973c-013fec365e29",
+  "notion_url": null,
+  "dims": {
+   "D1": null,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "미실시 회차(교육일 2026-12-17) — 측정 안 함",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.11,
+  "health": 100.0,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 100.0,
+  "action": "확인 필요",
+  "action_reasons": [
+   "미실시 회차(교육일 2026-12-17) — 실시·피드백 후 판정 (측정 커버리지 11%)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-16",
+  "title": "Agent Orchestration",
+  "half": "2026 하반기",
+  "date": "2026-12-24",
+  "status": "예정",
+  "families": [
+   "오케스트레이션",
+   "MCP"
+  ],
+  "repo": "edu-2026h2-orchestration",
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {
+   "uses_agentexecutor": false,
+   "has_step_limit": false,
+   "has_timeout": false,
+   "has_retry": false,
+   "has_trace": false,
+   "calls_llm": false,
+   "is_agent": true,
+   "has_key_label": false
+  },
+  "notion_page_id": "43c75c7c-5562-820e-b200-010d4a11cad1",
+  "notion_url": null,
+  "dims": {
+   "D1": null,
+   "D2": 0.0,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "미실시 회차(교육일 2026-12-24) — 측정 안 함",
+   "D2": "requirements 대체 신호 없음",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.33,
+  "health": 100.0,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 100.0,
+  "action": "확인 필요",
+  "action_reasons": [
+   "미실시 회차(교육일 2026-12-24) — 실시·피드백 후 판정 (측정 커버리지 33%)"
+  ]
+ },
+ {
+  "edu_id": "EDU-2026-H2-17",
+  "title": "하반기 교육 회고와 다음 커리큘럼 개선",
+  "half": "2026 하반기",
+  "date": "2026-12-31",
+  "status": "예정",
+  "families": [
+   "운영"
+  ],
+  "repo": null,
+  "next": [],
+  "post": [],
+  "gates": {
+   "migration": null,
+   "ops035": null
+  },
+  "repo_flags": {},
+  "notion_page_id": "8a175c7c-5562-82c8-9efd-0199afe1907c",
+  "notion_url": null,
+  "dims": {
+   "D1": null,
+   "D2": null,
+   "D3": null,
+   "D4": 0.0,
+   "D5": null
+  },
+  "why": {
+   "D1": "미실시 회차(교육일 2026-12-31) — 측정 안 함",
+   "D2": "실습 저장소 없음(측정 안 함)",
+   "D3": "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)",
+   "D4": [],
+   "D5": [
+    "이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"
+   ]
+  },
+  "maintenance": [],
+  "coverage": 0.11,
+  "health": 100.0,
+  "align": null,
+  "align_why": [
+   "매칭된 외부 신호 없음"
+  ],
+  "w": 0.0,
+  "sort": 100.0,
+  "action": "확인 필요",
+  "action_reasons": [
+   "미실시 회차(교육일 2026-12-31) — 실시·피드백 후 판정 (측정 커버리지 11%)"
+  ]
+ }
+]

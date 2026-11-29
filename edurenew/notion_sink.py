@@ -1,0 +1,137 @@
+"""노션에 쓰기 — 승인된 결과만, 팀 워크스페이스의 '복제한 사본'에만.
+
+1) 2027 상반기 세션: 대상 DB(notion.target_db, 없으면 sessions_db)에 행을 만들거나(EDU-ID 같으면) 갱신 — 멱등
+   본문 = 교육 자료 초안(마크다운 → 블록)
+2) 기존 세션: 판정이 '이전 버전 표시'·'수정'인 회차에 판정과 근거를 댓글로 남긴다
+   (속성은 바꾸지 않는다 — 사람이 댓글을 보고 고친다. notion.write_status_property 를 켜면 상태 속성도 갱신)
+안전장치: notion.allow_write: true 와 --publish-notion 둘 다 있어야 쓴다. 원본 DB ID가 sessions_db와 같으면 거부.
+"""
+from __future__ import annotations
+
+from .notion_api import NotionClient, NotionError, md_to_blocks, notion_id, plain, prop_value, rich
+from .notion_source import DEFAULT_MAP, _find_prop
+
+def _props_for(rec: dict, schema: dict, pmap: dict) -> dict:
+    """세션 레코드 → 대상 DB 스키마에 맞는 속성. 스키마에 없는 속성·relation은 건너뛴다(relation은 텍스트로 본문에 남김)."""
+    out = {}
+    values = {
+        "edu_id": rec["EDU-ID"], "title": rec["세션명"], "half": rec["반기"], "date": rec["교육일"],
+        "level": rec["난이도"], "status": rec["상태"], "families": rec["주제 계열"], "repo": rec["실습 저장소"],
+        "owner": rec["담당자"], "dept": rec["담당 부서"],
+    }
+    for key, val in values.items():
+        name = pmap.get(key)
+        p = _find_prop(schema, name) if name else None
+        if not p or val in (None, "", []):
+            continue
+        real = next(k for k, v in schema.items() if v is p)
+        t = p["type"]
+        if t == "title":
+            out[real] = {"title": rich(str(val))}
+        elif t == "rich_text":
+            out[real] = {"rich_text": rich(", ".join(val) if isinstance(val, list) else str(val))}
+        elif t == "select":
+            out[real] = {"select": {"name": str(val)}}
+        elif t == "status":
+            opts = [o["name"] for o in (p.get("status") or {}).get("options", [])]
+            if str(val) in opts:  # status는 없는 옵션을 만들 수 없다 → 없으면 건너뜀(본문에 '초안' 표시가 있음)
+                out[real] = {"status": {"name": str(val)}}
+        elif t == "multi_select":
+            out[real] = {"multi_select": [{"name": v} for v in (val if isinstance(val, list) else [val])]}
+        elif t == "date":
+            out[real] = {"date": {"start": str(val)}}
+        elif t == "url":
+            out[real] = {"url": str(val)}
+    if not any(v.get("title") for v in out.values()):  # title 속성은 필수
+        tname = next(k for k, v in schema.items() if v["type"] == "title")
+        out[tname] = {"title": rich(f"{rec['EDU-ID']} {rec['세션명']}")}
+    return out
+
+
+def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None) -> dict:
+    ncfg = cfg.get("notion", {})
+    if not ncfg.get("allow_write"):
+        raise NotionError("config.yaml notion.allow_write 가 false — 노션 쓰기를 막아 두었습니다")
+    target = notion_id(ncfg.get("target_db") or ncfg["sessions_db"])
+    originals = {notion_id(x) for x in ncfg.get("original_ids", [])}
+    if target in originals:
+        raise NotionError("대상 DB가 해커톤 원본입니다 — 원본은 읽기 전용, 복제한 사본 주소를 넣으세요")
+    client = client or NotionClient(version=ncfg.get("api_version", "2022-06-28"))
+    pmap = {**DEFAULT_MAP, **(ncfg.get("property_map") or {})}
+    schema = client.retrieve_database(target).get("properties", {})
+    approved = set(state.get("approval", {}).get("approved", []))
+    if not approved:
+        return {"created": [], "updated": [], "comments": [], "skipped": "승인 0건 — 노션에 쓰지 않음"}
+
+    # EDU-ID → 기존 page (멱등)
+    existing = {}
+    for p in client.query_database(target):
+        v = _find_prop(p.get("properties", {}), pmap["edu_id"])
+        eid = prop_value(v) if v else None
+        if not eid:
+            t = next((prop_value(x) for x in p.get("properties", {}).values() if x.get("type") == "title"), "") or ""
+            eid = t.split()[0] if t.startswith("EDU-") else None
+        if eid:
+            existing[eid] = p["id"]
+
+    created, updated = [], []
+    for rec in state["records"]:
+        if rec["EDU-ID"] not in approved:
+            continue
+        props = _props_for(rec, schema, pmap)
+        blocks = md_to_blocks(state["materials"][rec["EDU-ID"]])
+        if rec["EDU-ID"] in existing:
+            pid = existing[rec["EDU-ID"]]
+            client.update_page(pid, props)
+            client.replace_children(pid, blocks)
+            updated.append(rec["EDU-ID"])
+        else:
+            page = client.create_page({"database_id": target}, props, blocks)
+            existing[rec["EDU-ID"]] = page["id"]
+            created.append(rec["EDU-ID"])
+
+    linked = _write_links(client, ncfg, target, state, existing, approved)
+
+    comments = []
+    if ncfg.get("comment_judgements", True):
+        for r in state["scores"]:
+            pid = r.get("notion_page_id")
+            if not pid or r["action"] not in ("이전 버전 표시", "수정"):
+                continue
+            mark = f"[EduRenew {state['digest']}]"
+            body = f"판정: {r['action']} — " + " / ".join(r["action_reasons"][:3])
+            old = client.request("GET", f"/comments?block_id={pid}").get("results", [])
+            same = f"판정: {r['action']} —"
+            if any("[EduRenew" in (t := plain(c.get("rich_text"))) and same in t for c in old):
+                continue  # 회차·판정이 같으면 한 번만(LLM·오프라인 이유 문구 차이나 입력 해시 변경으로 중복 댓글이 생기지 않게)
+            client.add_comment(pid, f"{mark} {body}")
+            comments.append(r["edu_id"])
+    return {"created": created, "updated": updated, "linked": linked, "comments": comments, "api_calls": client.calls}
+
+
+def _write_links(client: NotionClient, ncfg: dict, target: str, state: dict, existing: dict, approved: set) -> list[str]:
+    """세 부서 연결을 사본 세션 행에 쓴다(plan §9): 관련 행사·근거 운영 문서 relation, 비용 기록 ID(금액 없음).
+    기존 회차는 본문에서 추출한 연결, 2027 초안은 승인된 레코드의 연결. 운영 사본 DB가 없으면 건너뛴다."""
+    if not (ncfg.get("events_db") and ncfg.get("ops_db")):
+        return []
+    from .links import events_of, ops_of
+    from .notion_ops import ensure_link_props, id_map, link_values
+    evt_db, ops_db = notion_id(ncfg["events_db"]), notion_id(ncfg["ops_db"])
+    ensure_link_props(client, target, evt_db, ops_db)
+    evt_page, ops_page = id_map(client, evt_db, "EVT-ID"), id_map(client, ops_db, "OPS-ID")
+    costs = state.get("event_costs") or {}
+    todo = {}
+    for sid in state.get("links", {}):
+        evts = events_of(state["links"], sid)
+        refs = [x for k in evts + [sid] for x in (costs.get(k) or {}).get("budget_ids", []) + (costs.get(k) or {}).get("txn_ids", [])]  # 행사 + 회차 자체 비용(event_costs는 열람 권한으로 이미 걸러짐)
+        todo[sid] = (evts, ops_of(state["links"], sid), refs)
+    for rec in state["records"]:
+        if rec["EDU-ID"] in approved:
+            todo[rec["EDU-ID"]] = (rec.get("관련 행사(EVT-ID)", []), rec.get("근거 운영 문서(OPS-ID)", []),
+                                   [c.split("(")[0] for c in rec.get("이전 버전 비용 기록(참조)", [])])
+    done = []
+    for sid, (evts, opss, refs) in sorted(todo.items()):
+        if sid in existing and (evts or opss or refs):
+            client.update_page(existing[sid], link_values(evts, opss, refs, evt_page, ops_page))
+            done.append(sid)
+    return done

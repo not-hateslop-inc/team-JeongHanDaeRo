@@ -1,0 +1,11 @@
+edu_id,title,label(유지/수정/이전 버전 표시/통합),labeler,note
+EDU-2025-H2-12,LLM Agent ①: Tool Calling 기초,,,
+EDU-2025-H2-13,LLM Agent ②: LangChain AgentExecutor,,,
+EDU-2025-H2-14,LLM Agent ③: 에이전트 미니 해커톤,,,
+EDU-2026-H1-08,LLM Agent와 LangGraph 기초,,,
+EDU-2026-H1-09,LangGraph 심화,,,
+EDU-2026-H1-10,LLM Agent 미니 해커톤,,,
+EDU-2026-H1-11,MCP 기초,,,
+EDU-2026-H1-17,Multi-Agent Orchestration,,,
+EDU-2026-H2-03,Harness·Loop Engineering과 최소 Agent Loop,,,
+EDU-2026-H2-08,LangChain·LangGraph LLM Agent,,,

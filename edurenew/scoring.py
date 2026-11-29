@@ -1,0 +1,358 @@
+"""판정 엔진: 하드 게이트 → 1차 노후도(내부 증거) → 2차 동향 정합(외부 사건) → 정렬값 → 조치.
+
+근거 문헌
+- D1 시간 노후: 지식 반감기(Machlup) — 1−0.5^(경과월/H)
+- D2 실습 노후: libyears(CHAOSS, Cox 2015)의 '사용 버전과 최신 버전의 격차' 개념, README의 대체 안내 문구
+- D3 내용 최신성: QM Higher Ed Rubric 4.4 '최신 이론·실무 반영' — 근거 문장 없으면 판정하지 않음
+- D4 무결성: ROT(Redundant·Outdated·Trivial) 콘텐츠 감사 — 깨진 링크·중복·끊긴 버전 계보
+- D5 학습자 반응: Kirkpatrick 1수준(반응) — 회고·피드백
+- 전체 구조: CIPP(1차 = Input/Process/Product, 2차 = Context). 평가(점수)와 결정(예산·일정)을 분리한다.
+"""
+from __future__ import annotations
+
+import re
+from datetime import date
+
+from .snapshot import Snapshot
+
+ACTIONS = ("유지", "수정", "이전 버전 표시", "통합", "확인 필요")
+
+
+def req_below_major(spec: str, major: int) -> bool:
+    """requirements 지정 범위의 상한이 major 미만인지 (예: '>=0.3,<0.4' → 1.x 이전)."""
+    m = re.search(r"<\s*(\d+)(?:\.(\d+))?", spec or "")
+    if not m:
+        return False
+    upper_major = int(m.group(1))
+    return upper_major < major or (upper_major == major and not m.group(2))
+
+
+def months_between(a: date, b: date) -> float:
+    return max(0.0, (b - a).days / 30.44)
+
+
+def _repo_for(snap: Snapshot, s: dict) -> dict | None:
+    return snap.repos.get(s["repo"]) if s.get("repo") else None
+
+
+def migration_gate(snap: Snapshot, s: dict, repo: dict | None) -> dict | None:
+    """핵심 기술이 공식 마이그레이션 문서로 대체 확정된 경우 → 점수와 무관하게 '수정'(또는 다음 버전이 있으면 '이전 버전 표시')."""
+    if not repo:
+        return None
+    for ent in snap.signals["entities"]:
+        if not ent.get("core") or not ent.get("official_replacement"):
+            continue
+        if repo["flags"].get("uses_agentexecutor") and any(m in ("AgentExecutor", "initialize_agent") for m in ent.get("match", [])):
+            rep = ent["official_replacement"]
+            return {"gate": "마이그레이션", "entity": ent["entity"], "by": rep["by"], "url": rep["url"],
+                    "evidence": repo["evidence"].get("uses_agentexecutor", repo["repo"])}
+    return None
+
+
+def ops035_gate(snap: Snapshot, s: dict, repo: dict | None) -> dict | None:
+    """OPS-035: API를 호출하는 Agent 실습 자료에 중단 조건·타임아웃·재시도 제한·실행 로그가 없으면 '수정'. 키 표기 누락은 보완 항목."""
+    if not repo or not (repo["flags"].get("calls_llm") and repo["flags"].get("is_agent")):
+        return None
+    items = snap.ops_rules["rules"][0]["gate_items"]
+    flags = repo["flags"]
+    lib_retry = any(r["package"] in ("openai", "langchain-openai") for r in repo["requirements"])
+    missing_hard = [items[k] for k in ("has_step_limit", "has_timeout", "has_trace") if not flags.get(k)]
+    missing_soft = []
+    if not flags.get("has_retry"):
+        if lib_retry:
+            missing_soft.append("재시도 제한 명시(현재 클라이언트 기본값 max_retries=2에 의존)")
+        else:
+            missing_hard.append(items["has_retry"])
+    if not flags.get("has_key_label"):
+        missing_soft.append(items["has_key_label"])
+    return {"gate": "OPS-035", "hard_fail": bool(missing_hard), "missing": missing_hard, "missing_soft": missing_soft,
+            "evidence": {k: repo["evidence"].get(k) for k in ("has_step_limit", "has_timeout", "has_retry", "has_trace")}}
+
+
+def d1_time(cfg: dict, snap: Snapshot, s: dict) -> tuple[float | None, str]:
+    fams = s.get("families") or ["운영"]
+    hl = cfg["scoring"]["half_life_months"]
+    H = min(hl.get(f, 24) for f in fams)
+    base = s.get("date") or s.get("written")
+    if not base:
+        return None, "교육일·작성일 없음"
+    m = months_between(date.fromisoformat(base), snap.reference_date)
+    if date.fromisoformat(base) > snap.reference_date:
+        return None, f"미실시 회차(교육일 {base}) — 측정 안 함"
+    return round(1 - 0.5 ** (m / H), 3), f"경과 {m:.1f}개월, 반감기 H={H}개월({'/'.join(fams)})"
+
+
+def d2_practice(snap: Snapshot, s: dict, repo: dict | None, gate: dict | None = None) -> tuple[float | None, str]:
+    if gate:
+        return None, f"게이트 근거({gate['entity']})와 같은 사실 — 재감점하지 않음"
+    if not repo:
+        if s.get("repo"):
+            return 1.0, f"실습 저장소 링크가 조직에 없음({s['repo']})"
+        return None, "실습 저장소 없음(측정 안 함)"
+    if repo["self_deprecation"]:
+        return 1.0, f"README 대체 안내: {repo['self_deprecation'][0][:80]}"
+    score, why = 0.0, []
+    for req in repo["requirements"]:
+        for ent in snap.signals["entities"]:
+            mr = ent.get("match_requirement")
+            if not mr or mr["package"] != req["package"]:
+                continue
+            if "major_below" in mr:
+                if req_below_major(req["spec"], mr["major_below"]):
+                    score = max(score, 0.8)
+                    why.append(f"{req['package']}{req['spec']} ({mr['major_below']}.x 이전 버전 고정)")
+            elif ent.get("internal_policy"):
+                if not any(r["package"] == "playwright" for r in repo["requirements"]):
+                    score = max(score, 0.4)
+                    why.append(f"{req['package']} 단독 (사내 정책: 새 수집기는 Playwright)")
+    return score, ("; ".join(why) or "requirements 대체 신호 없음")
+
+
+def d3_content(snap: Snapshot, s: dict, llm_judgement: dict | None, gate: dict | None = None) -> tuple[float | None, str]:
+    if llm_judgement and llm_judgement.get(s["edu_id"]):
+        j = llm_judgement[s["edu_id"]]
+        return j["score"], f"LLM 판정: {j['reason']} — 근거: '{j['quote']}'"
+    text = snap.context.get(s["edu_id"], "")
+    for ent in snap.signals["entities"]:
+        if gate and ent["entity"] == gate.get("entity"):
+            continue
+        for m in ent.get("match", []):
+            if m in text and ent.get("official_replacement"):
+                return 1.0, f"본문이 대체된 기술({m})을 주제로 다룸 — 근거: '{_quote(text, m)}'"
+    return None, "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)"
+
+
+def d4_integrity(snap: Snapshot, s: dict, repo: dict | None, all_ids: set[str]) -> tuple[float, list[str], list[str]]:
+    """반환: 점수, 학습자 피해가 있는 결함, 메타데이터 정비 목록(점수 밖)."""
+    harm, meta = [], []
+    sid = s["edu_id"]
+    if s.get("repo") and not repo:
+        harm.append(f"깨진 실습 저장소 링크: {s['repo']}")
+    if repo and sid not in repo["edu_ids"]:
+        harm.append(f"실습 저장소 README에 {sid} 없음({repo['repo']}가 다른 회차를 가리킴)")
+    if sid in s.get("next", []):
+        meta.append("다음 버전이 자기 자신을 가리킴")
+    for n in s.get("next", []):
+        nx = snap.session(n)
+        if nx and sid not in nx.get("prev", []) and n != sid:
+            meta.append(f"버전 관계 비대칭: {sid}→{n} 이지만 {n}의 이전 버전에 {sid} 없음")
+    if len(s.get("next", [])) != len(set(s.get("next", []))):
+        meta.append("다음 버전 중복 연결")
+    if not s.get("owner"):
+        meta.append("담당자 빈칸")
+    if not s.get("repo"):
+        for r in snap.repos.values():
+            if sid in r["edu_ids"]:
+                meta.append(f"실습 저장소 속성 빈칸 — README로 역채움 가능: {r['repo']}")
+                break
+    return min(1.0, 0.34 * len(harm)), harm, meta
+
+
+FEEDBACK_COVERED_UNTIL = {"2025 하반기": "2025-12-31", "2026 상반기": "2026-06-30", "2026 하반기": "2026-10-22"}
+
+
+def d5_feedback(snap: Snapshot, s: dict) -> tuple[float | None, list[str]]:
+    hits = [f for f in snap.feedback if s["edu_id"] in f.get("sessions", []) and f.get("type") != "메타데이터"]
+    meta = [f for f in snap.feedback if s["edu_id"] in f.get("sessions", []) and f.get("type") == "메타데이터"]
+    note = [f"{f['id']} 메타데이터 의견({f['status']}): '{f['text'][:40]}' — 점수 밖 정비 목록" for f in meta]
+    if not hits:
+        until = FEEDBACK_COVERED_UNTIL.get(s["half"])
+        if until and s.get("date") and s["date"] <= until:
+            return 0.0, note + ["회고·피드백이 덮는 기간인데 지적 없음"]
+        return None, note + ["이 회차를 덮는 회고·피드백이 아직 없음 — 측정 안 함"]
+    score, why = 0.0, []
+    for f in hits:
+        n = f.get("count") or 1
+        if f["status"] == "미반영":
+            score = max(score, min(1.0, 0.6 + 0.1 * n))
+            why.append(f"{f['id']} 미반영: '{f['text'][:40]}' ({f['source']})")
+        elif f["status"] == "반영":
+            if f.get("resolved_by", "").startswith("EDU-") and s["edu_id"] not in f["resolved_by"]:
+                score = max(score, 0.5)
+                why.append(f"{f['id']} 다음 버전에서 반영됨({f['resolved_by']})")
+            else:
+                why.append(f"{f['id']} 이 회차 안에서 반영됨({f['resolved_by']}) — 감점 없음")
+        elif f["status"] == "확인 필요":
+            score = max(score, 0.3)
+            why.append(f"{f['id']} 확인 필요: '{f['text'][:40]}' ({f.get('count') or ''}건)")
+    return round(score, 3), why
+
+
+def align_score(cfg: dict, snap: Snapshot, s: dict, repo: dict | None, gate: dict | None) -> tuple[float | None, float, list[str]]:
+    """2차 동향 정합. 게이트로 이미 반영한 core 기술은 빼고 계산한다(이중 반영 방지)."""
+    matched, replaced, declining, why = [], 0, 0, []
+    text = snap.context.get(s["edu_id"], "") + (repo["readme"] if repo else "")
+    reqs = {r["package"]: r["spec"] for r in (repo["requirements"] if repo else [])}
+    for ent in snap.signals["entities"]:
+        if gate and ent["entity"] == gate.get("entity"):
+            continue
+        hit = any(m in text for m in ent.get("match", []))
+        mr = ent.get("match_requirement")
+        if mr and mr["package"] in reqs:
+            hit = hit or ("major_below" not in mr) or req_below_major(reqs[mr["package"]], mr["major_below"])
+        if not hit:
+            continue
+        matched.append(ent["entity"])
+        if ent.get("official_replacement"):
+            replaced += 1
+            why.append(f"{ent['entity']} → {ent['official_replacement']['by']} ({ent['official_replacement']['url']})")
+        elif ent.get("internal_policy"):
+            declining += 1
+            why.append(f"{ent['entity']}: {ent['internal_policy']['evidence']}")
+    if not matched:
+        return None, 0.0, ["매칭된 외부 신호 없음"]
+    w = cfg["scoring"]["align_weights"]
+    p_rep, p_dec = replaced / len(matched), declining / len(matched)
+    c2 = 1.0  # 매칭된 기술 모두 공식 문서 또는 사내 정책 근거가 있음
+    return round(100 * (1 - w["P_rep"] * p_rep - w["P_dec"] * p_dec), 1), c2, why
+
+
+def score_all(cfg: dict, snap: Snapshot, llm_judgement: dict | None = None) -> list[dict]:
+    W = cfg["scoring"]["weights"]
+    all_ids = {s["edu_id"] for s in snap.sessions}
+    results = []
+    for s in snap.sessions:
+        repo = _repo_for(snap, s)
+        g_mig = migration_gate(snap, s, repo)
+        g_ops = ops035_gate(snap, s, repo)
+        d1, why1 = d1_time(cfg, snap, s)
+        d2, why2 = d2_practice(snap, s, repo, g_mig)
+        d3, why3 = d3_content(snap, s, llm_judgement, g_mig)
+        d4, harm, meta = d4_integrity(snap, s, repo, all_ids)
+        d5, why5 = d5_feedback(snap, s)
+        dims = {"D1": d1, "D2": d2, "D3": d3, "D4": d4, "D5": d5}
+        measured = {k: v for k, v in dims.items() if v is not None}
+        cov = sum(W[k] for k in measured) / sum(W.values())
+        stale = sum(W[k] * v for k, v in measured.items()) / sum(W[k] for k in measured) if measured else None
+        health = round(100 * (1 - stale), 1) if stale is not None else None
+        align, c2, why_al = align_score(cfg, snap, s, repo, g_mig)
+        w = cfg["scoring"]["trend_weight_base"] * c2 if align is not None else 0.0
+        sort_val = round((1 - w) * health + w * align, 1) if health is not None and align is not None else health
+        results.append({
+            "edu_id": s["edu_id"], "title": s["title"], "half": s["half"], "date": s["date"], "status": s["status"],
+            "families": s["families"], "repo": s.get("repo"), "next": s.get("next", []), "post": s.get("post", []),
+            "gates": {"migration": g_mig, "ops035": g_ops}, "repo_flags": (repo or {}).get("flags", {}), "notion_page_id": s.get("notion_page_id"), "notion_url": s.get("notion_url"),
+            "dims": dims, "why": {"D1": why1, "D2": why2, "D3": why3, "D4": harm, "D5": why5},
+            "maintenance": meta, "coverage": round(cov, 2), "health": health,
+            "align": align, "align_why": why_al, "w": round(w, 3), "sort": sort_val,
+        })
+    _assign_actions(cfg, snap, results)
+    return results
+
+
+REUSE_RE = re.compile(r"(합쳐|합친|압축|다시 사용|다시 썼|복사해|복사|기본으로|그대로 쓰|재사용|운영안을)")
+
+
+def body_supersessions(snap: Snapshot) -> dict[str, list[str]]:
+    """본문이 '이전 자료를 합쳐/복사해/다시 사용'이라고 말하는데 버전 relation이 비어 있는 경우를 찾는다."""
+    out: dict[str, list[str]] = {}
+    for later in snap.sessions:
+        text = snap.context.get(later["edu_id"], "")
+        if not REUSE_RE.search(text):
+            continue
+        for m in re.finditer(r"EDU-\d{4}-H[12]-\d{2}", text):
+            old = m.group(0)
+            if old[:12] >= later["edu_id"][:12]:  # 같은 반기·이후 반기 언급은 제외 (예: 'EDU-2026-H1' < 'EDU-2026-H2')
+                continue
+            os_ = snap.session(old)
+            if os_ and later["edu_id"] not in os_.get("next", []):
+                out.setdefault(old, []).append(later["edu_id"])
+    return out
+
+
+def _assign_actions(cfg: dict, snap: Snapshot, results: list[dict]) -> None:
+    th = cfg["scoring"]["fix_threshold"]
+    by_body = body_supersessions(snap)
+    latest = max(r["half"] for r in results)
+    for r in results:
+        reasons = []
+        for later in by_body.get(r["edu_id"], []):
+            r["maintenance"].append(f"다음 버전 relation 누락: {later} 본문이 이 회차를 재사용·통합한다고 적음")
+        valid_next = [n for n in r["next"] if n != r["edu_id"]] + by_body.get(r["edu_id"], [])
+        superseded = bool(valid_next)
+        if superseded:
+            r["action"] = "이전 버전 표시"
+            reasons.append(f"다음 버전 있음: {', '.join(sorted(set(valid_next)))} (11/21 결정: 지우지 않고 '이전 버전 기준' 표시)")
+            if r["gates"]["migration"]:
+                reasons.append(f"마이그레이션 게이트 적중: {r['gates']['migration']['entity']} → {r['gates']['migration']['by']}")
+        elif r["status"] == "예정":
+            r["action"] = "확인 필요"
+            reasons.append(f"미실시 회차(교육일 {r['date']}) — 실시·피드백 후 판정 (측정 커버리지 {r['coverage']:.0%})")
+        elif r["coverage"] < cfg["scoring"]["coverage_min"]:
+            r["action"] = "확인 필요"
+            reasons.append(f"측정 커버리지 {r['coverage']:.0%} < {cfg['scoring']['coverage_min']:.0%} (판정 보류)")
+        elif r["gates"]["migration"]:
+            r["action"] = "수정"
+            reasons.append(f"마이그레이션 게이트: {r['gates']['migration']['entity']} → {r['gates']['migration']['by']}")
+        elif r["gates"]["ops035"] and r["gates"]["ops035"]["hard_fail"]:
+            r["action"] = "수정"
+            reasons.append(f"OPS-035 게이트: {', '.join(r['gates']['ops035']['missing'])} 없음")
+        elif r["sort"] is not None and r["sort"] < th:
+            r["action"] = "수정"
+            reasons.append(f"정렬값 {r['sort']} < 기준 {th}")
+        elif any("미반영" in w and "메타데이터" not in w for w in r["why"]["D5"]):
+            r["action"] = "수정"
+            reasons.append("약속하고 미반영된 회고 의견(내용)")
+        else:
+            r["action"] = "유지"
+            if r["half"] != latest:
+                reasons.append("최근 반기 미편성 — 참고 자료로 유지")
+        if r["gates"]["ops035"] and r["gates"]["ops035"]["missing_soft"] and r["action"] == "유지":
+            reasons.append(f"보완: {', '.join(r['gates']['ops035']['missing_soft'])}")
+        promised = [w for w in r["why"]["D5"] if "메타데이터" in w and "미반영" in w]
+        if promised:
+            r["promise_unmet"] = promised
+            reasons.append("약속하고 미반영된 의견(메타데이터) — 정비 목록 최우선")
+        r["action_reasons"] = reasons
+
+
+def _quote(text: str, word: str, w: int = 40) -> str:
+    i = text.find(word)
+    return text[max(0, i - w): i + len(word) + w].strip()
+
+
+def sensitivity(cfg: dict, snap: Snapshot, factor: float = 0.5, llm_judgement: dict | None = None) -> dict:
+    """가중치·반감기를 ±factor 바꿨을 때 '수정/유지' 판정이 바뀌는 세션 수 (등급 안정성 근거)."""
+    import copy
+    base = {r["edu_id"]: r["action"] for r in score_all(cfg, snap, llm_judgement)}
+    flips = {}
+    for label, mut in (("가중치 D1↑", ("weights", "D1", 1 + factor)), ("가중치 D1↓", ("weights", "D1", 1 - factor)),
+                       ("반감기 H↑", ("half_life_months", None, 1 + factor)), ("반감기 H↓", ("half_life_months", None, 1 - factor)),
+                       ("수정 기준 60→75", ("fix_threshold", "__", 75)), ("수정 기준 60→45", ("fix_threshold", "__", 45))):
+        c = copy.deepcopy(cfg)
+        sec, key, f = mut
+        if key == "__":
+            c["scoring"][sec] = f
+        elif key:
+            c["scoring"][sec][key] = c["scoring"][sec][key] * f
+        else:
+            c["scoring"][sec] = {k: v * f for k, v in c["scoring"][sec].items()}
+        alt = {r["edu_id"]: r["action"] for r in score_all(c, snap, llm_judgement)}
+        flips[label] = sorted(k for k in base if base[k] != alt[k])
+    return flips
+
+
+D3_SYSTEM = ("너는 사내 AI 교육 세션 본문이 지금 기술 기준으로 낡았는지 판정한다. 주어진 본문과 신호 목록만 근거로 쓴다. "
+             "JSON만 출력: {\"score\": 0~1(1=낡음), \"reason\": 한 문장, \"quote\": 본문에서 그대로 복사한 15자 이상 구절}")
+
+
+def llm_d3_judgements(snap: Snapshot, llm, ids: list[str]) -> tuple[dict, list[dict]]:
+    """LLM D3 판정. quote가 본문의 부분문자열이 아니면 버린다(환각 차단). 반환: 채택 판정, 검증 로그."""
+    import json as _json
+    import re as _re
+    out, logs = {}, []
+    sig = [{"entity": e["entity"], "match": e.get("match"), "replacement": e.get("official_replacement")} for e in snap.signals["entities"]]
+    for sid in ids:
+        text = snap.context.get(sid, "")
+        if len(text) < 40:
+            continue
+        raw = llm.complete(D3_SYSTEM, f"세션 {sid} 본문:\n{text}\n\n기술 신호: {sig}")
+        try:
+            j = _json.loads(_re.search(r"\{.*\}", raw or "", _re.S).group(0))
+            ok = isinstance(j.get("quote"), str) and len(j["quote"]) >= 15 and j["quote"] in text and 0 <= float(j["score"]) <= 1
+        except Exception:
+            j, ok = None, False
+        logs.append({"node": "D3", "edu_id": sid, "accepted": ok})
+        if ok:
+            out[sid] = {"score": float(j["score"]), "reason": str(j.get("reason", ""))[:120], "quote": j["quote"]}
+    return out, logs
