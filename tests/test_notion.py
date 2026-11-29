@@ -81,3 +81,94 @@ def test_ids_and_blocks():
     b = md_to_blocks("# 제목\n| a | b |\n| --- | --- |\n- [ ] 체크\n- 항목\n" + "가" * 4000)
     assert [x["type"] for x in b] == ["heading_1", "paragraph", "to_do", "bulleted_list_item", "paragraph"]
     assert all(len(t["text"]["content"]) <= 1900 for t in b[-1]["paragraph"]["rich_text"])
+
+
+class BootstrapNotion:
+    """빈 워크스페이스 흉내: DB·페이지 생성/수정을 기억하고 조회에 돌려준다."""
+    def __init__(self):
+        self.schema, self.pages, self.blocks, self.db = {}, {}, {}, None
+
+    def __call__(self, method, path, body):
+        import uuid
+        if path == "/databases" and method == "POST":
+            self.db, self.schema = str(uuid.uuid4()), dict(body["properties"])
+            return {"id": self.db, "url": "https://www.notion.so/x"}
+        if path == f"/databases/{self.db}" and method == "PATCH":
+            self.schema.update(body["properties"])
+            return {}
+        if path == "/pages" and method == "POST":
+            pid = str(uuid.uuid4())
+            self.pages[pid] = {"id": pid, "properties": {}}
+            self.blocks[pid] = [{"id": str(uuid.uuid4()), "has_children": False, **b} for b in body["children"]]
+            path, method = f"/pages/{pid}", "PATCH"
+        if path.startswith("/pages/") and method == "PATCH":
+            pid = path.split("/")[2]
+            for k, v in body["properties"].items():
+                t = next(iter(self.schema[k]))
+                val = v[t]
+                if t in ("title", "rich_text"):
+                    val = [{**x, "plain_text": x["text"]["content"]} for x in val]
+                self.pages[pid]["properties"][k] = {"type": t, t: val}
+            return {"id": pid}
+        if path.endswith("/query"):
+            return {"results": list(self.pages.values()), "has_more": False}
+        if path == f"/databases/{self.db}" and method == "GET":
+            return {"properties": {k: {"type": next(iter(v)), **v} for k, v in self.schema.items()}}
+        if path.startswith("/comments"):
+            self.comments = getattr(self, "comments", {})
+            if method == "GET":
+                return {"results": [{"rich_text": t} for t in self.comments.get(path.split("block_id=")[1], [])]}
+            self.comments.setdefault(body["parent"]["page_id"], []).append(
+                [{**x, "plain_text": x["text"]["content"]} for x in body["rich_text"]])
+            return {}
+        if path.startswith("/blocks/") and method == "DELETE":
+            return {}
+        if path.startswith("/blocks/") and method == "PATCH":
+            self.blocks.setdefault(path.split("/")[2], []).extend(body["children"])
+            return {}
+        if path.startswith("/blocks/") and method == "GET":
+            return {"results": self.blocks.get(path.split("/")[2], []), "has_more": False}
+        raise AssertionError(f"예상 밖 호출 {method} {path}")
+
+
+def _bootstrap_module():
+    import importlib.util
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location("notion_bootstrap", Path(__file__).resolve().parents[1] / "tools" / "notion_bootstrap.py")
+    nb = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(nb)
+    return nb
+
+
+def test_bootstrap_copy_round_trips_to_snapshot():
+    import json
+    from pathlib import Path
+    nb = _bootstrap_module()
+    fake = BootstrapNotion()
+    r = nb.bootstrap(CFG, "https://www.notion.so/ws/Mine-aaaaaaaabbbbccccddddeeeeeeeeeeee", NotionClient(transport=fake))
+    assert r["pages"] == 49 and r["relations"] > 0
+    c = ncfg(sessions_db=r["database_id"])
+    sessions, ctx, _ = load_from_notion(c, NotionClient(transport=fake))
+    snap = json.loads((Path(__file__).resolve().parents[1] / "data/snapshot/sessions.json").read_text(encoding="utf-8"))["sessions"]
+    drop = ("notion_page_id", "notion_url")
+    norm = lambda s: {k: (sorted(v) if isinstance(v, list) else (v or None)) for k, v in s.items() if k not in drop}
+    assert [norm(s) for s in sessions] == [norm(s) for s in sorted(snap, key=lambda x: x["edu_id"])]  # relation 포함 동일
+    assert ctx and all(k in ctx for k in ("EDU-2025-H2-01",))
+    with pytest.raises(NotionError):   # 해커톤 원본 아래에는 만들지 않음
+        nb.bootstrap(CFG, "42375c7c556281e5bed0e853c0abf636", NotionClient(transport=BootstrapNotion()))
+
+
+def test_demo_flow_on_bootstrapped_copy():
+    """시연 흐름: 사본 생성 → run --source notion(판정 = 스냅샷) → --publish-notion 두 번(멱등)."""
+    fake = BootstrapNotion()
+    r = _bootstrap_module().bootstrap(CFG, "aaaaaaaabbbbccccddddeeeeeeeeeeee", NotionClient(transport=fake))
+    c = ncfg(sessions_db=r["database_id"], allow_write=True)
+    st = run(c, fake)
+    base = {x["edu_id"]: x["action"] for x in G.scoring.score_all(CFG, load_snapshot(CFG))}
+    assert {x["edu_id"]: x["action"] for x in st["scores"]} == base
+    r1 = publish_to_notion(c, st, NotionClient(transport=fake))
+    assert len(r1["created"]) == len(st["approval"]["approved"]) > 0 and r1["comments"]
+    r2 = publish_to_notion(c, st, NotionClient(transport=fake))
+    assert r2["created"] == [] and r2["comments"] == []
+    draft = next(p for p in fake.pages.values() if p["properties"]["EDU-ID"]["rich_text"][0]["plain_text"] == r1["created"][0])
+    assert draft["properties"]["상태"]["select"]["name"]   # select 상태 속성에도 값이 들어감

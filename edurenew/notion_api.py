@@ -112,6 +112,13 @@ class NotionClient:
             self.request("PATCH", f"/blocks/{page['id']}/children", {"children": children[i:i + 100]})
         return page
 
+    def create_database(self, parent_page_id: str, title: str, properties: dict) -> dict:
+        return self.request("POST", "/databases", {"parent": {"type": "page_id", "page_id": parent_page_id},
+                                                    "title": rich(title), "properties": properties})
+
+    def update_database(self, database_id: str, properties: dict) -> dict:
+        return self.request("PATCH", f"/databases/{database_id}", {"properties": properties})
+
     def update_page(self, page_id: str, properties: dict) -> dict:
         return self.request("PATCH", f"/pages/{page_id}", {"properties": properties})
 

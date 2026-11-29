@@ -24,7 +24,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 8. 사용자 성향: 짧은 답 선호, 직접 반영("검토만 말고 md에 반영해"), 팀 이름 '정한대로'
 
 ## 3. 현재 상태
-- **PR #1** `feat/edurenew-agent` → `main`. 테스트 **29개 통과**(노션·동향·MCP 포함, 네트워크·토큰 없이 가짜 응답으로).
+- **PR #1** `feat/edurenew-agent` → `main`. 테스트 **32개 통과**(노션·동향·MCP 포함, 네트워크·토큰 없이 가짜 응답으로).
 - **11/28 추가 구현 (7절 A·B는 코드 완료, 실제 환경 실행만 남음)**
   - 노션: `edurenew/notion_api.py`(urllib 클라이언트, 속도 제한·재시도), `notion_source.py`(`--source notion`), `notion_sink.py`(`--publish-notion`, 멱등, 원본 ID·allow_write 가드), `tests/fake_notion.py`·`test_notion.py`
   - 동향: `edurenew/trends.py`, `tools/trend_collector.py`, `run --trends`, `config.yaml trends`, `tests/test_trends.py`. 실제 수집본 `data/live/trends.json`(11/28, PyPI·마이그레이션 가이드 — 이 환경은 GitHub API 403) → `FastMCP → MCPServer`가 H1-11·12 2차 점수 근거로 잡힘
@@ -97,8 +97,9 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 ## 7. 남은 일 (우선순위순)
 
 ### A. 노션 직접 연동 — 코드 완료, 실제 사본 실행만 남음
-1. 사용자: 해커톤 노션의 세션 DB를 자기 워크스페이스에 복제 → 내부 integration(읽기·삽입·수정) 생성 → 사본에 연결 → `.env`에 `NOTION_TOKEN`
-2. `config.yaml notion.sessions_db`에 사본 주소. 속성 이름이 다르면 `notion.property_map`(기본값은 `notion_source.DEFAULT_MAP`)
+1. 사용자: notion.so/my-integrations에서 내부 integration(읽기·삽입·수정) 생성 → 내 워크스페이스에 빈 페이지 하나 만들고 integration 연결 → `.env`에 `NOTION_TOKEN`
+2. (11/29) 손 복제 대신 `python tools/notion_bootstrap.py --parent <그 페이지 URL>` → 스냅샷 49건으로 사본 DB 생성(속성·본문 발췌·relation). 출력된 DB ID를 `config.yaml notion.sessions_db`에. 상태는 select로 만든다.
+   - 해커톤 원본을 손으로 복제했다면 그 주소를 넣고, 속성 이름이 다르면 `notion.property_map`(기본값은 `notion_source.DEFAULT_MAP`)
 3. `python -m edurenew run --source notion --approve all` → 결과가 스냅샷 모드와 같아야 정상(같은 데이터면 판정 동일)
 4. 쓰기: `notion.allow_write: true` → `--publish-notion` → 사본에 2027 행·본문·판정 댓글. 두 번 실행해 중복이 안 생기는지 확인
 - 확인할 위험: 사본 DB의 relation이 복제 과정에서 원본 페이지를 가리키는 경우(→ 'DB 밖 relation 무시' 메모가 뜸), status 속성 옵션('초안' 없으면 건너뜀), 블록 2000자·100개 제한(처리함)
