@@ -200,7 +200,7 @@ def align_score(cfg: dict, snap: Snapshot, s: dict, repo: dict | None, gate: dic
             declining += 1
             why.append(f"{ent['entity']}: {ent['internal_policy']['evidence']}")
     if not matched:
-        return None, 0.0, ["매칭된 외부 신호 없음 (pypistats·Radar 스냅샷 미수집)"]
+        return None, 0.0, ["매칭된 외부 신호 없음"]
     w = cfg["scoring"]["align_weights"]
     p_rep, p_dec = replaced / len(matched), declining / len(matched)
     c2 = 1.0  # 매칭된 기술 모두 공식 문서 또는 사내 정책 근거가 있음
