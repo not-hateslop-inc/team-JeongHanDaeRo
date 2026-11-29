@@ -78,8 +78,9 @@ python -m edurenew run --source notion --finance sheet --approve all   # 세 부
 python -m edurenew run --source notion --approve all --publish-notion    # notion.allow_write: true(커밋본은 false)일 때 사본에 쓰기
 
 # 4명 알림 메일 (주소·SMTP는 .env의 MAIL_*·SMTP_*, .env.example 참고)
-python -m edurenew remind --today 2027-02-25          # 미리 보기(보내지 않음): 그날 보낼 메일을 사람별로
-python -m edurenew remind --today 2027-02-25 --send   # 실제 발송(config messaging.allow_send: true, 승인자 실행) — 다시 실행하면 0건
+python -m edurenew remind                           # 실제 한국 날짜 기준 미리 보기(보내지 않음)
+python -m edurenew remind --today 2027-02-25 --ledger .cache/reminders/demo-sent.json          # 시연 날짜 미리 보기
+python -m edurenew remind --today 2027-02-25 --ledger .cache/reminders/demo-sent.json --send   # 실제 발송(로컬 allow_send: true, 승인자). 같은 기록으로 재실행하면 추가 발송 없음
 
 # AI 동향 수집 → 반영
 python tools/trend_collector.py              # → data/live/trends.json (공식 출처, 수집일·URL 기록)
@@ -87,7 +88,7 @@ python -m edurenew run --trends data/live/trends.json --approve all
 
 python -m edurenew.mcp_server                # MCP 서버(stdio) — pip install "mcp>=2"
 streamlit run app.py      # 화면
-python -X utf8 -m pytest -q  # 11/30: 39 passed, 1 skipped(MCP 미설치). 노션·동향·재무 시트는 가짜 응답, 네트워크 없이 실행
+python -X utf8 -m pytest -q  # 11/30: 47 passed, 1 skipped(MCP 미설치). 네트워크 없이 실행
 ```
 
 - 결과 폴더: `outputs/run-<스냅샷 해시>-<실행 입력 해시>/` — 사용자·예산·승인·반려가 다르면 다른 폴더(이전 결과 보존), 같으면 같은 폴더·같은 내용(멱등)
@@ -96,6 +97,7 @@ python -X utf8 -m pytest -q  # 11/30: 39 passed, 1 skipped(MCP 미설치). 노�
   - `trace.jsonl`(노드별 실행·재생성·LLM 호출·검증 실패) · `run.json`(실행 입력)
 - **LLM 모드(선택)**: `.env`에 `ANTHROPIC_API_KEY` 또는 `OPENAI_API_KEY`(모델은 `EDURENEW_MODEL`)를 넣으면 ① D3 내용 판정 ② 교육 자료 본문(JSON)을 LLM이 씁니다. 키가 없거나 `EDURENEW_LLM=offline`이면 규칙·템플릿 모드로 끝까지 동작하며, 교육 자료에는 '작업지시서(오프라인 템플릿)'라고 표시됩니다. 금액·일정 계산은 어느 모드에서도 LLM에 맡기지 않습니다.
 - **스냅샷 갱신**: `python tools/build_repo_snapshot.py <clone 폴더>`로 GitHub 실습 저장소 스냅샷을 다시 만듭니다. Notion·회계 데이터는 `data/snapshot/`에 수집일과 출처를 적어 고정했습니다.
+- **Windows 메일 자동 실행**: [메일 설정·예약 실행·검증 결과·한나 시연 절차](docs/REMINDERS.md)를 따릅니다. 현재 개발 PC에는 매일 한국 시간 오전 9시 작업을 등록했고, 로그인 상태에서 실행하며 놓친 실행은 사용 가능해진 뒤 처리합니다. 승인된 결과 폴더를 고정해서 읽으므로 커리큘럼이 바뀌면 연결 경로도 갱신해야 합니다. 다른 PC에는 별도로 등록합니다.
 
 ## 4. AI와 5기 세션 주제 적용
 
@@ -105,7 +107,7 @@ python -X utf8 -m pytest -q  # 11/30: 39 passed, 1 skipped(MCP 미설치). 노�
 | LLM 구조화 출력 + 환각 차단 | `scoring.llm_d3_judgements`, `materials._llm_body`: JSON 출력만 받고 **인용 구절이 원문 부분문자열인지**, 시간 합계가 맞는지 코드로 검증. 실패하면 버리고 규칙 결과 사용(테스트로 가짜 인용 폐기 확인). 11/29 실호출 40회에서 D3 판정 36건 채택 |
 | Harness·Loop Engineering / AgentOps | 서비스 자신에게 OPS-035 적용: `recursion_limit` 25, LLM 호출 상한 120회(초과 시 템플릿으로 내려가고 기록), timeout 60초·max_retries 2, 프롬프트+모델 해시 캐시, temperature 0, `trace.jsonl` |
 | 컨텍스트 엔지니어링 | 노드마다 필요한 근거만 주입(본문 발췌, README 일부, 회고, 변경 사항). 원문 초안 문구('준비 중' 등)는 걸러서 넣음 |
-| 평가·LLMOps | 부서 간 연결 추출 재현율(보고서가 확인한 정답 세트 10건), 가중치·반감기 ±50%·수정 기준 45/75 민감도, 회귀·실패 경로 테스트 40개(11/30: 39 통과, MCP 미설치로 1개 건너뜀) |
+| 평가·LLMOps | 부서 간 연결 추출 재현율(보고서가 확인한 정답 세트 10건), 가중치·반감기 ±50%·수정 기준 45/75 민감도, 회귀·실패 경로 테스트 48개(11/30: 47 통과, MCP 미설치로 1개 건너뜀). 메일 지연 실행·동시 발송·일부 SMTP 실패·발송 기록 보존 포함 |
 | MCP | `edurenew/mcp_server.py`(mcp 2.x `MCPServer`, 1.x면 FastMCP): 파이프라인·판정 조회·노션 읽기·노션 쓰기를 도구로 노출. 노션 공식 MCP 서버와 함께 붙이면 Claude가 노션과 EduRenew를 한 대화에서 다룸 |
 | 외부 지식 갱신(RAG 성격) | 동향 수집기가 공식 문서 원문을 가져와 인용 단위로 근거를 붙이고, 그 근거로만 2차 점수를 바꿈 |
 
@@ -117,7 +119,7 @@ python -X utf8 -m pytest -q  # 11/30: 39 passed, 1 skipped(MCP 미설치). 노�
 4. **1:40 예산**: 리포트 §3 기준분·개편 증분·버퍼 3줄, **예산 초과 288,602원**, TXN-2026-H1-001은 정정 권고. "개편 때문에 늘어나는 돈은 1.8만 원이고 나머지는 버퍼입니다."
 5. **2:10 클라이맥스**: `--inject-missing-evidence TXN-2026-H1-002` → 예산 판정만 '보류', 세션 판정·교육 자료는 그대로. `--user 이헤슬` → 전체 비용은 보이지만 승인 0건.
 6. **2:40 노션에 쓰기**: `--publish-notion` → 노션 사본에 2027 세션 행과 교육 자료 본문이 생기고, '수정'·'이전 버전 표시' 회차에 판정 근거 댓글, 세션 행에는 관련 행사·근거 운영 문서 relation과 비용 기록 ID(금액 없음). 다시 실행해도 중복 생성 없음.
-7. **2:50 4명에게 알림 메일**: `remind --today 2027-02-25 --send` → 김헤슬(수업 D-14·확인 필요)·박헤슬(행사×OPS-035)·이헤슬(회계 결함 ID)·노헤슬(예산 초과·안건)에게 한 통씩. 다시 실행하면 0건.
+7. **2:50 알림 메일**: `remind --today 2027-02-25 --ledger .cache/reminders/demo-sent.json --send` → 설정된 수신 주소로 역할별 알림 발송. 현재는 김헤슬만 실제 주소를 연결했고, 다른 세 역할은 주소가 없어 건너뜁니다. 네 역할 모두 보여 주려면 시연용 주소를 각각 설정합니다. 같은 발송 기록으로 재실행하면 추가 발송이 없습니다. [한나 PC 적용 순서와 날짜 확인](docs/REMINDERS.md#6-한나가-시연-pc에-적용할-순서)을 먼저 확인합니다.
 
 > 노션·인터넷이 안 되면 `--source`를 빼고 같은 흐름을 스냅샷으로 진행합니다.
 

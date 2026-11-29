@@ -12,8 +12,11 @@ import hashlib
 import json
 import os
 import re
+import tempfile
+from contextlib import contextmanager
 from datetime import date, timedelta
 from email.message import EmailMessage
+from email.utils import formatdate, make_msgid
 from pathlib import Path
 
 from .validate import AMOUNT_RE
@@ -118,7 +121,7 @@ def due(msgs: list[dict], today: str, sent: set[str]) -> list[dict]:
     """오늘까지 보낼 시점이 된, 아직 안 보낸 메시지. 수업 리마인더는 수업일이 지났으면 버린다."""
     out = []
     for m in msgs:
-        if m["key"] in sent or m["due"] > today:
+        if m["due"] > today:
             continue
         if m["trigger"].startswith("수업 D-"):
             n = int(m["trigger"].split("-")[1])
@@ -128,9 +131,12 @@ def due(msgs: list[dict], today: str, sent: set[str]) -> list[dict]:
     # 같은 회차의 수업 리마인더가 여러 개 밀려 있으면(D-14·D-3) 가장 최근 것만
     latest = {}
     for m in out:
-        if m["trigger"].startswith("수업 D-") and (m["ref"] not in latest or m["due"] > latest[m["ref"]]["due"]):
-            latest[m["ref"]] = m
-    return [m for m in out if not m["trigger"].startswith("수업 D-") or latest[m["ref"]] is m]
+        target = (m["to"], m["ref"])
+        if m["trigger"].startswith("수업 D-") and (target not in latest or m["due"] > latest[target]["due"]):
+            latest[target] = m
+    # 최신 알림을 이미 보냈어도 오래된 D-14를 다시 선택하지 않는다.
+    return [m for m in out if m["key"] not in sent and
+            (not m["trigger"].startswith("수업 D-") or latest[(m["to"], m["ref"])] is m)]
 
 
 def digest_by_person(msgs: list[dict]) -> dict[str, list[dict]]:
@@ -143,8 +149,12 @@ def digest_by_person(msgs: list[dict]) -> dict[str, list[dict]]:
 def render_mail(to: str, items: list[dict], sender: str, address: str) -> EmailMessage:
     em = EmailMessage()
     em["From"], em["To"] = sender, address
+    em["Date"] = formatdate(localtime=True)
+    em["Message-ID"] = make_msgid()
     em["Subject"] = items[0]["subject"] if len(items) == 1 else f"[EduRenew] {to}님 알림 {len(items)}건"
-    body = [f"{to}님, EduRenew 알림입니다. 금액은 담당자 리포트에서 확인하세요.", ""]
+    body = [f"{to}님, 안녕하세요. EduRenew에서 확인할 내용을 안내드립니다.",
+            "수업 준비 사항과 확인이 필요한 항목을 아래에서 확인해 주세요.",
+            "비용 관련 상세 내용은 열람 권한이 있는 담당자 리포트를 참고해 주세요.", ""]
     for m in items:
         body += [f"■ {m['subject']}", *m["lines"], ""]
     body.append(f"메시지 키: {', '.join(m['key'] for m in items)}")
@@ -161,15 +171,70 @@ def smtp_send(em: EmailMessage) -> None:
             s.starttls()
         if os.getenv("SMTP_USER"):
             s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASSWORD"])
-        s.send_message(em)
+        if s.send_message(em):
+            raise OSError("SMTP 서버가 수신 주소를 거부했습니다")
 
 
 def load_sent(path: Path) -> set[str]:
-    return set(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else set()
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
+    if not isinstance(data, list) or any(not isinstance(k, str) for k in data):
+        raise ValueError("발송 기록 형식 오류 — 기록을 확인하기 전에는 발송하지 않습니다")
+    return set(data)
+
+
+def save_sent(path: Path, sent: set[str]) -> None:
+    """기존 기록을 훼손하지 않도록 같은 디렉터리에서 원자적으로 교체한다."""
+    fd, name = tempfile.mkstemp(dir=path.parent, prefix=path.name, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(sorted(sent), f, ensure_ascii=False, indent=1)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(name, path)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
+
+
+@contextmanager
+def sending_lock(ledger: Path):
+    """같은 기록을 쓰는 수동·예약 발송을 막는다. 프로세스 종료 시 OS가 잠금을 해제한다."""
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    with ledger.with_suffix(ledger.suffix + ".lock").open("a+b") as f:
+        f.seek(0, os.SEEK_END)
+        if not f.tell():
+            f.write(b"0")
+            f.flush()
+        f.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            raise PermissionError("같은 발송 기록을 사용하는 다른 작업이 실행 중입니다") from None
+        try:
+            yield
+        finally:
+            f.seek(0)
+            if os.name == "nt":
+                msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
 
 
 def remind(cfg: dict, run_dir: Path, today: str, send: bool, user: str, ledger: Path, sender=smtp_send) -> dict:
     """run_dir/messages.json 에서 오늘 보낼 메시지를 골라 미리 보기 또는 발송. 반환: 요약."""
+    date.fromisoformat(today)  # 잘못된 날짜는 발송 전에 거부
+    if send:
+        with sending_lock(ledger):
+            return _remind(cfg, run_dir, today, send, user, ledger, sender)
+    return _remind(cfg, run_dir, today, send, user, ledger, sender)
+
+
+def _remind(cfg, run_dir, today, send, user, ledger, sender):
     data = json.loads((run_dir / "messages.json").read_text(encoding="utf-8"))
     sent = load_sent(ledger)
     todo = due(data["messages"], today, sent)
@@ -199,5 +264,5 @@ def remind(cfg: dict, run_dir: Path, today: str, send: bool, user: str, ledger: 
         sender(render_mail(person, items, sender_addr, addr))
         sent |= {m["key"] for m in items}
         res["sent"].append({"to": person, "count": len(items)})
-        ledger.write_text(json.dumps(sorted(sent), ensure_ascii=False, indent=1), encoding="utf-8")  # 한 사람 보낼 때마다 기록(중간 실패에도 중복 방지)
+        save_sent(ledger, sent)  # 한 사람 보낼 때마다 기록(중간 실패에도 성공한 사람은 재발송 안 함)
     return res
