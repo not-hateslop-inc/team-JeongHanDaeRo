@@ -15,6 +15,7 @@ from .snapshot import Snapshot
 
 ID_RE = re.compile(r"(EVT|OPS|EDU)-[0-9A-Z\-]+?(?=[^0-9A-Z\-]|$)")
 DATE_RE = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})(?![\d/])")
+BROAD_DOC_TYPES = {"커리큘럼 개요", "회고·피드백", "회의록"}  # 근거로만 쓰는 문서(plan §7)
 EVENT_WORDS = ("해커톤", "워크숍", "발표회", "세미나", "산학협력", "킥오프")
 
 
@@ -64,6 +65,15 @@ def extract_links(snap: Snapshot) -> dict:
         for key in ("text", "background"):
             for m in re.finditer(r"EDU-\d{4}-H[12]-\d{2}", rule.get(key, "")):
                 links.setdefault(m.group(0), []).append({"ref": rule["ops_id"], "how": "운영 문서 본문 언급", "quote": rule["title"]})
+    # 교육·지식 문서(과제·부록·사전 준비 등)가 관련 세션 속성으로 붙어 있고, 본문에 행사·운영 문서 ID를 적은 경우
+    for d in snap.docs:
+        if d.get("문서 유형") in BROAD_DOC_TYPES:
+            continue  # 반기 전체를 다루는 문서는 언급한 행사를 모든 회차에 붙여 잡음이 됨
+        for m in ID_RE.finditer(d.get("body", "")):
+            if m.group(0).startswith(("EVT-", "OPS-")):
+                for sid in d.get("sessions", []):
+                    links.setdefault(sid, []).append({"ref": m.group(0), "how": "교육 문서 언급",
+                                                      "quote": f"{d.get('문서명', '')}: {_around(d['body'], m.start())}"})
     for sid in links:
         links[sid] = _dedupe(links[sid])
     return links

@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 import edurenew.llm  # noqa: E402,F401 — import 시 저장소 .env 를 읽는다(NOTION_TOKEN)
 from edurenew.notion_api import NotionClient, NotionError, md_to_blocks, notion_id, rich  # noqa: E402
-from edurenew.notion_ops import bootstrap_ops, id_map  # noqa: E402
+from edurenew.notion_ops import add_docs, bootstrap_ops, id_map, sync_ops  # noqa: E402
 from edurenew.notion_source import DEFAULT_MAP  # noqa: E402
 from edurenew.snapshot import load_config  # noqa: E402
 
@@ -71,6 +71,7 @@ def bootstrap(cfg: dict, parent: str, client: NotionClient, title: str = "정기
             client.update_page(page[s["edu_id"]], rel)
             links += sum(len(v["relation"]) for v in rel.values())
     ops = add_ops(client, pid, dbid, page)
+    ops |= add_docs(client, pid, dbid, page, json.loads((SNAP / "knowledge_docs.json").read_text(encoding="utf-8"))["docs"])
     return {"database_id": dbid, "url": db.get("url"), "pages": len(page), "relations": links, **ops, "calls": client.calls}
 
 
@@ -87,13 +88,29 @@ def main(argv=None) -> int:
     ap.add_argument("--parent", required=True, help="integration을 연결한 내 노션 페이지 URL 또는 ID")
     ap.add_argument("--title", default="정기 교육 세션 (EduRenew 사본)")
     ap.add_argument("--ops-only", action="store_true", help="세션 사본(config notion.sessions_db)은 두고 운영 행사·문서 DB만 추가")
+    ap.add_argument("--docs-only", action="store_true", help="기존 사본에 교육·지식 문서 DB(54건)만 추가")
+    ap.add_argument("--sync-ops", action="store_true", help="기존 운영 사본에 빠진 운영 문서 행 추가·빈 행사 날짜 채우기(멱등)")
     a = ap.parse_args(argv)
     cfg = load_config()
     client = NotionClient(version=cfg.get("notion", {}).get("api_version", "2022-06-28"))
+    pid = notion_id(a.parent)
+    if pid in {notion_id(x) for x in cfg.get("notion", {}).get("original_ids", [])}:
+        raise NotionError("부모 페이지가 해커톤 원본입니다")
+    n = cfg.get("notion", {})
+    if a.docs_only or a.sync_ops:
+        if a.docs_only:
+            docs = json.loads((SNAP / "knowledge_docs.json").read_text(encoding="utf-8"))["docs"]
+            sdb = notion_id(n["sessions_db"])
+            r = add_docs(client, pid, sdb, id_map(client, sdb, DEFAULT_MAP["edu_id"]), docs)
+            print(f"교육·지식 문서 {r['docs']}건 · config.yaml notion.knowledge_db: {r['knowledge_db']}")
+        if a.sync_ops:
+            from edurenew.snapshot import load_snapshot
+            snap = load_snapshot(cfg)
+            r = sync_ops(client, notion_id(n["ops_db"]), notion_id(n["events_db"]), snap.ops_rules["rules"], snap.events)
+            print(f"운영 문서 추가 {len(r['ops_added'])}건 · 행사 날짜 채움 {r['events_dated']}")
+        print(f"API 호출 {client.calls}회")
+        return 0
     if a.ops_only:
-        pid = notion_id(a.parent)
-        if pid in {notion_id(x) for x in cfg.get("notion", {}).get("original_ids", [])}:
-            raise NotionError("부모 페이지가 해커톤 원본입니다")
         r = add_ops(client, pid, notion_id(cfg["notion"]["sessions_db"]))
     else:
         r = bootstrap(cfg, a.parent, client, a.title)
@@ -102,6 +119,8 @@ def main(argv=None) -> int:
     print(f"운영 행사 {r['events']}건 · 운영 문서 {r['ops']}건 · API 호출 {client.calls}회")
     print(f"config.yaml notion.events_db: {r['events_db']}")
     print(f"config.yaml notion.ops_db: {r['ops_db']}")
+    if r.get("knowledge_db"):
+        print(f"config.yaml notion.knowledge_db: {r['knowledge_db']}")
     return 0
 
 

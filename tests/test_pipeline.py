@@ -163,3 +163,20 @@ def test_publish_folders_differ_by_user_and_are_idempotent(tmp_path):
         dirs.append(publish(g.get_state(conf).values, tmp_path))
     assert dirs[0] != dirs[1] and dirs[0] == dirs[2]
     assert (dirs[0] / "trace.jsonl").exists()
+
+
+def test_doc_verdicts_follow_session_and_trends():
+    """교육·지식 문서: 근거 문서는 판정 밖, 관련 세션 이전 버전·수정을 따르고, 대체 기술 언급은 수정."""
+    import copy
+    docs = scoring.score_docs(SNAP, scoring.score_all(CFG, SNAP))
+    assert len(docs) == 54
+    by = {d["title"]: d for d in docs}
+    assert all(d["action"] == "근거 자료" for d in docs if d["type"] in ("회의록", "회고·피드백", "커리큘럼 개요"))
+    assert by["과제 안내문: Agent Loop를 LangGraph로 (H2-08)"]["action"] == "수정"           # H2-08 OPS-035 게이트
+    snap = copy.deepcopy(SNAP)
+    d = next(x for x in snap.docs if x["문서명"] == "과제 안내문: Agent Loop를 LangGraph로 (H2-08)")
+    keep = next(x for x in snap.docs if x["문서 유형"] == "과제 안내문"
+                and {r["action"] for r in scoring.score_all(CFG, SNAP) if r["edu_id"] in x["sessions"]} == {"유지"})
+    keep["body"] += "\n실습은 create_react_agent로 만든다."
+    got = {x["doc_id"]: x for x in scoring.score_docs(snap, scoring.score_all(CFG, snap))}[keep["notion_page_id"]]
+    assert got["action"] == "수정" and "create_react_agent" in got["reasons"][0]          # 유지 회차 문서도 대체 기술이면 수정

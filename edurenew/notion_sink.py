@@ -98,6 +98,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
 
     linked = _write_links(client, ncfg, target, state, existing, approved)
     verdicts = _write_verdicts(client, source, state, existing, approved, pmap)
+    doc_verdicts = _write_doc_verdicts(client, ncfg, state)
 
     comments = []
     if ncfg.get("comment_judgements", True):
@@ -114,7 +115,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             client.add_comment(pid, f"{mark} {body}")
             comments.append(r["edu_id"])
     return {"created": created, "updated": updated, "linked": linked, "verdicts": verdicts,
-            "verdict_count": len(verdicts), "comments": comments, "api_calls": client.calls}
+            "verdict_count": len(verdicts), "doc_verdicts": len(doc_verdicts), "comments": comments, "api_calls": client.calls}
 
 
 def _write_verdicts(client, source, state, drafts, approved, pmap):
@@ -150,6 +151,36 @@ def _write_verdicts(client, source, state, drafts, approved, pmap):
             "새 버전(2027 초안)": {"relation": [{"id": x} for x in sorted(successors.get(eid, set()))]},
         })
         done.append(eid)
+    return done
+
+
+def _write_doc_verdicts(client: NotionClient, ncfg: dict, state: dict) -> list[str]:
+    """교육·지식 문서 사본(notion.knowledge_db)에 판정·업데이트 필요·고칠 곳을 쓴다. 검토 완료는 사람이 관리.
+    원본 ID 또는 사본 page id로 행을 찾는다(입력 page id를 그대로 믿지 않음)."""
+    if not ncfg.get("knowledge_db") or not state.get("doc_scores"):
+        return []
+    from .notion_ops import ensure_doc_verdict_props
+    from .validate import AMOUNT_RE
+    db = notion_id(ncfg["knowledge_db"])
+    if db in {notion_id(x) for x in ncfg.get("original_ids", [])}:
+        raise NotionError("교육·지식 문서 대상이 해커톤 원본입니다")
+    ensure_doc_verdict_props(client, db)
+    rows = {}
+    for p in client.query_database(db):
+        rows[p["id"]] = p["id"]
+        orig = prop_value(p.get("properties", {}).get("원본 ID"))
+        if orig:
+            rows[orig] = p["id"]
+    done = []
+    for d in state["doc_scores"]:
+        pid = rows.get(d["doc_id"])
+        if not pid:
+            continue
+        need = d["action"] in ("수정", "이전 버전 표시")
+        lines = [AMOUNT_RE.sub("(금액은 재무 기록 참고)", x) for x in d["reasons"]] if need else []
+        client.update_page(pid, {"판정": {"select": {"name": d["action"]}}, "업데이트 필요": {"checkbox": need},
+                                 "고칠 곳": {"rich_text": rich("\n".join(f"☐ {x}" for x in lines))}})
+        done.append(d["doc_id"])
     return done
 
 

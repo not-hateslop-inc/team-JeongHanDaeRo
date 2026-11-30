@@ -368,3 +368,37 @@ def llm_d3_judgements(snap: Snapshot, llm, ids: list[str]) -> tuple[dict, list[d
             out[sid] = {"score": float(j["score"]), "reason": str(j.get("reason", ""))[:120], "quote": j["quote"],
                         "symbol": str(j.get("symbol") or "")}
     return out, logs
+
+
+EVIDENCE_DOC_TYPES = {"커리큘럼 개요", "회고·피드백", "회의록"}  # plan §7: 점수 대상이 아니라 근거
+
+
+def score_docs(snap: Snapshot, scores: list[dict]) -> list[dict]:
+    """교육·지식 문서 판정. 관련 세션 판정을 따르되, 본문이 공식 대체된 기술을 다루면 '수정'.
+    우선순위(세션과 같음): 관련 세션이 이전 버전 → 이전 버전 표시 / 대체된 기술 → 수정 / 관련 세션 수정 → 수정 / 그 외 세션 판정."""
+    by_id = {r["edu_id"]: r for r in scores}
+    tech = [(m, (e.get("official_replacement") or {}).get("by") or "공식 문서 참조")
+            for e in snap.signals["entities"] if e.get("official_replacement") for m in e.get("match", []) if m]
+    out = []
+    for d in snap.docs:
+        body, kind = d.get("body", ""), d.get("문서 유형", "")
+        sess = [by_id[x] for x in d.get("sessions", []) if x in by_id]
+        acts = {r["action"] for r in sess}
+        hits = sorted({(m, by) for m, by in tech if m in body})
+        if kind in EVIDENCE_DOC_TYPES:
+            action, why = "근거 자료", [f"{kind}는 판정 대상이 아니라 근거(plan §7)"]
+        elif "이전 버전 표시" in acts:
+            action, why = "이전 버전 표시", [f"관련 세션 {r['edu_id']}이 이전 버전" for r in sess if r["action"] == "이전 버전 표시"][:2]
+        elif hits:
+            action, why = "수정", [f"대체된 기술 {m} → {by} — 근거: '{_quote(body, m)}'" for m, by in hits][:3]
+        elif "수정" in acts:
+            action, why = "수정", [f"관련 세션 {r['edu_id']} 수정: {r['action_reasons'][0]}" for r in sess if r["action"] == "수정"][:2]
+        elif not sess:
+            action, why = "확인 필요", ["관련 세션 속성이 비어 있음(메타데이터)"]
+        elif acts == {"확인 필요"}:
+            action, why = "확인 필요", [f"관련 세션 {', '.join(r['edu_id'] for r in sess)} 판정 보류"]
+        else:
+            action, why = "유지", [f"관련 세션 {', '.join(r['edu_id'] for r in sess)} 유지"]
+        out.append({"doc_id": d["notion_page_id"], "title": d.get("문서명", ""), "type": kind, "half": d.get("반기", ""),
+                    "sessions": d.get("sessions", []), "action": action, "reasons": why})
+    return out

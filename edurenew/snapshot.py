@@ -46,11 +46,31 @@ class Snapshot:
     signals: dict
     finance: dict
     reference_date: date
+    docs: list[dict] = field(default_factory=list)  # 교육·지식 문서 54건(knowledge_docs.json)
     digest: str = ""
     notes: list[str] = field(default_factory=list)
 
     def session(self, edu_id: str) -> dict | None:
         return next((s for s in self.sessions if s["edu_id"] == edu_id), None)
+
+
+def _ops_full(ops: dict) -> dict:
+    """손으로 발췌한 운영 문서 5건(게이트 정의 포함)은 그대로 두고, 운영 문서 DB 전체(ops_docs.json)의 나머지를 덧붙인다."""
+    p = SNAP / "ops_docs.json"
+    if not p.exists():
+        return ops
+    dbs = {d["name"]: d["rows"] for d in json.loads(p.read_text(encoding="utf-8"))["databases"]}
+    evt_of = {r["notion_page_id"]: r["EVT-ID"] for r in dbs.get("운영 행사·업무", [])}
+    have = {r["ops_id"] for r in ops["rules"]}
+    extra = [{"ops_id": r["문서 ID"], "title": r["문서명"], "written": r["작성일"], "type": r["문서 유형"],
+              "event": next((evt_of[x] for x in r.get("관련 행사", []) if x in evt_of), None), "text": r["body"]}
+             for r in dbs.get("운영 문서", []) if r["문서 ID"] not in have]
+    return {**ops, "rules": ops["rules"] + sorted(extra, key=lambda r: r["ops_id"])}
+
+
+def _docs() -> list[dict]:
+    p = SNAP / "knowledge_docs.json"
+    return json.loads(p.read_text(encoding="utf-8"))["docs"] if p.exists() else []
 
 
 def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot", trends: str | None = None,
@@ -66,7 +86,7 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         sessions, context, pre_notes = load_from_notion(cfg, notion_client)
     repos = {r["repo"]: r for r in _json("repos.json")["repos"]}
     ev = _json("events.json")
-    ops = _json("ops_rules.json")
+    ops = _ops_full(_json("ops_rules.json"))
     events, next_events = ev["events"], ev["next_half_events_assumed"]["events"]
     ncfg = cfg.get("notion", {})
     if source == "notion" and ncfg.get("events_db") and ncfg.get("ops_db"):  # 운영·기획부도 노션 사본에서
@@ -75,6 +95,13 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         client = notion_client or NotionClient(version=ncfg.get("api_version", "2022-06-28"))
         events, next_events, ops, ops_notes = load_ops(cfg, client, ev, ops)
         pre_notes = pre_notes + ops_notes
+    docs = _docs()
+    if source == "notion" and ncfg.get("knowledge_db"):  # 교육·지식 문서도 노션 사본에서
+        from .notion_api import NotionClient, notion_id
+        from .notion_ops import load_docs
+        client = notion_client or NotionClient(version=ncfg.get("api_version", "2022-06-28"))
+        docs, doc_notes = load_docs(client, notion_id(ncfg["knowledge_db"]), notion_id(ncfg["sessions_db"]))
+        pre_notes = pre_notes + doc_notes
     fin = {
         "budget": _csv("budget.csv"),
         "transactions": _csv("transactions.csv"),
@@ -104,13 +131,14 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         signals=merge_trends(_json("signals.json"), trends, notes),
         finance=fin,
         reference_date=date.fromisoformat(cfg["reference_date"]),
+        docs=docs,
         notes=notes,
     )
     extra = None
     if source != "snapshot" or trends or cfg.get("finance_source") == "sheet":
         extra = json.dumps({"source": source, "sessions": sessions, "context": context, "signals": snap.signals,
                             "events": events, "next_events": next_events, "ops": ops,
-                            "finance": fin if cfg.get("finance_source") == "sheet" else None},
+                            "finance": fin if cfg.get("finance_source") == "sheet" else None, "docs": docs},
                            sort_keys=True, ensure_ascii=False, default=str)
     snap.digest = snapshot_digest(cfg, inject, extra)
     return snap
