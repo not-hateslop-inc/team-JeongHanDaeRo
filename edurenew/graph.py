@@ -55,6 +55,7 @@ class State(TypedDict, total=False):
     trends: str
     notion_client_key: str
     llm_judgement: dict
+    doc_scores: list
 
 
 _llm: dict[str, LLM] = {}
@@ -98,7 +99,7 @@ def score_node(state: State) -> State:
         except CallLimitExceeded as e:
             logs = [{"node": "D3", "error": str(e)}]
     scores = scoring.score_all(cfg, snap, judg or None)
-    return {"scores": scores, "action_counts": dict(Counter(r["action"] for r in scores)),
+    return {"scores": scores, "doc_scores": scoring.score_docs(snap, scores), "action_counts": dict(Counter(r["action"] for r in scores)),
             "sensitivity": scoring.sensitivity(cfg, snap, llm_judgement=judg or None), "llm_judgement": judg, "trace": state.get("trace", []) + logs
             + [{"node": "gate_and_score", "llm_mode": state.get("llm_mode"), "sessions": len(scores), "llm_d3_accepted": len(judg), "llm_d3_tried": len(logs)}]}
 

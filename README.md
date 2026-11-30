@@ -75,6 +75,8 @@ python -m edurenew run --inject-missing-evidence TXN-2026-H1-002 --approve all  
 # 노션에서 바로 (NOTION_TOKEN + config.yaml notion.sessions_db 필요)
 python tools/notion_bootstrap.py --parent <integration을 연결한 내 노션 페이지 URL>   # 사본이 없을 때: 세션 49 + 운영 행사·문서 DB 생성
 python tools/notion_bootstrap.py --ops-only --parent <같은 페이지>                     # 기존 세션 사본에 운영 행사·문서 DB만 추가(config notion.events_db·ops_db)
+python tools/notion_bootstrap.py --docs-only --sync-ops --parent <같은 페이지>         # 교육·지식 문서 DB(54건) 추가 + 운영 문서 36건·행사 날짜 채우기(config notion.knowledge_db)
+python tools/build_docs_snapshot.py                                                     # 공개 원본 노션의 교육·지식 문서 54건·운영 DB 45건을 스냅샷으로(읽기 전용)
 python -m edurenew run --source notion --approve all
 python -m edurenew run --source notion --finance sheet --approve all   # 세 부서 모두 원본에서: 세션·운영(노션 사본) + 재무(회계 시트, 읽기 전용)
 python -m edurenew run --source notion --approve all --publish-notion    # notion.allow_write: true(커밋본은 false)일 때 사본에 쓰기
@@ -128,7 +130,7 @@ python -X utf8 -m pytest -q  # 11/30: 47 passed, 1 skipped(MCP 미설치). 네�
 ## 6. 데이터와 한계
 
 - 출처: Notion 교육·지식관리부(세션 49건)·운영·기획부(행사·문서, OPS-022·024·025·033·035), GitHub `not-hateslop-inc` edu-* 저장소 24개, 회계 데이터(예산·거래·정산·지급예정·권한기준). 모두 읽기 전용으로 수집했고 수집일은 각 파일에 적었습니다.
-- 교육·지식 문서 DB(54건)는 스냅샷에 넣지 않았고, 스냅샷의 세션 본문은 핵심 문장만 발췌했습니다. `--source notion`이면 세션(본문 전문)·운영 행사·운영 문서를 노션 사본에서 읽고, `--finance sheet`면 회계 시트를 바로 읽습니다. 저장소·회고는 스냅샷입니다. 회계 시트 모드는 교육·운영 부서 행 전체를 읽어 스냅샷(손으로 고른 부분집합)보다 행이 많지만, 현재 결과(예산 초과 288,602원)는 같습니다. 시트 열 구조가 바뀌면 멈추고 알립니다.
+- 교육·지식 문서 54건(과제 안내문 24·개념 정리 12·사전 준비 7·회의록 5·회고 3·커리큘럼 개요 3)과 운영 문서 36건·운영 행사 9건은 본문 전문까지 `data/snapshot/knowledge_docs.json`·`ops_docs.json`에 있습니다(11/30). 교육 문서도 판정합니다: 회의록·회고·커리큘럼 개요는 근거 자료, 나머지는 관련 세션 판정을 따르되 대체된 기술을 다루면 '수정'. 스냅샷의 세션 본문은 핵심 문장만 발췌했습니다. `--source notion`이면 세션(본문 전문)·운영 행사·운영 문서·교육 문서를 노션 사본에서 읽고, `--finance sheet`면 회계 시트를 바로 읽습니다. 저장소·회고는 스냅샷입니다. 회계 시트 모드는 교육·운영 부서 행 전체를 읽어 스냅샷(손으로 고른 부분집합)보다 행이 많지만, 현재 결과(예산 초과 288,602원)는 같습니다. 시트 열 구조가 바뀌면 멈추고 알립니다.
 - **LLM 실호출은 11/29 한 번 했고(OpenAI gpt-4o-mini, 40회), 응답 캐시는 저장소에 없습니다**(`.cache/llm/`, gitignore). 시연 PC에서 한 번 실행해 두면 이후에는 같은 결과로 재생됩니다.
 - **인용 검증은 인용이 원문에 있는지만 봅니다.** 인용이 판정 근거로 맞는지는 보지 않습니다. 실제로 "행사용 API Key도 … 약 60%였습니다"를 근거로 '최신 기준에 맞지 않음'이라 한 판정이 채택됐습니다. LLM 모드의 D3 판정 이유는 사람이 리포트에서 확인해야 합니다.
 - 사람 라벨 일치도(κ)는 계산하지 않았습니다(`data/eval/labels_template.csv` 미작성). 연결 추출 정답 세트는 튜닝과 평가에 같은 10건을 써서 재현율이 낙관적일 수 있습니다.
@@ -138,7 +140,7 @@ python -X utf8 -m pytest -q  # 11/30: 47 passed, 1 skipped(MCP 미설치). 네�
 - 규칙 추출은 한 단어 심볼(Context 등)을 버려 잡음을 줄였지만 오탐이 남을 수 있습니다. 근거 인용과 URL을 리포트에 함께 실어 사람이 확인합니다. pypistats·Thoughtworks Radar는 쓰지 않습니다.
 - 노션 연동은 11/29 실제 사본에서 실행했습니다. `tools/notion_bootstrap.py`로 만든 사본(세션 49 · relation 102)에서 `--source notion` 판정이 스냅샷과 같고, `--publish-notion` 두 번째 실행은 새 행·댓글 0건(멱등)입니다. 두 번째 실행은 본문 블록을 하나씩 지우고 다시 써서 API 호출이 500회가 넘습니다. 손으로 복제한 사본은 속성 이름이 다르면 `config.yaml notion.property_map`으로 맞춥니다. 판정 댓글은 회차·판정이 같으면 다시 달지 않습니다(11/29 시험 중 한 번 생긴 중복 29건은 노션 API로 지울 수 없어 화면에서 지워야 합니다). 링크 쓰기는 사본을 결과물로 보고 덮어씁니다(사람이 손으로 고친 relation도 바뀜).
 - macOS의 python.org 파이썬은 인증서가 없어 노션·시트·GitHub 호출이 `CERTIFICATE_VERIFY_FAILED`로 실패할 수 있습니다. `Install Certificates.command`를 실행하거나 `SSL_CERT_FILE=$(python -m certifi)`를 붙입니다. 실패하면 스냅샷 모드로 진행합니다.
-- 만들지 않은 것(plan §5·§7·§9): 공통 캘린더 연동('일정 검증 불가' 표시), 교육·지식 문서 DB(회고)의 노션 사본, '실행 미검증' 라벨, 이전 사본으로 되돌리기.
+- 만들지 않은 것(plan §5·§7·§9): 공통 캘린더 연동('일정 검증 불가' 표시), '실행 미검증' 라벨, 이전 사본으로 되돌리기. 채용관리 데이터는 교육 개편과 연결 근거가 없고 개인정보 위험이 있어 쓰지 않습니다(plan §5).
 - 반감기 H, 가중치, 등급 임계값(0.15/0.35), 버퍼 30%는 문헌 수치가 아니라 `config.yaml`의 가정값이며 보정 대상입니다.
 
 ## 근거 문헌

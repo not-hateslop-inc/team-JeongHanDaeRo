@@ -175,9 +175,12 @@ def test_demo_flow_on_bootstrapped_copy():
     """시연 흐름: 사본 생성 → run --source notion(판정 = 스냅샷) → --publish-notion 두 번(멱등)."""
     fake = BootstrapNotion()
     r = _bootstrap_module().bootstrap(CFG, "aaaaaaaabbbbccccddddeeeeeeeeeeee", NotionClient(transport=fake))
-    c = ncfg(sessions_db=r["database_id"], events_db=r["events_db"], ops_db=r["ops_db"], allow_write=True)
+    c = ncfg(sessions_db=r["database_id"], events_db=r["events_db"], ops_db=r["ops_db"], knowledge_db=r["knowledge_db"],
+             allow_write=True)
     snap_n = load_snapshot(c, source="notion", notion_client=NotionClient(transport=fake))
     snap_s = load_snapshot(CFG)
+    key = lambda d: (d["notion_page_id"], d["문서명"], d["문서 유형"], tuple(d["sessions"]))
+    assert len(snap_n.docs) == 54 and sorted(map(key, snap_n.docs)) == sorted(map(key, snap_s.docs))   # 교육·지식 문서 왕복
     assert snap_n.events == snap_s.events and snap_n.next_events == snap_s.next_events   # 운영 행사 왕복
     assert snap_n.ops_rules["rules"] == snap_s.ops_rules["rules"]                         # 운영 문서(기준 목록 포함) 왕복
     st = run(c, fake)
@@ -196,6 +199,11 @@ def test_demo_flow_on_bootstrapped_copy():
     ops_ids = {fake.pages[x["id"]]["properties"]["OPS-ID"]["rich_text"][0]["plain_text"] for x in h203["근거 운영 문서"]["relation"]}
     assert "OPS-035" in ops_ids and h203["관련 행사"]["relation"]
     assert r1["linked"] and r2["linked"] == r1["linked"]   # 다시 써도 같은 값(멱등)
+    # 교육·지식 문서 판정 열: 스냅샷 모드 문서 판정과 같은 값이 사본 문서 행에 들어감
+    want = {d["doc_id"]: d["action"] for d in G.scoring.score_docs(snap_s, G.scoring.score_all(CFG, snap_s))}
+    got = {p["properties"]["원본 ID"]["rich_text"][0]["plain_text"]: p["properties"]["판정"]["select"]["name"]
+           for p in fake.rows(r["knowledge_db"])}
+    assert r1["doc_verdicts"] == 54 and got == want
 
 
 def test_verdict_properties_preserve_review_and_refresh_changed_verdict():

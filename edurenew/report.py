@@ -76,6 +76,15 @@ def render_report(state: dict) -> str:
             L.append(f"| {a['topic']} | {a['new_id']} {a['session']} (최신 동향 반영 절 추가) |")
         for p in ts.get("proposals", []):
             L.append(f"| {p['topic']} | 없음 → **신규 제안 후보**(노헤슬 안건): {', '.join(p['urls'][:2])} |")
+    docs = s.get("doc_scores") or []
+    if docs:
+        from collections import Counter
+        L += ["", "### 교육·지식 문서 판정 (과제·부록·사전 준비 — 관련 세션 판정 + 대체 기술 언급)", "",
+              "- " + " · ".join(f"{k} {v}" for k, v in Counter(d["action"] for d in docs).most_common()) + f" (전체 {len(docs)}건)", ""]
+        act = [d for d in docs if d["action"] in ("수정", "확인 필요")]
+        if act:
+            L += ["| 문서 | 유형 | 관련 세션 | 판정 | 이유 |", "| --- | --- | --- | --- | --- |"]
+            L += [f"| {d['title']} | {d['type']} | {', '.join(d['sessions'])} | **{d['action']}** | {'; '.join(d['reasons'])} |" for d in act]
     L += ["", "## 3. 재무 연결 — 개편 필요 예산 산출서 (이헤슬 전달용)", ""]
     if bud.get("lines"):
         L += [f"- 기준 실적: {bud['basis_half']}(가장 최근에 끝난 반기) {_won(bud['basis_amount'])} ÷ {bud['basis_sessions']}회 = 회차당 {_won(bud['per_session'])}", "",

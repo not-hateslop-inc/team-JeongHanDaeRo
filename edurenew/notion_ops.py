@@ -160,3 +160,73 @@ def link_values(evts: list[str], opss: list[str], costs: list[str], evt_page: di
     return {"관련 행사": {"relation": [{"id": evt_page[x]} for x in sorted(set(evts)) if x in evt_page]},
             "근거 운영 문서": {"relation": [{"id": ops_page[x]} for x in sorted(set(opss)) if x in ops_page]},
             "비용 기록 ID": {"rich_text": rich(", ".join(sorted(set(costs))))}}
+
+
+# ---------------- 교육·지식 문서(54건)와 운영 문서 전체(36건) ----------------
+DOC_TITLE = "교육·지식 문서 (EduRenew 사본)"
+
+
+def add_docs(client: NotionClient, parent_id: str, sessions_db: str, sessions: dict[str, str], docs: list[dict]) -> dict:
+    """knowledge_docs.json → 사본 페이지 아래 '교육·지식 문서' DB. 관련 세션은 사본 세션 행과 relation."""
+    db = client.create_database(parent_id, DOC_TITLE, {
+        "문서명": {"title": {}}, "원본 ID": {"rich_text": {}}, "문서 유형": {"select": {}}, "반기": {"select": {}},
+        "주제 계열": {"multi_select": {}}, "작성일": {"date": {}}, "담당자": {"rich_text": {}}, "담당 부서": {"select": {}},
+        "관련 세션": {"relation": {"database_id": sessions_db, "type": "single_property", "single_property": {}}}})["id"]
+    for d in docs:
+        client.create_page({"database_id": db}, {
+            "문서명": {"title": rich(d.get("문서명", ""))}, "원본 ID": {"rich_text": rich(d["notion_page_id"])},
+            "문서 유형": _sel(d.get("문서 유형")), "반기": _sel(d.get("반기")),
+            "주제 계열": {"multi_select": [{"name": x} for x in d.get("주제 계열", [])]}, "작성일": _date(d.get("작성일")),
+            "담당자": {"rich_text": rich(d.get("담당자", ""))}, "담당 부서": _sel(d.get("담당 부서")),
+            "관련 세션": {"relation": [{"id": sessions[x]} for x in d.get("sessions", []) if x in sessions]}},
+            md_to_blocks(d.get("body", "")))
+    return {"knowledge_db": db, "docs": len(docs)}
+
+
+def load_docs(client: NotionClient, db: str, sessions_db: str) -> tuple[list[dict], list[str]]:
+    """사본 '교육·지식 문서' DB → knowledge_docs.json과 같은 모양(본문 전문 포함)."""
+    from .notion_api import block_text
+    edu_of = {v: k for k, v in id_map(client, sessions_db, "EDU-ID").items()}
+    docs = []
+    for p in client.query_database(db):
+        pr = p["properties"]
+        docs.append({"notion_page_id": prop_value(pr.get("원본 ID")) or p["id"], "copy_page_id": p["id"],
+                     "문서명": prop_value(pr.get("문서명")) or "", "문서 유형": prop_value(pr.get("문서 유형")) or "",
+                     "반기": prop_value(pr.get("반기")) or "", "주제 계열": prop_value(pr.get("주제 계열")) or [],
+                     "작성일": prop_value(pr.get("작성일")), "담당자": prop_value(pr.get("담당자")) or "",
+                     "담당 부서": prop_value(pr.get("담당 부서")) or "",
+                     "sessions": [edu_of[x] for x in prop_value(pr.get("관련 세션")) or [] if x in edu_of],
+                     "body": "\n".join(t for t in (block_text(b) for b in client.block_children(p["id"], depth=2)) if t.strip())})
+    return docs, [f"노션 사본에서 교육·지식 문서 {len(docs)}건을 읽음"]
+
+
+def sync_ops(client: NotionClient, ops_db: str, events_db: str, rules: list[dict], events: list[dict]) -> dict:
+    """사본 운영 문서 DB에 없는 OPS 행을 더하고(멱등), 사본 행사 날짜가 비어 있으면 스냅샷 날짜로 채운다."""
+    have = id_map(client, ops_db, "OPS-ID")
+    added = []
+    for r in rules:
+        if r["ops_id"] in have:
+            continue
+        body = "## 본문\n" + (r.get("background") or r.get("text") or "")
+        client.create_page({"database_id": ops_db}, {
+            "제목": {"title": rich(r.get("title", r["ops_id"]))}, "OPS-ID": {"rich_text": rich(r["ops_id"])},
+            "작성일": _date(r.get("written")), "관련 행사 ID": {"rich_text": rich(r.get("event") or "")},
+            "대체 문서": {"rich_text": rich(r.get("replaces") or "")}}, md_to_blocks(body))
+        added.append(r["ops_id"])
+    dated = []
+    want = {e["evt_id"]: e.get("date") for e in events}
+    for p in client.query_database(events_db):
+        pr = p["properties"]
+        eid = prop_value(pr.get("EVT-ID"))
+        if eid in want and want[eid] and not prop_value(pr.get("날짜")):
+            client.update_page(p["id"], {"날짜": _date(want[eid])})
+            dated.append(eid)
+    return {"ops_added": added, "events_dated": dated}
+
+
+def ensure_doc_verdict_props(client: NotionClient, db: str) -> None:
+    have = client.retrieve_database(db).get("properties", {})
+    add = {k: v for k, v in {"판정": {"select": {}}, "업데이트 필요": {"checkbox": {}}, "고칠 곳": {"rich_text": {}},
+                             "검토 완료": {"checkbox": {}}}.items() if k not in have}
+    if add:
+        client.update_database(db, add)

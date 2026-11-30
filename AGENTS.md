@@ -86,7 +86,8 @@ python -m edurenew run --approve all
 | `edurenew/notion_api.py`·`notion_source.py`·`notion_sink.py` | 노션 공식 API 클라이언트, 사본 읽기(`--source notion`), 승인분 쓰기(`--publish-notion`) |
 | `edurenew/notion_ops.py` | 운영 행사(EVT)·운영 문서(OPS) 노션 사본 생성·읽기, 세션↔행사·OPS·비용 ID 연결 |
 | `edurenew/finance_sheet.py` | 회계 구글 시트 바로 읽기(`--finance sheet`, 열 위치 맞춤) |
-| `tools/notion_bootstrap.py` | 스냅샷 49건으로 노션 사본 DB 생성(손 복제 대신, relation을 사본 안에서 연결) |
+| `tools/notion_bootstrap.py` | 스냅샷으로 노션 사본 DB 생성(세션 49·운영 행사·운영 문서 36·교육·지식 문서 54, relation을 사본 안에서 연결). `--ops-only`·`--docs-only`·`--sync-ops` |
+| `tools/build_docs_snapshot.py` | 공개 원본 노션의 교육·지식 문서 54건·운영 DB(행사 9·문서 36) 본문 전문 → `data/snapshot/knowledge_docs.json`·`ops_docs.json`(읽기 전용) |
 | `edurenew/trends.py`, `tools/trend_collector.py` | 공식 출처 동향 수집·추출, 2차 점수 병합, 커리큘럼·자료 반영 |
 | `edurenew/messages.py` | 4명 알림 메일: 역할별 메시지 생성(발행 때 messages.json), 검사(금액·키·POL-003), 미리 보기·SMTP 발송·중복 기록 |
 | `tools/register_reminders_mac.sh`·`tools/run_reminders.sh` | macOS(launchd) 매일 예약 실행 등록·실행. Windows 스크립트와 같은 조건 |

@@ -75,6 +75,7 @@ notion:
   sessions_db: "4277f11864488139811cc0f1fa8ba5b3"   # 교육 세션 사본 DB(11/29 tools/notion_bootstrap.py로 생성). 토큰 없이는 접근 불가
   target_db: ""              # 2027 세션을 쓸 DB (비우면 sessions_db에 행 추가)
   events_db: "4277f1186448810daebbfa5ca0c45536"    # 운영 행사(EVT) 사본 DB — 있으면 --source notion이 행사 일정도 노션에서 읽음
+  knowledge_db: "4287f11864488140a9ece1b62f7402a8"   # 교육·지식 문서 사본 DB(54건, 11/30 --docs-only) — 있으면 --source notion이 문서도 노션에서 읽고, 발행 때 문서 판정을 씀
   ops_db: "4277f11864488177861bec3886725965"       # 운영 문서(OPS) 사본 DB — 있으면 OPS-035 등 운영 문서도 노션에서 읽음
   original_ids: ["42375c7c556281e5bed0e853c0abf636"]   # 해커톤 원본(과제 페이지) — 여기에 쓰기 시도하면 거부
   api_version: "2022-06-28"

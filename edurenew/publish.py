@@ -31,6 +31,7 @@ def publish(state: dict, out_root: Path | None = None) -> Path:
     (run_dir / f"sessions_{target}.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
     scores = [{k: v for k, v in r.items()} for r in state["scores"]]
     (run_dir / "scores.json").write_text(json.dumps(scores, ensure_ascii=False, indent=1, default=str), encoding="utf-8")
+    (run_dir / "docs_scores.json").write_text(json.dumps(state.get("doc_scores", []), ensure_ascii=False, indent=1), encoding="utf-8")
     archive = [{"EDU-ID": r["edu_id"], "표시": "이전 버전 기준", "사유": r["action_reasons"]} for r in state["scores"] if r["action"] == "이전 버전 표시"]
     (run_dir / "archive_marks.json").write_text(json.dumps(archive, ensure_ascii=False, indent=1), encoding="utf-8")
     (run_dir / "trace.jsonl").write_text("\n".join(json.dumps(t, ensure_ascii=False, default=str) for t in state.get("trace", [])) + "\n", encoding="utf-8")
