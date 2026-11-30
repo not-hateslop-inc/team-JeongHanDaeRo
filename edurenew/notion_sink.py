@@ -118,6 +118,23 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             "verdict_count": len(verdicts), "doc_verdicts": len(doc_verdicts), "comments": comments, "api_calls": client.calls}
 
 
+def verdict_lines(action: str, reasons: list, changes: list | None = None) -> list[str]:
+    """'고칠 곳' 열: 고칠 것은 ☐, 참고 정보는 ·.
+    수정 = 이유 + 새 초안 변경 이력 / 이전 버전 표시 = 후속 회차 안내(고칠 대상 아님, 11/21 결정)
+    확인 필요 = 보류 이유 / 유지 = 보완·메타데이터 정비 항목만."""
+    if action == "수정":
+        items = [("☐", x) for x in list(reasons) + list(changes or [])]
+    elif action == "이전 버전 표시":
+        items = [("·", str(x).replace("다음 버전 있음:", "이전 버전 기준 — 후속:", 1)) for x in reasons]
+    elif action == "확인 필요":
+        items = [("·", x) for x in reasons]
+    else:
+        items = [("☐" if str(x).startswith("보완") else "·", x) for x in reasons if str(x).startswith("보완") or "메타데이터" in str(x)]
+    from .validate import AMOUNT_RE
+    clean = lambda x: re.sub(r"\d[\d,]*(?:\.\d+)?\s*(?:만\s*)?원", "(금액은 재무 기록 참고)", AMOUNT_RE.sub("(금액은 재무 기록 참고)", str(x)))
+    return list(dict.fromkeys(f"{mark} {clean(x)}" for mark, x in items if str(x).strip()))
+
+
 def _write_verdicts(client, source, state, drafts, approved, pmap):
     """EDU-ID로 조회한 사본 행에만 쓴다. 입력에 담긴 page ID를 신뢰하지 않는다."""
     from .validate import AMOUNT_RE
@@ -138,16 +155,11 @@ def _write_verdicts(client, source, state, drafts, approved, pmap):
         eid = score["edu_id"]
         if eid not in pages:
             continue
-        needs_update = score["action"] in ("수정", "이전 버전 표시")
-        lines = score.get("action_reasons", []) + changes.get(eid, []) if needs_update else []
-        lines = list(dict.fromkeys(
-            re.sub(r"\d[\d,]*(?:\.\d+)?\s*(?:만\s*)?원", "(금액은 재무 기록 참고)",
-                   AMOUNT_RE.sub("(금액은 재무 기록 참고)", str(x)))
-            for x in lines if str(x).strip()))
+        lines = verdict_lines(score["action"], score.get("action_reasons", []), changes.get(eid, []))
         client.update_page(pages[eid], {
             "판정": {"select": {"name": score["action"]}},
-            "업데이트 필요": {"checkbox": needs_update},
-            "고칠 곳": {"rich_text": rich("\n".join(f"☐ {line}" for line in lines))},
+            "업데이트 필요": {"checkbox": score["action"] == "수정"},
+            "고칠 곳": {"rich_text": rich("\n".join(lines))},
             "새 버전(2027 초안)": {"relation": [{"id": x} for x in sorted(successors.get(eid, set()))]},
         })
         done.append(eid)
@@ -176,10 +188,9 @@ def _write_doc_verdicts(client: NotionClient, ncfg: dict, state: dict) -> list[s
         pid = rows.get(d["doc_id"])
         if not pid:
             continue
-        need = d["action"] in ("수정", "이전 버전 표시")
-        lines = [AMOUNT_RE.sub("(금액은 재무 기록 참고)", x) for x in d["reasons"]] if need else []
-        client.update_page(pid, {"판정": {"select": {"name": d["action"]}}, "업데이트 필요": {"checkbox": need},
-                                 "고칠 곳": {"rich_text": rich("\n".join(f"☐ {x}" for x in lines))}})
+        lines = verdict_lines(d["action"], d["reasons"]) if d["action"] != "근거 자료" else []
+        client.update_page(pid, {"판정": {"select": {"name": d["action"]}}, "업데이트 필요": {"checkbox": d["action"] == "수정"},
+                                 "고칠 곳": {"rich_text": rich("\n".join(lines))}})
         done.append(d["doc_id"])
     return done
 
