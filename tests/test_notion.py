@@ -278,3 +278,14 @@ def test_load_ops_keeps_snapshot_values_when_notion_is_sparse():
     assert after["date"] == before["date"] and after["ops_docs"] == before["ops_docs"]
     r35 = next(r for r in rules["rules"] if r["ops_id"] == "OPS-035")
     assert r35["criteria"] == ops["rules"][0]["criteria"] and r35["written"] == ops["rules"][0]["written"]
+
+
+def test_verdict_lines_separate_fix_from_info():
+    """11/30 사본 확인: 이전 버전은 고칠 대상이 아님(후속 안내), 확인 필요는 이유 표시, 유지는 보완만."""
+    from edurenew.notion_sink import verdict_lines
+    old = verdict_lines("이전 버전 표시", ["다음 버전 있음: EDU-2026-H1-08 (11/21 결정)"])
+    assert old == ["· 이전 버전 기준 — 후속: EDU-2026-H1-08 (11/21 결정)"]
+    assert verdict_lines("확인 필요", ["미실시 회차(교육일 2026-12-03)"]) == ["· 미실시 회차(교육일 2026-12-03)"]
+    keep = verdict_lines("유지", ["최근 반기 미편성 — 참고 자료로 유지", "보완: 사용 키 표기", "약속하고 미반영된 의견(메타데이터)"])
+    assert keep == ["☐ 보완: 사용 키 표기", "· 약속하고 미반영된 의견(메타데이터)"]
+    assert verdict_lines("수정", ["OPS-035 게이트: 타임아웃 없음"], ["재시도 제한 명시"]) == ["☐ OPS-035 게이트: 타임아웃 없음", "☐ 재시도 제한 명시"]

@@ -371,6 +371,7 @@ def llm_d3_judgements(snap: Snapshot, llm, ids: list[str]) -> tuple[dict, list[d
 
 
 EVIDENCE_DOC_TYPES = {"커리큘럼 개요", "회고·피드백", "회의록"}  # plan §7: 점수 대상이 아니라 근거
+PRACTICE_DOC_TYPES = {"과제 안내문", "사전 준비"}  # 세션의 '수정'(OPS-035 등 실습 코드 문제)을 물려받는 문서
 
 
 def score_docs(snap: Snapshot, scores: list[dict]) -> list[dict]:
@@ -391,8 +392,10 @@ def score_docs(snap: Snapshot, scores: list[dict]) -> list[dict]:
             action, why = "이전 버전 표시", [f"관련 세션 {r['edu_id']}이 이전 버전" for r in sess if r["action"] == "이전 버전 표시"][:2]
         elif hits:
             action, why = "수정", [f"대체된 기술 {m} → {by} — 근거: '{_quote(body, m)}'" for m, by in hits][:3]
-        elif "수정" in acts:
+        elif "수정" in acts and kind in PRACTICE_DOC_TYPES:
             action, why = "수정", [f"관련 세션 {r['edu_id']} 수정: {r['action_reasons'][0]}" for r in sess if r["action"] == "수정"][:2]
+        elif "수정" in acts:
+            action, why = "유지", [f"관련 세션 {', '.join(r['edu_id'] for r in sess if r['action'] == '수정')} 수정 사유는 실습 코드 문제 — {kind}에는 해당 없음"]
         elif not sess:
             action, why = "확인 필요", ["관련 세션 속성이 비어 있음(메타데이터)"]
         elif acts == {"확인 필요"}:

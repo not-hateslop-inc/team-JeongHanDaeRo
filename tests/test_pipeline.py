@@ -173,6 +173,7 @@ def test_doc_verdicts_follow_session_and_trends():
     by = {d["title"]: d for d in docs}
     assert all(d["action"] == "근거 자료" for d in docs if d["type"] in ("회의록", "회고·피드백", "커리큘럼 개요"))
     assert by["과제 안내문: Agent Loop를 LangGraph로 (H2-08)"]["action"] == "수정"           # H2-08 OPS-035 게이트
+    assert by["MCP 용어 정리"]["action"] == "유지"                                       # 개념 정리는 실습 코드 사유를 물려받지 않음
     snap = copy.deepcopy(SNAP)
     d = next(x for x in snap.docs if x["문서명"] == "과제 안내문: Agent Loop를 LangGraph로 (H2-08)")
     keep = next(x for x in snap.docs if x["문서 유형"] == "과제 안내문"
