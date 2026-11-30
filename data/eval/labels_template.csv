@@ -1,11 +1,11 @@
 edu_id,title,label(유지/수정/이전 버전 표시/통합),labeler,note
-EDU-2025-H2-12,LLM Agent ①: Tool Calling 기초,,,
-EDU-2025-H2-13,LLM Agent ②: LangChain AgentExecutor,,,
-EDU-2025-H2-14,LLM Agent ③: 에이전트 미니 해커톤,,,
-EDU-2026-H1-08,LLM Agent와 LangGraph 기초,,,
-EDU-2026-H1-09,LangGraph 심화,,,
-EDU-2026-H1-10,LLM Agent 미니 해커톤,,,
-EDU-2026-H1-11,MCP 기초,,,
-EDU-2026-H1-17,Multi-Agent Orchestration,,,
-EDU-2026-H2-03,Harness·Loop Engineering과 최소 Agent Loop,,,
-EDU-2026-H2-08,LangChain·LangGraph LLM Agent,,,
+EDU-2025-H2-12,LLM Agent ①: Tool Calling 기초,이전 버전 표시,"Claude(사람 대리, 11/30)","다음 버전 26H1-08, AgentExecutor 공식 대체"
+EDU-2025-H2-13,LLM Agent ②: LangChain AgentExecutor,이전 버전 표시,"Claude(사람 대리, 11/30)","다음 버전 26H1-08·09, FB-01 LangGraph 전환으로 해소"
+EDU-2025-H2-14,LLM Agent ③: 에이전트 미니 해커톤,이전 버전 표시,"Claude(사람 대리, 11/30)",다음 버전 26H1-10
+EDU-2026-H1-08,LLM Agent와 LangGraph 기초,이전 버전 표시,"Claude(사람 대리, 11/30)",26H2-03·08이 FB-04·05 반영해 대체
+EDU-2026-H1-09,LangGraph 심화,이전 버전 표시,"Claude(사람 대리, 11/30)",26H2-08이 대체
+EDU-2026-H1-10,LLM Agent 미니 해커톤,이전 버전 표시,"Claude(사람 대리, 11/30)","실제 후속 26H2-11, 다음 버전이 자기 자신(메타데이터 결함)"
+EDU-2026-H1-11,MCP 기초,이전 버전 표시,"Claude(사람 대리, 11/30)","26H2-07이 대체, FastMCP 공식 대체"
+EDU-2026-H1-17,Multi-Agent Orchestration,이전 버전 표시,"Claude(사람 대리, 11/30)",26H2-16이 대체
+EDU-2026-H2-03,Harness·Loop Engineering과 최소 Agent Loop,유지,"Claude(사람 대리, 11/30)","최신, OPS-035 필수 4항목 충족, 사용 키 표기만 보완"
+EDU-2026-H2-08,LangChain·LangGraph LLM Agent,수정,"Claude(사람 대리, 11/30)",최신인데 타임아웃·재시도 제한 없음(OPS-035)

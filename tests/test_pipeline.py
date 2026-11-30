@@ -101,15 +101,25 @@ def test_validate_catches_draft_leak_wrong_checklist_new_session_text_and_minute
 
 
 def test_llm_d3_quote_validation_rejects_hallucinated_quote():
+    import json as _j
+
     class Fake:
         online = True
-        def __init__(self, quote): self.q = quote
-        def complete(self, system, prompt): return '{"score": 0.9, "reason": "r", "quote": "%s"}' % self.q
-    sid = next(k for k, v in SNAP.context.items() if len(v) > 60)
-    real = SNAP.context[sid][5:30]
-    ok, _ = scoring.llm_d3_judgements(SNAP, Fake(real), [sid])
-    bad, logs = scoring.llm_d3_judgements(SNAP, Fake("본문에 없는 지어낸 인용 문장입니다만"), [sid])
-    assert sid in ok and sid not in bad and logs[0]["accepted"] is False
+        def __init__(self, **ans): self.ans = ans
+        def complete(self, system, prompt): return _j.dumps(self.ans, ensure_ascii=False)
+    tech, policy = "EDU-2025-H2-13", "EDU-2026-H2-10"
+    q_tech = "이번에는 LangChain AgentExecutor로 옮긴다."
+    ok, _ = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="AgentExecutor", reason="r", quote=q_tech), [tech])
+    bad, logs = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="X", reason="r", quote="본문에 없는 지어낸 인용 문장입니다만"), [tech])
+    assert tech in ok and tech not in bad and logs[0]["accepted"] is False
+    alias, _ = scoring.llm_d3_judgements(SNAP, Fake(score=0.5, symbol="langchain-agentexecutor", reason="r", quote=q_tech), [tech])
+    assert tech in alias                                   # 신호 이름 형태도 인용 속 단어와 맞으면 채택
+    # 11/30 κ 검토: 사내 정책 문장('API Key 사용량 70% 알림')을 근거로 낡음 판정 → 기술 이름이 없으니 버림
+    q_pol = "교육용 API Key 사용량 70% 알림(1회차 정책)도 이 숫자를 봅니다."
+    pol, logs = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="", reason="r", quote=q_pol), [policy])
+    assert policy not in pol and "기술 이름" in logs[0]["rejected"]
+    fresh, _ = scoring.llm_d3_judgements(SNAP, Fake(score=0, symbol="", reason="r", quote=q_pol), [policy])
+    assert fresh[policy]["score"] == 0                     # '현재도 맞음' 판정은 기술 이름 없이 채택
 
 
 def test_validate_blocks_amounts_in_material():
