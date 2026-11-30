@@ -1,6 +1,6 @@
 # HANDOFF — EduRenew 인수인계 (2026-11-30 갱신)
 
-claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서다. 규칙은 `CLAUDE.md`(저장소 루트), 내일 할 일 원본은 `docs/TODO_1129.md`.
+Codex와 Claude Code에서 작업을 이어가기 위한 상태·결정·검증 이력 문서다. 공통 규칙은 [AGENTS.md](../AGENTS.md), 협업과 Git 절차는 [git-workflow.md](git-workflow.md)를 따른다. Claude Code는 루트 `CLAUDE.md`에서 공통 규칙을 불러온다. 과거 할 일 원본은 `docs/TODO_1129.md`다.
 
 ---
 
@@ -127,7 +127,7 @@ claude.ai 대화에서 만든 작업을 Claude Code로 넘기기 위한 문서�
 ### D. 문서·제출
 - README "현재 결과"·시연 순서·5기 주제 표를 A·B·C 반영해 갱신한다. plan.md는 제출 본문을 유지하고 §14만 갱신한다.
 - 팀원 GitHub 아이디·검토 담당을 기입한다(사용자에게 받기).
-- 저장소 Public 전환, PR 머지는 사용자·팀원이 한다.
+- 저장소 Public 전환은 별도 요청에 따라 진행한다. PR 병합은 사용자·팀원이 직접 하거나, main 반영을 요청받은 에이전트가 필수 검사·충돌 확인 후 Squash merge와 원격 main 반영 확인까지 수행한다. 작업 완료만으로 자동 병합하지 않는다.
 - 선택: κ 라벨 10건(`data/eval/labels_template.csv`, `tools/kappa.py`), 라이선스, 2027 행사 일정 확인.
 
 ## 8. 시연 대본 (A·B 완료 후 목표)
