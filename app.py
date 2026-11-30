@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
@@ -17,9 +18,11 @@ from edurenew.publish import publish
 from edurenew.snapshot import load_config
 
 st.set_page_config(page_title="EduRenew", layout="wide")
+st.markdown(f"<style>{Path(__file__).with_name('ui.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 cfg = load_config()
 
 with st.sidebar:
+    st.markdown('<div class="ui-brand">EduRenew</div><div class="ui-context">교육·지식관리부</div>', unsafe_allow_html=True)
     st.header("실행 조건")
     user = st.selectbox("실행 사용자(회계 열람 권한)", ["김헤슬", "이헤슬", "박헤슬", "노헤슬"], index=0)
     budget = st.number_input("2027 상반기 정기 교육 API 예산(원, 0이면 최근 편성액)", min_value=0, step=10000, value=0)
@@ -44,18 +47,21 @@ if run:
     st.session_state.update(graph=g, conf=conf, pending=res.get("__interrupt__"))
 
 if "graph" not in st.session_state:
-    st.title("EduRenew")
-    st.write("왼쪽에서 조건을 고르고 **점검 실행**을 누르세요. 스냅샷(data/snapshot) 기준으로 재현됩니다.")
+    st.caption("교육 개편 검토")
+    st.title("다음 반기 교육 개편 검토")
+    st.markdown('<div class="ui-intro"><p><strong>실행 조건을 선택하고 점검을 시작하세요</strong><br>세션 판정과 근거, 다음 반기 교육 자료, 재무 연결을 검토한 뒤 승인·발행할 수 있습니다</p></div>', unsafe_allow_html=True)
+    st.caption("왼쪽의 ‘점검 실행’으로 시작 · 기본 데이터: 스냅샷(data/snapshot)")
     st.stop()
 
 g, conf = st.session_state["graph"], st.session_state["conf"]
 S = g.get_state(conf).values
-st.title(f"EduRenew — {S['curriculum']['target']} 개편 점검")
+st.caption("EduRenew · 교육 개편 검토")
+st.title(f"{S['curriculum']['target']} 개편 점검")
 for n in S.get("notes", []):
-    st.warning(n)
+    st.info(n)
 
 c1, c2, c3, c4 = st.columns(4)
-c1.metric("상황 등급", S["grade"]["grade"], f"지수 {S['grade']['index']}")
+c1.metric("상황 등급", S["grade"]["grade"], f"지수 {S['grade']['index']}", delta_color="off", delta_arrow="off")
 c2.metric("수정 / 이전 버전 표시", f"{S['action_counts'].get('수정', 0)} / {S['action_counts'].get('이전 버전 표시', 0)}")
 c3.metric("연결 추출 재현율", f"{S['link_acc']['recall']:.0%}")
 c4.metric("예산 판정", S["budget"]["fit_label"])

@@ -1,0 +1,137 @@
+/* UI refinement with unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+   https://github.com/heydamir/unslop */
+:root {
+  --ui-ink: #202724;
+  --ui-secondary: #535e58;
+  --ui-muted: #69736d;
+  --ui-line: #dfe4e1;
+  --ui-accent: #246653;
+}
+.stApp {
+  font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+  color: var(--ui-ink);
+  background: #fafafa;
+  font-variant-numeric: tabular-nums;
+  color-scheme: light;
+}
+[data-testid="stHeader"] { background: #fafafaf2; }
+[data-testid="stMainBlockContainer"] {
+  max-width: 1560px;
+  padding: 40px 32px 64px;
+}
+[data-testid="stSidebar"] {
+  background: #f2f3f3;
+  border-right: 1px solid var(--ui-line);
+}
+[data-testid="stSidebarUserContent"] { padding: 32px 20px; }
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: 20px; }
+[data-testid="stSidebar"] h2 { font-size: 20px; margin-bottom: 4px; }
+h1, h2, h3 { font-weight: 500 !important; letter-spacing: 0 !important; }
+h1 { font-size: 30px !important; line-height: 1.4 !important; padding: 0 0 16px !important; }
+h2 { font-size: 22px !important; line-height: 1.5 !important; }
+h3 { font-size: 18px !important; line-height: 1.5 !important; }
+p, label { line-height: 1.65; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--ui-muted); opacity: 1; }
+.ui-brand { font-size: 18px; font-weight: 600; color: var(--ui-accent); margin-bottom: 4px; }
+.ui-context { font-size: 13px; color: var(--ui-muted); margin-bottom: 12px; }
+.ui-intro {
+  background: transparent;
+  border: 0;
+  border-left: 2px solid var(--ui-accent);
+  border-radius: 0;
+  padding: 8px 24px;
+  margin: 8px 0 24px;
+  max-width: 800px;
+}
+.ui-intro p { margin: 0; color: var(--ui-secondary); }
+.ui-intro strong { color: var(--ui-ink); font-weight: 500; }
+[data-testid="stMetric"] {
+  min-height: 148px;
+  height: 100%;
+  padding: 16px 0 20px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--ui-line);
+  border-radius: 0;
+}
+/* A grade is a compact seal; the other metrics read as an open report. */
+[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"]:first-child [data-testid="stMetricValue"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  margin: 8px 0;
+  border: 1px solid #a9bfb5;
+  border-radius: 50%;
+  color: var(--ui-accent);
+  background: #edf3ef;
+}
+[data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"]:last-child [data-testid="stMetricValue"] {
+  font-size: 22px;
+}
+[data-testid="stMetricLabel"] { color: var(--ui-secondary); }
+[data-testid="stMetricLabel"] p { white-space: normal; font-size: 13px; }
+[data-testid="stMetricValue"] {
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+[data-testid="stMetricValue"], [data-testid="stMetricValue"] * {
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  overflow-wrap: anywhere;
+}
+[data-testid="stMetricValue"] * { font-size: inherit; }
+[data-testid="stMetricDelta"] { font-size: 12px; }
+[data-testid="stAlert"] {
+  border-radius: 0;
+  border: 0;
+  box-shadow: none;
+}
+[data-testid="stAlertContainer"] {
+  padding: 12px 16px;
+  border-radius: 0 !important;
+  border-inline-start: 3px solid currentColor;
+}
+[data-testid="stAlert"] p { font-size: 14px; }
+/* Keep severity visible while reducing the colored area. */
+[data-testid="stAlertContainer"][data-baseweb="notification"] { border-radius: 0; }
+.stTabs [data-baseweb="tab-list"] { gap: 24px; border-bottom: 1px solid var(--ui-line); }
+.stTabs [data-baseweb="tab"] { padding: 12px 0; height: 48px; font-weight: 500; }
+.stTabs [data-baseweb="tab-panel"] { padding-top: 24px; }
+[data-testid="stDataFrame"], [data-testid="stTable"] {
+  border: 0;
+  border-top: 1px solid var(--ui-line);
+  border-bottom: 1px solid var(--ui-line);
+  border-radius: 0;
+  overflow: hidden;
+  background: #fff;
+}
+[data-testid="stTable"] th { background: #f2f3f3; font-weight: 500; }
+[data-testid="stTable"] td, [data-testid="stTable"] th { padding: 12px 16px; }
+[data-testid="stJson"] { border: 0; border-left: 2px solid var(--ui-line); border-radius: 0; padding: 16px 20px; }
+.stButton button { border-radius: 8px; min-height: 40px; font-weight: 500; }
+.stButton button[kind="primary"] { border-radius: 20px; padding-inline: 24px; }
+.stButton button:focus-visible, [data-baseweb="tab"]:focus-visible {
+  outline: 2px solid var(--ui-accent); outline-offset: 3px;
+}
+[data-testid="stSidebar"] .stButton button { width: 100%; }
+[data-baseweb="select"] > div, [data-baseweb="input"] { border-radius: 8px; }
+[data-testid="stMarkdownContainer"] code { font-variant-numeric: tabular-nums; }
+@media (min-width: 641px) and (max-width: 1100px) {
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) { flex-wrap: wrap; }
+  [data-testid="stHorizontalBlock"]:has([data-testid="stMetric"]) > [data-testid="stColumn"] {
+    flex: 1 1 calc(50% - 16px); width: calc(50% - 16px); min-width: 0;
+  }
+}
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding: 24px 16px 40px; }
+  h1 { font-size: 24px !important; }
+  [data-testid="stMetric"] { min-height: 100px; padding: 16px 0; }
+  .stTabs [data-baseweb="tab-list"] { gap: 16px; }
+}
