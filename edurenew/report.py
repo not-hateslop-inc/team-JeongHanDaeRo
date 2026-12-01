@@ -61,7 +61,7 @@ def render_report(state: dict) -> str:
     for a in cur["alignment"]:
         L.append(f"- {a['event']} ({a['date']}): 직전 회차 '{a['session']}' → {a['status']} {a.get('note', '')}")
     ts = s.get("trend_summary") or {}
-    L += ["", "### AI 동향 반영 (공식 출처 자동 수집)", ""]
+    L += ["", "### AI 동향 반영 (공식 출처 + 뉴스레터 자동 수집)", ""]
     if not ts.get("live"):
         L.append("- 이번 실행은 동향 수집본 없이 실행(스냅샷 신호만). 수집: `python tools/trend_collector.py` → `run --trends data/live/trends.json`")
     else:
@@ -75,7 +75,8 @@ def render_report(state: dict) -> str:
         for a in ts.get("applied", []):
             L.append(f"| {a['topic']} | {a['new_id']} {a['session']} (최신 동향 반영 절 추가) |")
         for p in ts.get("proposals", []):
-            L.append(f"| {p['topic']} | 없음 → **신규 제안 후보**(노헤슬 안건): {', '.join(p['urls'][:2])} |")
+            mat = f" · 교육자료 초안 `materials/proposals/{p['item']['new_id']}.md`" if p.get("item") else ""
+            L.append(f"| {p['topic']} | 없음 → **신규 제안 후보**(노헤슬 안건){mat}: {', '.join(p['urls'][:2])} |")
     docs = s.get("doc_scores") or []
     if docs:
         from collections import Counter

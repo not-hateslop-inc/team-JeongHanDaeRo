@@ -74,6 +74,10 @@ def test_trends_change_second_score_curriculum_and_materials(tmp_path):
     ts = st["trend_summary"]
     assert any(a["topic"] == "GraphRAG" for a in ts["applied"])
     assert any(x["topic"] == "A2A·멀티 에이전트" for x in ts["proposals"])
+    prop = next(x for x in ts["proposals"] if x["topic"] == "A2A·멀티 에이전트")["item"]["new_id"]
+    pm = st["proposal_materials"][prop]                                   # 다루는 회차가 없으면 제안 자료 초안
+    assert "A2A·멀티 에이전트 실습 (동향 신규 제안)" in pm and "https://example.test/rel-a" in pm and "미배치" in pm
+    assert prop not in st["materials"] and prop not in st.get("approval", {}).get("approved", [])   # 승인·발행 대상 아님
     nid = next(a["new_id"] for a in ts["applied"] if a["topic"] == "GraphRAG")
     mat = st["materials"][nid]
     assert "## 최신 동향 반영" in mat and "https://example.test/rel-a" in mat and nid not in st["errors"]
@@ -109,3 +113,51 @@ def test_rule_extraction_drops_known_false_positives():
     assert ents["live:modeling_attn_mask_utils.py"]["match"] == ["modeling_attn_mask_utils.py"]  # 'py'로 잘리지 않음
     assert ents["live:mcp.shared.version"]["match"] == ["mcp.shared.version"]
     assert ents["live:past_key_values"]["official_replacement"]["by"] == "cache"         # 대체가 있는 PR 줄은 유지
+
+
+RSS = """<rss><channel>
+<item><title>Agents get structured outputs</title><link>https://news.test/a1</link><pubDate>Tue, 01 Dec 2026 10:00:00 GMT</pubDate>
+<description>short</description></item>
+<item><title>Second</title><link>https://news.test/a2</link><description>Feed summary only</description></item>
+</channel></rss>"""
+
+
+def test_news_feed_counts_for_topics_but_not_deprecations():
+    c = cfg_t()
+    c["trends"].update({"news_feeds": ["https://www.news.test/feed"], "news_articles": 2,
+                        "watch_topics": {"구조화 출력": ["structured output"], "GraphRAG": ["GraphRAG"]}})
+
+    def fetch(url):
+        if url.endswith("/feed"):
+            return RSS
+        if url.endswith("/a1"):
+            return "<p>The old `FastJSON` helper is deprecated in favor of `StructOut`. Structured output for agents. GraphRAG too.</p>"
+        if url.endswith("/a2"):
+            raise OSError("article blocked")
+        return fake_fetch(url)
+
+    items = collect(c, fetch=fetch)
+    news = [i for i in items if i["source"] == "news:news.test"]
+    assert [i["published"] for i in news] == ["2026-12-01", ""] and news[1]["text"].endswith("Feed summary only")
+    t = build_trends(c, items)
+    assert "live:FastJSON" not in {e["entity"] for e in t["entities"]}      # 뉴스는 지원 중단 근거 아님
+    g = next(x for x in t["emerging_topics"] if x["topic"] == "GraphRAG")    # 공식 2곳 + 뉴스 1곳
+    assert "뉴스 1" in g["signals"][0]
+    assert "구조화 출력" not in {x["topic"] for x in t["emerging_topics"]}   # 뉴스 1호만으로는 신규 주제 아님
+
+
+def test_llm_takes_only_new_concepts_from_news():
+    item = {"source": "news:news.test", "url": "https://news.test/a1", "text": "Agents now use the Skills format widely. "
+            "The legacy FastJSON helper was replaced by StructOut in the SDK."}
+
+    class FakeLLM:
+        online = True
+
+        def complete(self, system, prompt):
+            return json.dumps([{"kind": "replaced", "symbol": "FastJSON", "replacement": "StructOut",
+                                "quote": "The legacy FastJSON helper was replaced by StructOut"},
+                               {"kind": "new_concept", "symbol": "Agent Skills", "replacement": None,
+                                "quote": "Agents now use the Skills format widely"}])
+
+    ents, concepts, _ = extract_llm([item], cfg_t(), FakeLLM())
+    assert ents == [] and concepts == ["Agent Skills"]

@@ -182,7 +182,7 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
     elif is_api:
         tail += ["## 실습 안전장치 (OPS-035 중 API 호출 항목)", "", *(f"- [ ] {c}" for c in (OPS035_CHECKLIST[1], OPS035_CHECKLIST[2], OPS035_CHECKLIST[4])), ""]
     if item.get("trend_topics"):
-        tail += ["## 최신 동향 반영 (공식 출처 자동 수집)", ""]
+        tail += ["## 최신 동향 반영 (자동 수집 출처)", ""]
         for t in item["trend_topics"]:
             tail.append(f"- **{t['topic']}** — " + ", ".join(t["urls"]))
             tail += [f"  - 근거: \"{q[:160]}\"" for q in t.get("quotes", [])]
