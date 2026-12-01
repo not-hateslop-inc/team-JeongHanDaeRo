@@ -7,6 +7,8 @@
 """
 from __future__ import annotations
 
+from urllib.parse import urlsplit
+
 from .notion_api import NotionClient, block_text, notion_id, prop_value
 
 DEFAULT_MAP = {
@@ -16,6 +18,27 @@ DEFAULT_MAP = {
     "post": "후속 세션", "related_docs": "관련 문서",
 }
 RELATIONS = ("prev", "next", "pre", "post")
+
+
+def _repository_key(value: str | None) -> str | None:
+    """수집 대상 조직의 GitHub 저장소 주소를 스냅샷 조회 키로 바꾼다."""
+    value = (value or "").strip()
+    if not value:
+        return None
+    try:
+        url = urlsplit(value)
+    except ValueError:
+        return value
+    # 다른 조직·호스트의 동명 저장소를 사내 저장소와 연결하지 않는다.
+    if url.scheme.lower() not in ("http", "https") or url.netloc.lower() != "github.com":
+        return value
+    parts = url.path.strip("/").split("/")
+    if len(parts) != 2 or parts[0].lower() != "not-hateslop-inc":
+        return value
+    name = parts[1]
+    if name.lower().endswith(".git"):
+        name = name[:-4]
+    return name.lower() if name else value
 
 
 def _find_prop(props: dict, name: str):
@@ -43,6 +66,7 @@ def page_to_session(page: dict, pmap: dict) -> dict:
     rec["related_docs"] = len(rd) if isinstance(rd, list) else int(rd or 0)
     for k in ("title", "half", "date", "written", "level", "status", "repo", "owner", "dept"):
         rec[k] = rec.get(k) or ("" if k != "repo" else None)
+    rec["repo"] = _repository_key(rec["repo"])
     rec["notion_page_id"] = page["id"]
     rec["notion_url"] = page.get("url")
     return rec

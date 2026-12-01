@@ -121,6 +121,7 @@ def build_curriculum(cfg: dict, snap: Snapshot, scores: list[dict], links: dict)
 
 def _align_events(cfg: dict, snap: Snapshot, sessions: list[dict], slots: list[date]) -> list[dict]:
     notes = []
+    fixed = set()  # 앞선 행사의 직전 회차를 다른 행사 정렬 때문에 다시 빼지 않는다.
     for ev in snap.next_events:
         ev_date = date.fromisoformat(ev["date"])
         before = [i for i, s in enumerate(sessions) if s.get("slot") and date.fromisoformat(s["slot"]) < ev_date]
@@ -136,26 +137,44 @@ def _align_events(cfg: dict, snap: Snapshot, sessions: list[dict], slots: list[d
         if want is None:
             notes.append({"event": ev["evt_id"], "date": ev["date"], "session": cur["title"], "status": "확인", "note": "직전 회차 조건 없음"})
             continue
-        if want(cur):
-            cur.setdefault("changes", []).append(f"{ev['evt_id']} {ev['date']} 직전 회차 — 행사 실습 환경·행사용 키 사전 점검 포함")
-            cur.setdefault("events", []).append(ev["evt_id"])
-            if cur.get("ops035_hard_missing"):
-                notes.append({"event": ev["evt_id"], "date": ev["date"], "session": cur["title"], "status": "위험",
-                              "note": f"행사 직전 회차인데 OPS-035 필수 항목 없음({', '.join(cur['ops035_hard_missing'])}) — 5/23 한도 소진 재발 지점, 수정 승인 전 행사 진행 금지"})
-            else:
-                notes.append({"event": ev["evt_id"], "date": ev["date"], "session": cur["title"], "status": "통과"})
-            continue
-        j = next((k for k in range(len(sessions)) if want(sessions[k]) and k != idx), None)
-        if j is not None:
+        swapped = None
+        if not want(cur):
+            candidates = sorted((k for k, p in enumerate(sessions) if k != idx and k not in fixed and want(p)),
+                                key=lambda k: (abs(k - idx), k))
+            for j in (candidates if idx not in fixed else []):
+                proposal = list(sessions)
+                proposal[idx], proposal[j] = proposal[j], proposal[idx]
+                if _prerequisites_in_order(proposal):
+                    swapped = j
+                    break
+            if swapped is None:
+                notes.append({"event": ev["evt_id"], "date": ev["date"], "session": cur["title"], "status": "경고",
+                              "note": "선수 순서와 앞선 행사 배치를 지키며 옮길 수 있는 회차 없음"})
+                continue
+            j = swapped
             sessions[idx], sessions[j] = sessions[j], sessions[idx]
             sessions[idx]["slot"], sessions[j]["slot"] = sessions[j]["slot"], sessions[idx]["slot"]
-            sessions[idx].setdefault("changes", []).append(f"{ev['evt_id']} {ev['date']} 직전으로 순서 조정(행사 리허설)")
-            sessions[idx].setdefault("events", []).append(ev["evt_id"])
-            notes.append({"event": ev["evt_id"], "date": ev["date"], "session": sessions[idx]["title"], "status": "조정",
-                          "note": f"'{sessions[j]['title']}'과 순서 교환"})
-        else:
-            notes.append({"event": ev["evt_id"], "date": ev["date"], "session": cur["title"], "status": "경고", "note": "맞는 회차 없음"})
+            cur = sessions[idx]
+            cur.setdefault("changes", []).append(f"{ev['evt_id']} {ev['date']} 직전으로 순서 조정(행사 리허설)")
+        fixed.add(idx)
+        cur.setdefault("changes", []).append(f"{ev['evt_id']} {ev['date']} 직전 회차 — 행사 실습 환경·행사용 키 사전 점검 포함")
+        cur.setdefault("events", []).append(ev["evt_id"])
+        note = {"event": ev["evt_id"], "date": ev["date"], "session": cur["title"],
+                "status": "조정" if swapped is not None else "통과"}
+        if swapped is not None:
+            note["note"] = f"'{sessions[swapped]['title']}'과 순서 교환(선수 순서 유지)"
+        # 원래 직전 회차였는지와 무관하게 같은 안전장치 검사를 적용한다.
+        if cur.get("ops035_hard_missing"):
+            note["status"] = "위험"
+            note["note"] = (f"행사 직전 회차인데 OPS-035 필수 항목 없음({', '.join(cur['ops035_hard_missing'])})"
+                            " — 5/23 한도 소진 재발 지점, 수정 승인 전 행사 진행 금지")
+        notes.append(note)
     return notes
+
+
+def _prerequisites_in_order(sessions: list[dict]) -> bool:
+    pos = {sid: i for i, p in enumerate(sessions) for sid in [p.get("source")] + p.get("merged", []) if sid}
+    return all(pos.get(pre, -1) <= i for i, p in enumerate(sessions) for pre in p.get("pre", []))
 
 
 def grade(cfg: dict, curriculum: dict) -> dict:

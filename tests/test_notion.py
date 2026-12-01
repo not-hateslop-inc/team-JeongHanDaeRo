@@ -46,6 +46,48 @@ def test_notion_mode_gives_same_verdicts_as_snapshot():
     assert st["grade"]["grade"] == "B"
 
 
+@pytest.mark.parametrize("property_type", ["url", "rich_text"])
+def test_github_urls_preserve_repo_evidence_and_ops_gate(property_type):
+    """원본 속성이 URL이어도 정상 링크를 감점하거나 OPS-035 검사를 건너뛰지 않는다."""
+    fake = FakeNotion()
+    for page in fake.pages.values():
+        prop = page["properties"]["실습 저장소"]
+        name = "".join(t["plain_text"] for t in prop["rich_text"])
+        value = f"https://github.com/not-hateslop-inc/{name}.git/?tab=readme#top" if name else None
+        page["properties"]["실습 저장소"] = (
+            {"type": "url", "url": value} if property_type == "url" else
+            {"type": "rich_text", "rich_text": [{"type": "text", "text": {"content": value}, "plain_text": value}] if value else []}
+        )
+    state = run(ncfg(), fake)
+    base = {r["edu_id"]: r for r in G.scoring.score_all(CFG, load_snapshot(CFG))}
+    for result in state["scores"]:
+        expected = base[result["edu_id"]]
+        assert result["repo"] == expected["repo"]
+        assert result["dims"] == expected["dims"]
+        assert result["gates"] == expected["gates"]
+        assert result["action"] == expected["action"]
+    by_id = {r["edu_id"]: r for r in state["scores"]}
+    assert by_id["EDU-2026-H2-03"]["action"] == "유지"
+    assert "타임아웃" in by_id["EDU-2026-H2-11"]["gates"]["ops035"]["missing"]
+    assert not fake.writes
+
+
+@pytest.mark.parametrize("repo", [
+    "https://github.com/another-org/edu-2026h2-agent-loop",
+    "https://github.com.example.org/not-hateslop-inc/edu-2026h2-agent-loop",
+    "https://gitlab.com/not-hateslop-inc/edu-2026h2-agent-loop",
+    "https://github.com/not-hateslop-inc/edu-unknown",
+])
+def test_other_or_unknown_repositories_do_not_match_by_basename(repo):
+    sessions, _, _ = load_from_notion(ncfg(), NotionClient(transport=FakeNotion(edits={"EDU-2026-H2-03": {"repo": repo}})))
+    snap = load_snapshot(CFG)
+    snap.sessions = sessions
+    result = next(r for r in G.scoring.score_all(CFG, snap) if r["edu_id"] == "EDU-2026-H2-03")
+    assert result["gates"]["ops035"] is None
+    assert result["dims"]["D2"] == 1.0
+    assert result["why"]["D4"]
+
+
 def test_edit_in_notion_changes_verdict():
     # 노션 사본에서 H2-08 본문의 실습 저장소를 OPS-035를 지키는 저장소로 바꾸면 '수정' 판정이 풀린다
     st = run(ncfg(), FakeNotion(edits={"EDU-2026-H2-08": {"repo": "edu-2026h2-agent-loop"}}))
