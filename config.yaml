@@ -91,7 +91,7 @@ gcal:
   allow_write: false         # true 로 바꾸고 --publish-calendar 를 줘야 CLI가 사본 캘린더에 씀. 화면은 '노션 사본' 발행 버튼과 함께 반영
 
 trends:
-  # AI 동향 수집(tools/trend_collector.py) — 공식 출처만. 결과: data/live/trends.json → run --trends 로 반영
+  # AI 동향 수집(tools/trend_collector.py) — 기술 변화 근거는 공식 출처만, 뉴스레터는 신규 주제용. 결과: data/live/trends.json → run --trends 로 반영
   github_repos: [langchain-ai/langchain, langchain-ai/langgraph, anthropics/anthropic-sdk-python,
                  openai/openai-python, modelcontextprotocol/python-sdk, huggingface/transformers]
   releases_per_repo: 5
@@ -100,6 +100,8 @@ trends:
     - https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/main/docs/migration.md
     - https://raw.githubusercontent.com/langchain-ai/docs/main/src/oss/python/migrate/langchain-v1.mdx
     - https://raw.githubusercontent.com/langchain-ai/langchain/master/libs/langchain_v1/README.md
+  news_feeds: [https://www.therundown.ai/feed]   # 뉴스레터(The Rundown AI, 한나 결정 12/1) — 신규 주제 찾기용 보조 출처, 지원 중단 근거로는 안 씀
+  news_articles: 10               # 피드 최신 글 10개 본문만 읽음(가정: 하루 1편, 약 2주치)
   min_sources: 2                  # 서로 다른 출처 2곳 이상에서 나와야 '신규 주제'
   family_by_source:
     "github:huggingface/transformers": 학습·튜닝

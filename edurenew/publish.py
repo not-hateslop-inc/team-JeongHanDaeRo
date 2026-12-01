@@ -27,6 +27,10 @@ def publish(state: dict, out_root: Path | None = None) -> Path:
         rec["검증 오류"] = state.get("errors", {}).get(rec["EDU-ID"], [])
         records.append(rec)
         (run_dir / "materials" / f"{rec['EDU-ID']}.md").write_text(state["materials"][rec["EDU-ID"]], encoding="utf-8")
+    if state.get("proposal_materials"):
+        (run_dir / "materials" / "proposals").mkdir(exist_ok=True)
+        for pid, md in state["proposal_materials"].items():
+            (run_dir / "materials" / "proposals" / f"{pid}.md").write_text(md, encoding="utf-8")
     target = state["curriculum"]["target"]
     (run_dir / f"sessions_{target}.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
     scores = [{k: v for k, v in r.items()} for r in state["scores"]]

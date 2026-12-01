@@ -15,7 +15,10 @@ from __future__ import annotations
 import html
 import json
 import re
+import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
 from datetime import date
 
 UA = {"User-Agent": "EduRenew-trend-collector/1.0 (+https://github.com/not-hateslop-inc/team-JeongHanDaeRo)"}
@@ -43,6 +46,13 @@ def _get(url: str, timeout: int = 20) -> str:
     req = urllib.request.Request(url, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", errors="replace")
+
+
+def _rss_date(s: str | None) -> str:
+    try:
+        return parsedate_to_datetime(s).date().isoformat()
+    except Exception:
+        return ""
 
 
 def html_to_text(s: str) -> str:
@@ -80,6 +90,21 @@ def collect(cfg: dict, fetch=_get) -> list[dict]:
             items.append({"source": "page", "url": page, "title": page, "published": "", "text": html_to_text(fetch(page))[:30000]})
         except Exception as e:
             errors.append(f"{page}: {e}")
+    for feed in tc.get("news_feeds", []):
+        # 뉴스레터는 '요즘 뜨는 주제'만 찾는 보조 출처. 지원 중단 근거(extract_*)에는 쓰지 않는다.
+        try:
+            root = ET.fromstring(fetch(feed))
+            host = urllib.parse.urlsplit(feed).netloc.removeprefix("www.")
+            for it in root.findall(".//item")[: tc.get("news_articles", 10)]:
+                link, title = it.findtext("link") or feed, it.findtext("title") or ""
+                try:
+                    body = html_to_text(fetch(link))[:20000]
+                except Exception:
+                    body = it.findtext("description") or ""  # 본문을 못 읽으면 피드 요약만
+                items.append({"source": f"news:{host}", "url": link, "title": title,
+                              "published": _rss_date(it.findtext("pubDate")), "text": f"{title}\n{body}"})
+        except Exception as e:
+            errors.append(f"{feed}: {e}")
     if errors:
         items.append({"source": "_errors", "url": "", "title": "수집 실패", "published": "", "text": "\n".join(errors)})
     return items
@@ -100,7 +125,7 @@ def extract_rule(items: list[dict], cfg: dict) -> list[dict]:
     out, seen = [], set()
     today = cfg.get("reference_date") or date.today().isoformat()
     for it in items:
-        if it["source"] == "_errors":
+        if it["source"] == "_errors" or it["source"].startswith("news:"):
             continue
         for sent in re.split(r"(?<=[.!?])\s+|\n+", it["text"]):
             if sent.lstrip().startswith(("#", "//", ">>>", "$ ")) and "`" not in sent.lstrip()[:3] and not sent.lstrip().startswith("##"):
@@ -150,6 +175,7 @@ def extract_llm(items: list[dict], cfg: dict, llm) -> tuple[list[dict], list[str
     for it in items:
         if it["source"] == "_errors" or not it["text"].strip():
             continue
+        news = it["source"].startswith("news:")  # 뉴스레터는 새 개념만 받고 '대체됨' 신호는 버린다
         text = it["text"][:12000]
         raw = llm.complete(LLM_SYSTEM, f"출처: {it['url']}\n원문:\n{text}")
         try:
@@ -163,7 +189,7 @@ def extract_llm(items: list[dict], cfg: dict, llm) -> tuple[list[dict], list[str
             if len(q) < 20 or q not in text:
                 continue  # 원문에 없는 인용 → 버림
             ok += 1
-            if x.get("kind") == "replaced" and x.get("symbol"):
+            if x.get("kind") == "replaced" and x.get("symbol") and not news:
                 ents.append({"entity": f"live:{x['symbol']}", "family": "Agent", "match": [x["symbol"].split(".")[-1]], "core": False,
                              "official_replacement": {"status": "replaced", "by": x.get("replacement") or "공식 문서 참조",
                                                       "evidence": q, "url": it["url"], "checked": today},
@@ -191,8 +217,10 @@ def emerging(items: list[dict], cfg: dict, extra_concepts: list[str] | None = No
                 if m:
                     hits.append({"url": it["url"], "quote": _sentence(it["text"], m.start(), m.end()), "source": it["source"]})
                     break
-        if len({h["source"] for h in hits}) >= tc.get("min_sources", 2):
-            out.append({"topic": topic, "keywords": kws, "signals": [f"공식 출처 {len(hits)}곳에서 언급"],
+        # 공식 출처는 저장소·패키지 단위, 뉴스레터는 호(글) 단위로 센다 — 여러 호에 반복되면 '뜨는 주제'.
+        if len({h["url"] if h["source"].startswith("news:") else h["source"] for h in hits}) >= tc.get("min_sources", 2):
+            news = sum(h["source"].startswith("news:") for h in hits)
+            out.append({"topic": topic, "keywords": kws, "signals": [f"출처 {len(hits)}곳에서 언급(공식 {len(hits) - news} · 뉴스 {news})"],
                         "urls": [h["url"] for h in hits][:5], "quotes": [h["quote"] for h in hits][:3]})
     return out
 
@@ -244,7 +272,15 @@ def apply_to_curriculum(curriculum: dict, snap, scores: list[dict] | None = None
     for t in topics:
         cov = [it for it in curriculum["sessions"] if _covers(it, snap, t.get("keywords") or [t["topic"]])]
         if not cov:
-            proposals.append({"topic": t["topic"], "urls": t["urls"][:3], "reason": "2027 상반기 초안에 이 주제를 다루는 회차 없음"})
+            # 다루는 회차가 없으면 슬롯 밖 '신규 제안' 회차로 교육자료 초안을 만든다(배치·승인은 노헤슬 안건).
+            n = len(proposals) + 1
+            item = {"source": None, "title": f"{t['topic']} 실습 (동향 신규 제안)", "families": [], "level": "심화",
+                    "repo": None, "action": "신규", "events": [], "pre": [], "slot": None, "llm_heavy": True, "optional": True,
+                    "new_id": f"{curriculum.get('target', 'NEXT')}-PROP-{n:02d}",
+                    "changes": [f"최신 동향 반영: {t['topic']} — 근거 {t['urls'][0]}"],
+                    "trend_topics": [{"topic": t["topic"], "urls": t["urls"][:3], "quotes": t.get("quotes", [])[:2]}]}
+            proposals.append({"topic": t["topic"], "urls": t["urls"][:3], "reason": "2027 상반기 초안에 이 주제를 다루는 회차 없음",
+                              "item": item})
             continue
         for it in cov[-2:]:  # 가장 뒤(심화) 회차 최대 2개
             it.setdefault("changes", []).append(f"최신 동향 반영: {t['topic']} — 근거 {t['urls'][0]}")

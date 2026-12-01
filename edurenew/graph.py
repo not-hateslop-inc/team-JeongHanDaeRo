@@ -44,6 +44,7 @@ class State(TypedDict, total=False):
     alerts: list
     records: list
     materials: dict
+    proposal_materials: dict
     errors: dict
     attempts: int
     needs_review: list
@@ -137,7 +138,12 @@ def renew_node(state: State) -> State:
         else:
             records.append(rec)
         mats[nid] = mat
-    return {"records": records, "materials": mats, "attempts": state.get("attempts", 0) + 1,
+    props = dict(state.get("proposal_materials") or {})
+    for p in state["curriculum"].get("trend_proposals", []):
+        it = p.get("item")
+        if it and it["new_id"] not in props:  # 슬롯 밖 동향 신규 제안 — 승인·발행 대상이 아닌 제안 자료
+            props[it["new_id"]] = materials.teaching_material(cfg, snap, it, materials.session_record(cfg, snap, it, state["links"], state["event_costs"]), llm)
+    return {"records": records, "materials": mats, "proposal_materials": props, "attempts": state.get("attempts", 0) + 1,
             "trace": state.get("trace", []) + [{"node": "llm", **x} for x in llm.log[len([t for t in state.get("trace", []) if t.get("node") == "llm"]):]] + [{"node": "renew_copy", "attempt": state.get("attempts", 0) + 1,
                                                  "regenerated": sorted(redo) if records else "all", "llm_calls": llm.calls}]}
 
