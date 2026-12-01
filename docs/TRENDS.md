@@ -22,12 +22,13 @@ config.yaml trends ──▶ tools/trend_collector.py ──▶ data/live/trends
 
 ## 2. 수집 대상 — 무엇을 어디서
 
-**공식 출처만 쓴다.** 블로그, 뉴스, SNS, 순위 사이트는 쓰지 않는다. 모든 항목에 수집일·URL을 남긴다.
+**기술 변화(대체·중단) 근거는 공식 출처만 쓴다.** 12/1 한나 결정으로 뉴스레터 The Rundown AI를 **신규 주제 찾기용 보조 출처**로 추가했다. 뉴스는 기술 신호(규칙·LLM의 '대체됨')에는 쓰지 않는다. 블로그·SNS·순위 사이트는 쓰지 않는다. 모든 항목에 수집일·URL을 남긴다.
 
 | 종류 | 대상 (config 기본값) | 가져오는 자료 | 호출 |
 | --- | --- | --- | --- |
 | GitHub 릴리스 | `langchain-ai/langchain`, `langchain-ai/langgraph`, `anthropics/anthropic-sdk-python`, `openai/openai-python`, `modelcontextprotocol/python-sdk`, `huggingface/transformers` | 최근 릴리스 5개의 제목·본문(릴리스 노트)·게시일·URL | `GET api.github.com/repos/{repo}/releases?per_page=5` (`GITHUB_TOKEN` 있으면 인증, 없으면 시간당 60회 제한) |
 | PyPI | `langchain`, `langgraph`, `langchain-core`, `anthropic`, `openai`, `mcp`, `transformers`, `peft` | 최신 버전, 업로드일, summary, description(앞 2만 자) | `GET pypi.org/pypi/{pkg}/json` |
+| 뉴스레터(보조) | `news_feeds: [https://www.therundown.ai/feed]`, `news_articles: 10` | RSS 최신 10호의 글 본문(앞 2만 자, 실패 시 피드 요약). source `news:therundown.ai` | `GET` 피드 → 각 글 |
 | 공식 문서 원문 | MCP Python SDK `docs/migration.md`, LangChain `migrate/langchain-v1.mdx`, LangChain v1 `README.md` (모두 `raw.githubusercontent.com`) | 마이그레이션 가이드 본문(앞 3만 자, HTML 태그 제거) | `GET` 원문 |
 
 - 출처 하나가 실패해도 전체는 계속 진행한다. 실패한 출처는 결과의 `errors`에 남는다.
@@ -52,8 +53,10 @@ config.yaml trends ──▶ tools/trend_collector.py ──▶ data/live/trends
 
 ### 3-2. 신규 주제(emerging_topics)
 
-- `config trends.watch_topics`의 주제별 키워드가 **서로 다른 출처 `min_sources`(기본 2)곳 이상**에 나오면 신규 주제로 본다.
-- 기본 감시 주제 8개: GraphRAG · MCP · A2A·멀티 에이전트 · 컨텍스트 엔지니어링 · 구조화 출력 · 에이전트 평가 · Computer Use·브라우저 에이전트 · 에이전트 스킬
+- `config trends.watch_topics`의 주제별 키워드가 **서로 다른 출처 `min_sources`(기본 2)곳 이상**에 나오면 신규 주제로 본다. 공식 출처는 저장소·패키지 단위, 뉴스레터는 호(글) 단위로 센다(여러 호에 반복되면 '뜨는 주제'). `signals`에 '공식 N · 뉴스 M'을 적는다.
+- 다루는 2027 회차가 없으면 슬롯 밖 제안 회차로 교육자료 초안을 만든다(`materials/proposals/<반기>-PROP-NN.md`, 승인·발행 대상 아님, 노헤슬 안건).
+- 기술 신호가 이전 반기 회차의 실습 저장소에만 있으면 후속 2027 자료에 '이 저장소를 다시 쓰면 교체' 참고만 붙이고 판정은 유지한다(PR #24).
+- 기본 감시 주제 8개: GraphRAG · MCP · A2A·멀티 에이전트 · 컨텍스트 엔지니어링 · 구조화 출력 · 에이전트 평가 · Computer Use·브라우저 에이전트 · 에이전트 스킬(12/2 키워드를 `agent skills`, `SKILL.md`로 좁힘 — 일반 단어 `skills` 과다 탐지 방지)
 - LLM이 찾은 `new_concept`는 감시 주제에 임시로 추가해 같은 기준으로 판단한다.
 - 결과: `{"topic", "keywords", "signals", "urls"(최대 5), "quotes"(최대 3)}`
 
@@ -94,7 +97,12 @@ python -m pytest -q tests/test_trends.py
  "llm_validation": [{"url": "...", "accepted": 1, "proposed": 2}]}
 ```
 
-## 6. 현재 수집본 (`data/live/trends.json`, 2026-11-29 수집 · 수집일 표기 2026-12-03)
+## 6. 현재 수집본 (`data/live/trends.json`, 2026-12-01 재수집, 규칙 추출)
+
+- 12/1: 51건(공식 41 + The Rundown AI 10호), 실패 0, 기술 신호 19(`trust_remote_code` 추가), 신규 주제 1(구조화 출력 → 제안 자료). Rundown 10호는 감시 주제와 겹치는 글이 없었다(규제·하드웨어·로봇 등 일반 뉴스). `--llm`으로 새 개념을 뽑아도 여러 호에 반복된 개념이 없었고, 공식 출처에서 'Client' 같은 잡음 주제가 나와 커밋본은 규칙 추출 결과다.
+
+아래는 11/29 수집 기록이다.
+
 
 - 성공 17곳(항목 41건): GitHub 릴리스 6개 저장소 × 5건 + PyPI 8개 + 공식 문서 원문 3개. 실패 0건
 - 기술 신호 18건. 주요 신호: `FastMCP → MCPServer`, `McpError → MCPError`, `RequestParams.Meta → RequestParamsMeta`, `past_key_values → cache`(transformers), `create_react_agent → create_agent`
@@ -122,8 +130,8 @@ python -m pytest -q tests/test_trends.py
 
 1. **(11/29 완료, §6) GitHub 릴리스 포함 재수집**: `.env`에 `GITHUB_TOKEN` → `python tools/trend_collector.py --today <시연일>` → `errors`가 비었는지 확인하고 `data/live/trends.json`을 커밋한다.
    - 수용 기준: GitHub 6곳 수집 성공, 리포트 출처 수 17곳 이상
-2. **LLM 추출 검증**: `--llm`으로 실행하고 `llm_validation`에서 채택·폐기 수를 확인한다. README 5기 주제 표에 "인용 검증으로 N건 폐기"를 기록한다.
+2. **(12/1 시도, §6) LLM 추출 검증**: 공식 출처에서 'Client'·'LangGraph' 같은 잡음 주제가 나와 커밋본에는 쓰지 않음. 개념 이름 필터가 필요하다. 원래 계획: `--llm`으로 실행하고 `llm_validation`에서 채택·폐기 수를 확인한다. README 5기 주제 표에 "인용 검증으로 N건 폐기"를 기록한다.
 3. **(11/29 완료, §6) 오탐 정리**: 수집본의 기술 신호를 사람이 검토해 오탐 패턴을 `STOP`·정규식에 반영하고, `tests/test_trends.py`에 회귀 케이스를 추가한다.
-4. **감시 주제 보강**: `에이전트 스킬` 키워드 좁히기. 필요하면 교육 세션 주제 계열(Agent·RAG·MCP·학습·튜닝·평가)과 1:1로 맞추기.
+4. **(12/2 완료) 감시 주제 보강**: `에이전트 스킬` 키워드를 `agent skills`, `SKILL.md`로 좁힘. 필요하면 교육 세션 주제 계열(Agent·RAG·MCP·학습·튜닝·평가)과 1:1로 맞추기.
 5. **출처 확장(선택)**: LangGraph·Anthropic·OpenAI의 CHANGELOG 원문(raw)을 `pages`에 추가. 공식 저장소 파일만 넣는다.
-- 지켜야 할 것: 공식 출처만, 수집일·URL·인용 필수, 금액·일정 계산과 무관, 테스트는 네트워크 없이 통과해야 함
+- 지켜야 할 것: 기술 변화 근거는 공식 출처만(뉴스레터는 신규 주제용), 수집일·URL·인용 필수, 금액·일정 계산과 무관, 테스트는 네트워크 없이 통과해야 함

@@ -117,4 +117,4 @@ trends:
     구조화 출력: [structured output, response_format, json schema]
     에이전트 평가: [agent evaluation, evals, LLM-as-a-judge]
     Computer Use·브라우저 에이전트: [computer use, browser agent]
-    에이전트 스킬: [agent skills, skills]
+    에이전트 스킬: [agent skills, SKILL.md]   # 'skills' 단독은 일반 단어라 과다 탐지(TRENDS.md §7)
