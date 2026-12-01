@@ -57,11 +57,12 @@ class LLM:
     def online(self) -> bool:
         return self.provider in ("anthropic", "openai")
 
-    def complete(self, system: str, prompt: str, max_tokens: int = 1500) -> str | None:
+    def complete(self, system: str, prompt: str, max_tokens: int = 1500, *, response_schema: dict | None = None) -> str | None:
         if not self.online:
             return None
         model = os.getenv("EDURENEW_MODEL", "default")
-        key = hashlib.sha256(f"{self.provider}|{model}|{self.cfg['temperature']}|{system}|{prompt}".encode()).hexdigest()[:20]
+        schema_key = "" if response_schema is None else json.dumps(response_schema, sort_keys=True)
+        key = hashlib.sha256(f"{self.provider}|{model}|{self.cfg['temperature']}|{system}|{prompt}{schema_key}".encode()).hexdigest()[:20]
         fp = self.cache / f"{key}.json"
         if fp.exists():
             self.log.append({"key": key, "cached": True, "model": model})
@@ -69,12 +70,15 @@ class LLM:
         if self.calls >= self.cfg["max_calls"]:
             raise CallLimitExceeded(f"LLM 호출 상한 {self.cfg['max_calls']}회 도달 — 실행을 멈추고 이유를 기록")
         self.calls += 1
-        text = self._call(system, prompt, max_tokens)
+        text = self._call(system, prompt, max_tokens, response_schema=response_schema) if response_schema else self._call(system, prompt, max_tokens)
         fp.write_text(json.dumps({"text": text}, ensure_ascii=False), encoding="utf-8")
         self.log.append({"key": key, "cached": False, "model": model})
         return text
 
-    def _call(self, system: str, prompt: str, max_tokens: int) -> str:  # pragma: no cover - 네트워크
+    def complete_structured(self, system: str, prompt: str, schema: dict) -> str | None:
+        return self.complete(system, prompt, response_schema=schema)
+
+    def _call(self, system: str, prompt: str, max_tokens: int, *, response_schema: dict | None = None) -> str:  # pragma: no cover - 네트워크
         if self.provider == "anthropic":
             import anthropic
             client = anthropic.Anthropic(timeout=60, max_retries=2)
@@ -85,6 +89,8 @@ class LLM:
         from openai import OpenAI
         client = OpenAI(timeout=60, max_retries=2)
         model = os.getenv("EDURENEW_MODEL") or "gpt-4o-mini"
+        options = {"response_format": {"type": "json_schema", "json_schema": {"name": "d3_evidence_selection", "strict": True, "schema": response_schema}}} if response_schema else {}
         r = client.chat.completions.create(model=model, temperature=self.cfg["temperature"], max_tokens=max_tokens,
+                                           **options,
                                            messages=[{"role": "system", "content": system}, {"role": "user", "content": prompt}])
         return r.choices[0].message.content or ""

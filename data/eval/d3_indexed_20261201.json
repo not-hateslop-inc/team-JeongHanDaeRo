@@ -1,0 +1,56 @@
+{
+  "date": "2026-12-01",
+  "protocol": "원문 후보 ID 선택과 엄격한 JSON Schema",
+  "model": "gpt-4o-mini",
+  "new_calls": 5,
+  "previous_accepted": 0,
+  "accepted": 1,
+  "sample_count": 5,
+  "cases": [
+    {
+      "edu_id": "EDU-2025-H2-13",
+      "accepted": true,
+      "evidence_id": "L12",
+      "score": 1.0,
+      "rejected": "",
+      "quote_from_source": true
+    },
+    {
+      "edu_id": "EDU-2026-H1-08",
+      "accepted": false,
+      "evidence_id": null,
+      "score": null,
+      "rejected": "기술 이름과 일치하는 공식 대체 신호가 없음",
+      "quote_from_source": false
+    },
+    {
+      "edu_id": "EDU-2026-H2-03",
+      "accepted": false,
+      "evidence_id": null,
+      "score": null,
+      "rejected": "존재하지 않는 원문 근거 ID 또는 기술 이름",
+      "quote_from_source": false
+    },
+    {
+      "edu_id": "EDU-2026-H2-08",
+      "accepted": false,
+      "evidence_id": null,
+      "score": null,
+      "rejected": "기술 이름과 일치하는 공식 대체 신호가 없음",
+      "quote_from_source": false
+    },
+    {
+      "edu_id": "EDU-2026-H2-10",
+      "accepted": false,
+      "evidence_id": null,
+      "score": null,
+      "rejected": "존재하지 않는 원문 근거 ID 또는 기술 이름",
+      "quote_from_source": false
+    }
+  ],
+  "limitations": [
+    "5건의 사례 점검이며 독립 정확도 평가가 아님",
+    "후보 추출 규칙이 유효한 근거를 놓칠 수 있음",
+    "4건은 미채택이어서 LLM 판단 품질 개선 전체는 미완료"
+  ]
+}

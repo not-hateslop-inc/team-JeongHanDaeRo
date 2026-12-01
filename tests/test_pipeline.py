@@ -105,21 +105,28 @@ def test_llm_d3_quote_validation_rejects_hallucinated_quote():
 
     class Fake:
         online = True
-        def __init__(self, **ans): self.ans = ans
-        def complete(self, system, prompt): return _j.dumps(self.ans, ensure_ascii=False)
+        def __init__(self, **ans):
+            self.ans = {"assessment": "obsolete" if ans.get("score") else "current", "signal_entity": "langchain-agentexecutor", **ans}
+        def complete(self, system, prompt):
+            candidates = _j.loads(prompt.split("\n", 1)[1])
+            evidence = next((c for c in candidates if self.ans["quote"] in c["quote"]), None)
+            return _j.dumps({"assessment": self.ans["assessment"], "evidence_id": evidence["evidence_id"] if evidence else "missing",
+                             "symbol": self.ans["symbol"], "signal_entity": self.ans["signal_entity"] if self.ans["score"] else None,
+                             "severity": ("partial" if self.ans["score"] == 0.5 else "full") if self.ans["score"] else None,
+                             "reason": self.ans["reason"]}, ensure_ascii=False)
     tech, policy = "EDU-2025-H2-13", "EDU-2026-H2-10"
     q_tech = "이번에는 LangChain AgentExecutor로 옮긴다."
     ok, _ = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="AgentExecutor", reason="r", quote=q_tech), [tech])
     bad, logs = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="X", reason="r", quote="본문에 없는 지어낸 인용 문장입니다만"), [tech])
     assert tech in ok and tech not in bad and logs[0]["accepted"] is False
     alias, _ = scoring.llm_d3_judgements(SNAP, Fake(score=0.5, symbol="langchain-agentexecutor", reason="r", quote=q_tech), [tech])
-    assert tech in alias                                   # 신호 이름 형태도 인용 속 단어와 맞으면 채택
+    assert tech not in alias                               # symbol은 본문에 나온 실제 API 이름이어야 한다
     # 11/30 κ 검토: 사내 정책 문장('API Key 사용량 70% 알림')을 근거로 낡음 판정 → 기술 이름이 없으니 버림
     q_pol = "교육용 API Key 사용량 70% 알림(1회차 정책)도 이 숫자를 봅니다."
     pol, logs = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="", reason="r", quote=q_pol), [policy])
-    assert policy not in pol and "기술 이름" in logs[0]["rejected"]
+    assert policy not in pol and not logs[0]["accepted"]
     fresh, _ = scoring.llm_d3_judgements(SNAP, Fake(score=0, symbol="", reason="r", quote=q_pol), [policy])
-    assert fresh[policy]["score"] == 0                     # '현재도 맞음' 판정은 기술 이름 없이 채택
+    assert policy not in fresh                             # 키 정책만으로 기술이 현재도 맞다고 확정하지 않는다
 
 
 def test_validate_blocks_amounts_in_material():

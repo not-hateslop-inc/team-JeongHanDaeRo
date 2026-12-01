@@ -1,0 +1,89 @@
+{
+  "date": "2026-12-01",
+  "purpose": "D3 참고 예시 적용 후 실제 응답 품질 재확인",
+  "model": "gpt-4o-mini",
+  "temperature": 0,
+  "sample_count": 5,
+  "new_calls": 5,
+  "cached_calls": 0,
+  "before_accepted": 0,
+  "after_accepted": 0,
+  "input_sha256": "4bcd917705bc4391469322e2a74bdc65e03d9573d6a5a4f910c522ff32faa52d",
+  "system_sha256": "1ec96c1488594578074389af4208815b6301adc8a63a41543d3c1095ebda8ca9",
+  "conclusion": "개선 근거를 확인하지 못함. 0/5에서 0/5로 동일하며 잘못된 응답 차단은 유지됨.",
+  "examples_applied": 2,
+  "case_overlaps_training": [
+    "EDU-2026-H2-03",
+    "EDU-2026-H2-10"
+  ],
+  "reviewer_type": "Codex의 원문 대조 검토. 독립 사람 평가 아님.",
+  "limitations": [
+    "5건 단일 실행의 사례 점검으로 일반화할 수 없음",
+    "2건은 프롬프트 예시에 사용한 자료여서 독립 표본이 아님",
+    "채택률은 검증 통과 비율이며 정답률이나 전체 모델 정확도가 아님",
+    "이전 실행은 코드 기본 모델을 사용했고 명시적인 응답 모델 메타데이터는 별도로 보관되지 않음"
+  ],
+  "cases": [
+    {
+      "edu_id": "EDU-2025-H2-13",
+      "before_accepted": false,
+      "before_rejection": "원문 인용 검증 실패",
+      "after_accepted": false,
+      "after_rejection": "원문 인용 검증 실패",
+      "assessment": "obsolete",
+      "score": 0,
+      "quote_exact": false,
+      "symbol_in_body": true,
+      "review_note": "원문과 다른 인용. obsolete와 score 0도 모순."
+    },
+    {
+      "edu_id": "EDU-2026-H1-08",
+      "before_accepted": false,
+      "before_rejection": "현재 실습 근거가 아니거나 추측에 의존함",
+      "after_accepted": false,
+      "after_rejection": "현재 실습 근거가 아니거나 추측에 의존함",
+      "assessment": "obsolete",
+      "score": 0,
+      "quote_exact": true,
+      "symbol_in_body": true,
+      "review_note": "지난 반기 API에 대한 질문을 현재 사용 근거로 삼음. obsolete와 score 0도 모순."
+    },
+    {
+      "edu_id": "EDU-2026-H2-03",
+      "before_accepted": false,
+      "before_rejection": "원문 인용 검증 실패",
+      "after_accepted": false,
+      "after_rejection": "원문 인용 검증 실패",
+      "assessment": "obsolete",
+      "score": 0,
+      "quote_exact": false,
+      "symbol_in_body": true,
+      "review_note": "현재 본문에 없는 AgentExecutor 설명을 인용함. obsolete와 score 0도 모순."
+    },
+    {
+      "edu_id": "EDU-2026-H2-08",
+      "before_accepted": false,
+      "before_rejection": "원문 인용 검증 실패",
+      "after_accepted": false,
+      "after_rejection": "판정과 점수 불일치",
+      "assessment": "obsolete",
+      "score": 0,
+      "quote_exact": true,
+      "symbol_in_body": true,
+      "review_note": "현재 create_agent를 대체된 기술로 잘못 설명함. obsolete와 score 0도 모순."
+    },
+    {
+      "edu_id": "EDU-2026-H2-10",
+      "before_accepted": false,
+      "before_rejection": "근거 부족: 측정 안 함",
+      "after_accepted": false,
+      "after_rejection": "근거 부족: 측정 안 함",
+      "assessment": "uncertain",
+      "score": null,
+      "quote_exact": false,
+      "symbol_in_body": false,
+      "review_note": "불확실 응답은 미채택되지만 실습이 없다는 이유는 실제 평가 코드와 맞지 않음."
+    }
+  ],
+  "notion_writes": 0
+}
