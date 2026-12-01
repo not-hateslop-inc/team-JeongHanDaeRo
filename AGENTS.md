@@ -89,6 +89,7 @@ python -m edurenew run --approve all
 | `edurenew/gcal.py`, `tools/gcal_auth.py`·`gcal_bootstrap.py` | 공통 캘린더 사본: 원본 공개 ICS 읽기, 사본 생성, 승인된 2027 회차 동기화(Google Calendar API, `GCAL_*`) |
 | `edurenew/finance_sheet.py` | 회계 구글 시트 바로 읽기(`--finance sheet`, 열 위치 맞춤) |
 | `tools/notion_bootstrap.py` | 스냅샷으로 노션 사본 DB 생성(세션 49·운영 행사·운영 문서 36·교육·지식 문서 54, relation을 사본 안에서 연결). `--ops-only`·`--docs-only`·`--sync-ops` |
+| `tools/reset_demo.py` | 시연 전 상태로 되돌리기: 노션 사본의 2027 초안·판정 열·안내 블록, 캘린더 사본의 에이전트 일정만 삭제(기본 미리 보기, `--yes`) |
 | `tools/build_docs_snapshot.py` | 공개 원본 노션의 교육·지식 문서 54건·운영 DB(행사 9·문서 36) 본문 전문 → `data/snapshot/knowledge_docs.json`·`ops_docs.json`(읽기 전용) |
 | `edurenew/trends.py`, `tools/trend_collector.py` | 공식 출처 동향 수집·추출, 2차 점수 병합, 커리큘럼·자료 반영 |
 | `edurenew/messages.py` | 4명 알림 메일: 역할별 메시지 생성(발행 때 messages.json), 검사(금액·키·POL-003), 미리 보기·SMTP 발송·중복 기록 |
