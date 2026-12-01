@@ -80,7 +80,7 @@ c4.metric("예산 판정", S["budget"]["fit_label"])
 for a in S["alerts"]:
     (st.error if a["level"] == "빨강" else st.warning if a["level"] == "노랑" else st.success)(f"[{a['level']}] {a['kind']}: {a['detail']}")
 
-tab1, tab2, tab3, tab4 = st.tabs(["세션 판정", "2027 상반기 초안", "재무 연결", "승인·발행"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["세션 판정", "2027 상반기 초안", "재무 연결", "승인·발행", "판정 검증"])
 with tab1:
     df = pd.DataFrame([{"EDU-ID": r["edu_id"], "세션": r["title"], "건강도": r["health"], "동향": r["align"], "정렬값": r["sort"],
                         "커버리지": r["coverage"], "조치": r["action"]} for r in S["scores"]])
@@ -168,3 +168,27 @@ with tab4:
             label = "승인된 결과를 노션에 발행·재시도" if to_notion else "승인된 결과를 로컬에 다시 저장"
             if st.button(label, disabled=not can_approve or bool(destination_error) or not S["approval"].get("approved")):
                 save_from_ui(S, to_notion)
+
+with tab5:
+    # plan.md §10·§11: κ와 놓친 사례를 화면에도 공개한다. 표본이 작아 참고치로만 표시.
+    kp = Path(__file__).with_name("data") / "eval" / "kappa_yoon_20261201.json"
+    if kp.exists():
+        k = json.loads(kp.read_text(encoding="utf-8"))
+        st.subheader("사람 판단과의 일치도 (Cohen's κ)")
+        a, b, c = st.columns(3)
+        a.metric("κ", f"{k['kappa']:.2f}")
+        b.metric("일치율", f"{k['agreement']:.0%}", help=f"우연 일치 기대값 {k['expected_agreement']:.0%}")
+        c.metric("표본", f"{k['n']}건", help=f"{k['reviewer']} · {k['review_date']} · 시스템 기준일 {k['system_reference_date']}")
+        rows = [{"EDU-ID": x["edu_id"], "사람": x["human"], "시스템": x["system"], "일치": "✓" if x["human"] == x["system"] else "놓침",
+                 "사람 의견": x["user_note"]} for x in k["comparisons"]]
+        st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
+        st.caption("한계: " + " · ".join(k["limitations"]))
+    la = S["link_acc"]
+    st.subheader("부서 간 연결 추출 정확도")
+    st.write(f"정답 연결 {la['tp'] + la['fn']}건 중 {la['tp']}건 찾음 — 재현율 {la['recall']:.0%}, 정밀도 {la['precision']:.0%}")
+    if la.get("misses"):
+        st.write("놓친 연결", la["misses"])
+    if S.get("doc_scores"):
+        st.subheader("교육·지식 문서 판정")
+        st.dataframe(pd.DataFrame([{"문서": d["title"], "유형": d["type"], "관련 세션": ", ".join(d["sessions"]), "판정": d["action"],
+                                    "이유": "; ".join(d["reasons"])} for d in S["doc_scores"]]), hide_index=True, width="stretch")
