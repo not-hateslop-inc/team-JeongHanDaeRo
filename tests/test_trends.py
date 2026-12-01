@@ -81,6 +81,11 @@ def test_trends_change_second_score_curriculum_and_materials(tmp_path):
     nid = next(a["new_id"] for a in ts["applied"] if a["topic"] == "GraphRAG")
     mat = st["materials"][nid]
     assert "## 최신 동향 반영" in mat and "https://example.test/rel-a" in mat and nid not in st["errors"]
+    cond = [a for a in ts["applied"] if a.get("conditional") == "EDU-2026-H1-11"]   # 이전 버전 저장소에만 있는 신호
+    assert cond and cond[0]["topic"] == "FastMCP"
+    item = next(it for it in st["curriculum"]["sessions"] if it["new_id"] == cond[0]["new_id"])
+    assert item["action"] == "유지"                                        # 후속 자료가 낡았다고 단정하지 않음
+    assert "이 저장소를 다시 쓰면 교체" in st["materials"][item["new_id"]]
     assert st["digest"] != load_snapshot(CFG).digest                     # 동향이 바뀌면 결과 폴더도 다름
 
 
