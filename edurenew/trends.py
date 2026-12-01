@@ -269,6 +269,32 @@ def apply_to_curriculum(curriculum: dict, snap, scores: list[dict] | None = None
                 if it.get("action") == "유지":
                     it["action"] = "보완"
                 applied.append({"topic": ent["entity"].replace("live:", ""), "session": it["title"], "new_id": it.get("new_id")})
+    # 2) 신호가 이전 버전(앞선 반기)의 실습 저장소에만 있으면: 판정은 바꾸지 않고 '재사용 시 교체' 참고만 붙인다.
+    #    후속 회차 본문·저장소에 그 심볼이 없으므로 현재 자료가 낡았다고 단정하지 않는다.
+    for it in curriculum["sessions"]:
+        seen, stack = set(), list((snap.session(it.get("source") or "") or {}).get("prev", []))
+        while stack:
+            pid = stack.pop()
+            if pid in seen:
+                continue
+            seen.add(pid)
+            stack += (snap.session(pid) or {}).get("prev", [])
+            r, prev = by_id.get(pid), snap.session(pid) or {}
+            if not r or not prev.get("repo") or prev.get("repo") == it.get("repo"):
+                continue
+            for ent in live.values():
+                if not any(ent["entity"] in w for w in r.get("align_why", [])):
+                    continue
+                rep = ent.get("official_replacement") or {}
+                url = rep.get("url") or (ent.get("live_evidence") or [{}])[0].get("url", "")
+                name = ent["entity"].replace("live:", "")
+                ch = (f"참고(이전 버전 {pid} 실습 저장소 {prev['repo']}): {name} → {rep.get('by', '공식 문서 참조')} "
+                      f"— 이 저장소를 다시 쓰면 교체, 근거 {url}")
+                if ch not in it.setdefault("changes", []):
+                    it["changes"].append(ch)
+                    it.setdefault("trend_topics", []).append({"topic": f"{name} 교체(이전 버전 저장소 재사용 시)",
+                                                              "urls": [url], "quotes": [rep.get("evidence", "")][:1]})
+                    applied.append({"topic": name, "session": it["title"], "new_id": it.get("new_id"), "conditional": pid})
     for t in topics:
         cov = [it for it in curriculum["sessions"] if _covers(it, snap, t.get("keywords") or [t["topic"]])]
         if not cov:

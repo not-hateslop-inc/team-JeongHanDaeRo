@@ -73,7 +73,8 @@ def render_report(state: dict) -> str:
             L.append("- 새 기술 신호(2차 점수 근거): " + ", ".join(e.replace("live:", "") for e in ts["entities"][:12]))
         L += ["", "| 신규 주제·기술 신호 | 반영한 2027 회차 |", "| --- | --- |"]
         for a in ts.get("applied", []):
-            L.append(f"| {a['topic']} | {a['new_id']} {a['session']} (최신 동향 반영 절 추가) |")
+            how = f"이전 버전 {a['conditional']} 저장소 재사용 시 교체 참고 — 판정 유지" if a.get("conditional") else "최신 동향 반영 절 추가"
+            L.append(f"| {a['topic']} | {a['new_id']} {a['session']} ({how}) |")
         for p in ts.get("proposals", []):
             mat = f" · 교육자료 초안 `materials/proposals/{p['item']['new_id']}.md`" if p.get("item") else ""
             L.append(f"| {p['topic']} | 없음 → **신규 제안 후보**(노헤슬 안건){mat}: {', '.join(p['urls'][:2])} |")
