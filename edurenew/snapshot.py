@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import hashlib
 import json
+import os
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
@@ -16,7 +17,16 @@ SNAP = ROOT / "data" / "snapshot"
 
 def load_config(path: Path | None = None) -> dict:
     with open(path or ROOT / "config.yaml", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        cfg = yaml.safe_load(f)
+    # 개인 DB 주소는 추적되는 config.yaml 대신 무시된 로컬 JSON에 둘 수 있다.
+    local = os.getenv("EDURENEW_NOTION_CONFIG") if path is None else None
+    if local:
+        local_path = Path(local)
+        if not local_path.is_absolute():
+            local_path = ROOT / local_path
+        values = json.loads(local_path.read_text(encoding="utf-8"))
+        cfg.setdefault("notion", {}).update(values["notion"])
+    return cfg
 
 
 def _json(name: str) -> dict:

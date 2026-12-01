@@ -12,6 +12,7 @@ import re
 
 from .notion_api import NotionClient, NotionError, md_to_blocks, notion_id, plain, prop_value, rich
 from .notion_source import DEFAULT_MAP, _find_prop
+from .notion_targets import publication_config
 
 def _props_for(rec: dict, schema: dict, pmap: dict) -> dict:
     """세션 레코드 → 대상 DB 스키마에 맞는 속성. 스키마에 없는 속성·relation은 건너뛴다(relation은 텍스트로 본문에 남김)."""
@@ -43,7 +44,10 @@ def _props_for(rec: dict, schema: dict, pmap: dict) -> dict:
         elif t == "date":
             out[real] = {"date": {"start": str(val)}}
         elif t == "url":
-            out[real] = {"url": str(val)}
+            value = str(val)
+            if key == "repo" and not value.startswith(("https://", "http://")):
+                value = f"https://github.com/not-hateslop-inc/{value}"
+            out[real] = {"url": value}
     if not any(v.get("title") for v in out.values()):  # title 속성은 필수
         tname = next(k for k, v in schema.items() if v["type"] == "title")
         out[tname] = {"title": rich(f"{rec['EDU-ID']} {rec['세션명']}")}
@@ -54,6 +58,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
     ncfg = cfg.get("notion", {})
     if not ncfg.get("allow_write"):
         raise NotionError("config.yaml notion.allow_write 가 false — 노션 쓰기를 막아 두었습니다")
+    ncfg = publication_config(ncfg)
     target = notion_id(ncfg.get("target_db") or ncfg["sessions_db"])
     source = notion_id(ncfg["sessions_db"])
     originals = {notion_id(x) for x in ncfg.get("original_ids", [])}
@@ -65,6 +70,26 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
     approved = set(state.get("approval", {}).get("approved", []))
     if not approved:
         return {"created": [], "updated": [], "comments": [], "skipped": "승인 0건 — 노션에 쓰지 않음"}
+
+    # 분리 발행은 대상 행이 모두 존재하는지 쓰기 전에 확인한다. 조용히 누락하지 않는다.
+    doc_targets = None
+    if ncfg.get("publish"):
+        from .notion_ops import id_map
+        output_dbs = {ncfg[k] for k in ("sessions_db", "knowledge_db", "events_db", "ops_db") if ncfg.get(k)}
+        # relation의 역방향 갱신으로 입력 사본에 쓰는 간접 경로도 차단한다.
+        for db in output_dbs:
+            for prop in client.retrieve_database(db).get("properties", {}).values():
+                if prop.get("type") == "relation":
+                    related_db = (prop.get("relation") or {}).get("database_id")
+                    if not related_db or notion_id(related_db) not in output_dbs:
+                        raise NotionError("발행 사본 relation이 발행용 DB 밖을 가리킵니다. 사본 내부 연결을 확인하세요.")
+        target_pages = id_map(client, source, pmap["edu_id"])
+        missing = {r["edu_id"] for r in state["scores"]} - target_pages.keys()
+        input_pages = {r.get("notion_page_id") for r in state["scores"]}
+        if missing or input_pages & set(target_pages.values()):
+            raise NotionError("발행 사본의 세션이 누락됐거나 읽기용 페이지와 겹칩니다")
+        if ncfg.get("knowledge_db") and state.get("doc_scores"):
+            doc_targets = _document_targets(client, ncfg, state, target_pages)
 
     from .notion_ops import ensure_verdict_props
     ensure_verdict_props(client, source, target)
@@ -98,12 +123,14 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
 
     linked = _write_links(client, ncfg, target, state, existing, approved)
     verdicts = _write_verdicts(client, source, state, existing, approved, pmap)
-    doc_verdicts = _write_doc_verdicts(client, ncfg, state)
+    doc_verdicts = _write_doc_verdicts(client, ncfg, state, doc_targets)
+    guidance = _write_reviewed_guidance(client, existing, state)
 
     comments = []
     if ncfg.get("comment_judgements", True):
         for r in state["scores"]:
-            pid = r.get("notion_page_id")
+            # 입력 page ID를 쓰면 읽기용 사본에 댓글이 달린다. 발행 DB에서 찾은 행만 사용한다.
+            pid = existing.get(r["edu_id"])
             if not pid or r["action"] not in ("이전 버전 표시", "수정"):
                 continue
             mark = f"[EduRenew {state['digest']}]"
@@ -115,7 +142,31 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             client.add_comment(pid, f"{mark} {body}")
             comments.append(r["edu_id"])
     return {"created": created, "updated": updated, "linked": linked, "verdicts": verdicts,
-            "verdict_count": len(verdicts), "doc_verdicts": len(doc_verdicts), "comments": comments, "api_calls": client.calls}
+            "verdict_count": len(verdicts), "doc_verdicts": len(doc_verdicts), "guidance": guidance,
+            "comments": comments, "api_calls": client.calls}
+
+
+def _write_reviewed_guidance(client, pages, state):
+    """승인된 안내만 발행 사본에 덧붙인다. 기존 본문·입력 사본은 보존한다."""
+    from .review_examples import guidance
+    done = []
+    for score in state["scores"]:
+        eid = score["edu_id"]
+        lines = guidance([eid])
+        if not lines or eid not in pages:
+            continue
+        pid = pages[eid]
+        blocks = client.block_children(pid, depth=1)
+        present = {plain((b.get(b["type"]) or {}).get("rich_text")) for b in blocks}
+        missing = [line for line in lines if line not in present]
+        if not missing:
+            continue
+        heading = "실습 안내 보완 (사용자 검토)"
+        new = ([] if heading in present else [{"type": "heading_2", "heading_2": {"rich_text": rich(heading)}}])
+        new += [{"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": rich(line)}} for line in missing]
+        client.request("PATCH", f"/blocks/{pid}/children", {"children": new})
+        done.append(eid)
+    return done
 
 
 def verdict_lines(action: str, reasons: list, changes: list | None = None) -> list[str]:
@@ -166,7 +217,32 @@ def _write_verdicts(client, source, state, drafts, approved, pmap):
     return done
 
 
-def _write_doc_verdicts(client: NotionClient, ncfg: dict, state: dict) -> list[str]:
+def _document_targets(client, ncfg, state, sessions):
+    """복제 시 원본 ID 열이 없는 문서도 복합 식별자로 엄격히 대응한다."""
+    edu_of = {pid: eid for eid, pid in sessions.items()}
+    rows = client.query_database(ncfg["knowledge_db"])
+    candidates, originals = {}, {}
+    for page in rows:
+        props = page.get("properties", {})
+        key = (prop_value(props.get("문서명")), prop_value(props.get("문서 유형")),
+               prop_value(props.get("반기")), tuple(sorted(edu_of[x] for x in prop_value(props.get("관련 세션")) or [] if x in edu_of)))
+        candidates.setdefault(key, []).append(page["id"])
+        original = prop_value(props.get("원본 ID"))
+        if original:
+            originals.setdefault(original, []).append(page["id"])
+    out = {}
+    for doc in state["doc_scores"]:
+        key = (doc["title"], doc["type"], doc["half"], tuple(sorted(doc["sessions"])))
+        matches = originals.get(doc["doc_id"]) or candidates.get(key, [])
+        if len(matches) != 1 or matches[0] == doc["doc_id"]:
+            raise NotionError("발행 사본의 교육 문서를 유일하게 연결할 수 없거나 입력 페이지와 겹칩니다")
+        out[doc["doc_id"]] = matches[0]
+    if len(set(out.values())) != len(out):
+        raise NotionError("발행 사본 문서 연결이 중복됩니다")
+    return out
+
+
+def _write_doc_verdicts(client: NotionClient, ncfg: dict, state: dict, targets=None) -> list[str]:
     """교육·지식 문서 사본(notion.knowledge_db)에 판정·업데이트 필요·고칠 곳을 쓴다. 검토 완료는 사람이 관리.
     원본 ID 또는 사본 page id로 행을 찾는다(입력 page id를 그대로 믿지 않음)."""
     if not ncfg.get("knowledge_db") or not state.get("doc_scores"):
@@ -177,12 +253,14 @@ def _write_doc_verdicts(client: NotionClient, ncfg: dict, state: dict) -> list[s
     if db in {notion_id(x) for x in ncfg.get("original_ids", [])}:
         raise NotionError("교육·지식 문서 대상이 해커톤 원본입니다")
     ensure_doc_verdict_props(client, db)
-    rows = {}
-    for p in client.query_database(db):
-        rows[p["id"]] = p["id"]
-        orig = prop_value(p.get("properties", {}).get("원본 ID"))
-        if orig:
-            rows[orig] = p["id"]
+    rows = targets
+    if rows is None:
+        rows = {}
+        for p in client.query_database(db):
+            rows[p["id"]] = p["id"]
+            orig = prop_value(p.get("properties", {}).get("원본 ID"))
+            if orig:
+                rows[orig] = p["id"]
     done = []
     for d in state["doc_scores"]:
         pid = rows.get(d["doc_id"])
