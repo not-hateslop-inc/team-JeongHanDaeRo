@@ -86,3 +86,37 @@ class FakeNotion:
             self.comments.setdefault(body["parent"]["page_id"], []).append(body["rich_text"][0]["text"]["content"])
             return {"id": str(uuid.uuid4())}
         return {}
+
+
+class SeparatedNotion:
+    """입력과 출력의 행 ID가 다른 사본. 입력으로 쓰면 즉시 실패한다."""
+    def __init__(self):
+        import copy
+        self.source, self.target = FakeNotion(), FakeNotion()
+        self.db_id = self.source.db_id
+        self.target.db_id = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
+        mapping = {pid: str(uuid.uuid4()) for pid in self.target.pages}
+        self.target.pages = {mapping[pid]: {**copy.deepcopy(page), "id": mapping[pid]}
+                             for pid, page in self.target.pages.items()}
+        self.target.blocks = {mapping[pid]: blocks for pid, blocks in self.target.blocks.items()}
+        self.target.pid = {eid: mapping[pid] for eid, pid in self.target.pid.items()}
+        for page in self.target.pages.values():
+            for prop in page["properties"].values():
+                if prop["type"] == "relation":
+                    prop["relation"] = [{"id": mapping[r["id"]]} for r in prop["relation"] if r["id"] in mapping]
+        self.writes = self.target.writes
+
+    def __call__(self, method, path, body):
+        pid = path.split("?")[0].split("/")[-1]
+        source = self.db_id in path or any(x in path for x in self.source.pages)
+        if source:
+            assert method == "GET" or (method == "POST" and path.endswith("/query")), "읽기용 사본 쓰기 금지"
+            return self.source(method, path, body)
+        if path == "/comments" and body:
+            assert body["parent"]["page_id"] not in self.source.pages
+        result = self.target(method, path, body)
+        if method == "GET" and path.startswith("/databases/"):
+            for prop in result.get("properties", {}).values():
+                if prop.get("type") == "relation":
+                    prop.setdefault("relation", {"database_id": self.target.db_id})
+        return result

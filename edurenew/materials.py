@@ -13,6 +13,7 @@ import re
 from .links import events_of, ops_of
 from .llm import LLM, CallLimitExceeded
 from .snapshot import Snapshot
+from .review_examples import guidance, prompt_examples
 
 OPS035_CHECKLIST = [
     "최대 실행 횟수(recursion_limit / max_steps)를 코드 상단 상수로 둔다",
@@ -84,13 +85,14 @@ def _llm_body(llm: LLM, item: dict, record: dict, evidence: str, reject_note: st
         return None, "오프라인"
     prompt = (f"세션: {record['세션명']} ({record['난이도']}, {', '.join(record['주제 계열'])}), 조치: {item['action']}\n"
               f"근거(이 안의 문장만 인용 가능):\n{evidence}\n"
+              + "이 회차의 사용자 보완 지침(실행·생성됐다고 가정하지 말 것):\n" + "\n".join(guidance(record.get("이전 버전", []))) + "\n"
               + (f"담당자 반려 사유(반영할 것): {reject_note}\n" if reject_note else "")
               + f"JSON만 출력: {{\"why\": str, \"why_quote\": 근거 원문 그대로의 짧은 구절, "
                 f"\"goals\": [{{\"goal\": 측정 가능한 목표, \"from_change\": 변경 사항 번호(0부터) 또는 null}}] 3개, "
                 f"\"parts\": [{{\"name\": str, \"minutes\": int, \"activity\": str}}] 합계 {SESSION_MINUTES}분, "
                 f"\"assignment\": str}}")
     try:
-        raw = llm.complete(SYSTEM, prompt)
+        raw = llm.complete(SYSTEM + prompt_examples("materials"), prompt)
     except CallLimitExceeded as e:
         return None, f"LLM 호출 상한 도달({e}) → 템플릿"
     try:
@@ -173,7 +175,8 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
             f"## 구성 (총 {SESSION_MINUTES}분)", "", "| 순서 | 시간 | 활동 |", "| --- | --- | --- |",
             *(f"| {p['name']} | {p['minutes']}분 | {p['activity']} |" for p in j["parts"]), "",
             "## 과제", "", f"- {j['assignment']}", ""]
-    tail = []
+    approved_guidance = guidance(record.get("이전 버전", []))
+    tail = ["## 사용자 검토로 보완한 실습 안내", "", *(f"- {line}" for line in approved_guidance), ""] if approved_guidance else []
     if is_agent:
         tail += ["## 실습 안전장치 (OPS-035)", "", *(f"- [ ] {c}" for c in OPS035_CHECKLIST), ""]
     elif is_api:

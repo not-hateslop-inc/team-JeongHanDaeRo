@@ -14,17 +14,29 @@ import streamlit as st
 from langgraph.types import Command
 
 from edurenew.graph import build_graph
-from edurenew.publish import publish
 from edurenew.snapshot import load_config
+from edurenew.ui_publish import notion_destination, save_approved
 
 st.set_page_config(page_title="EduRenew", layout="wide")
 st.markdown(f"<style>{Path(__file__).with_name('ui.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
 cfg = load_config()
 
+
+def save_from_ui(state: dict, to_notion: bool) -> None:
+    try:
+        with st.spinner("노션 사본에 발행 중입니다…" if to_notion else "로컬 결과를 저장 중입니다…"):
+            status = save_approved(state, to_notion=to_notion)
+    except Exception:
+        status = {"error": "저장하지 못했습니다. 승인 결과는 유지되므로 같은 결과로 재시도할 수 있습니다.",
+                  "local_dir": None, "to_notion": to_notion}
+    st.session_state["publish_status"] = status
+    st.rerun()
+
 with st.sidebar:
     st.markdown('<div class="ui-brand">EduRenew</div><div class="ui-context">교육·지식관리부</div>', unsafe_allow_html=True)
     st.header("실행 조건")
-    user = st.selectbox("실행 사용자(회계 열람 권한)", ["김헤슬", "이헤슬", "박헤슬", "노헤슬"], index=0)
+    users = list(dict.fromkeys([cfg.get("user", "김헤슬"), "김헤슬", "이헤슬", "박헤슬", "노헤슬"]))
+    user = st.selectbox("실행 사용자(회계 열람 권한)", users, index=0)
     budget = st.number_input("2027 상반기 정기 교육 API 예산(원, 0이면 최근 편성액)", min_value=0, step=10000, value=0)
     inject = st.text_input("검증용: 증빙 제거할 거래 ID(쉼표)", "")
     source = st.radio("세션 데이터", ["snapshot", "notion"], horizontal=True,
@@ -44,7 +56,7 @@ if run:
     except Exception as e:
         st.error(f"실행 실패: {e} — 노션 모드라면 토큰·사본 주소를 확인하거나 snapshot으로 실행하세요")
         st.stop()
-    st.session_state.update(graph=g, conf=conf, pending=res.get("__interrupt__"))
+    st.session_state.update(graph=g, conf=conf, pending=res.get("__interrupt__"), overrides={}, publish_status=None)
 
 if "graph" not in st.session_state:
     st.caption("교육 개편 검토")
@@ -100,6 +112,35 @@ with tab3:
     st.write("판정 보류 사유", b["unresolved"], "정정 권고", b.get("corrections", []))
     st.write(f"회계 결함 (열람 범위: {S['visible_scope']})", S["fin_issues"])
 with tab4:
+    status = st.session_state.get("publish_status")
+    if status:
+        if status.get("error"):
+            st.error(status["error"])
+            if status.get("local_dir"):
+                st.info(f"로컬 결과는 보관했습니다: {status['local_dir']}")
+        elif status["to_notion"]:
+            result = status["notion"]
+            st.success(f"노션 사본 발행 완료 · 새 초안 {len(result.get('created', []))}건 · 기존 초안 갱신 {len(result.get('updated', []))}건 · 세션 판정 {result.get('verdict_count', 0)}건 · 문서 판정 {result.get('doc_verdicts', 0)}건")
+        else:
+            st.success(f"로컬 저장 완료: {status['local_dir']} (노션 미반영)")
+
+    to_notion = st.radio("발행 위치", ["노션 사본", "로컬 파일"],
+                         index=0 if S.get("source") == "notion" else 1, horizontal=True) == "노션 사본"
+    destination_error = None
+    if to_notion:
+        try:
+            for label, url in notion_destination(S).items():
+                st.markdown(f"{label}: [발행 대상 사본 열기]({url})")
+            st.caption("읽기용 사본은 보존합니다. 별도 발행용 사본에 판정·초안을 기록하고, 사용자가 승인한 실습 안내를 덧붙입니다." if S["cfg"]["notion"].get("publish") else "설정된 사본에 판정·초안을 기록합니다. 정인 전용 입출력 분리 설정은 이 실행에 적용하지 않습니다.")
+            read_db = S["cfg"]["notion"]["sessions_db"]
+            st.markdown(f"입력 자료: [읽기용 사본 열기](https://www.notion.so/{read_db.replace('-', '')})")
+        except Exception as exc:
+            destination_error = str(exc)
+            st.warning(destination_error)
+
+    can_approve = S["user"] in S["cfg"].get("approvers", ["김헤슬", "노헤슬"])
+    if not can_approve:
+        st.info(f"{S['user']}은 승인·발행 권한이 없습니다.")
     pend = st.session_state.get("pending")
     if pend:
         rej_id = st.selectbox("반려할 세션(선택)", ["없음"] + [r["EDU-ID"] for r in S["records"]])
@@ -108,13 +149,17 @@ with tab4:
         if colA.button("반려하고 재생성") and rej_id != "없음" and rej_reason:
             res = g.invoke(Command(resume={"reject": {rej_id: rej_reason}}), conf)
             st.session_state["pending"] = res.get("__interrupt__")
+            st.session_state["publish_status"] = None
             st.rerun()
-        if colB.button("전체 승인하고 발행", type="primary"):
+        label = "전체 승인하고 노션에 발행" if to_notion else "전체 승인하고 로컬 저장"
+        if colB.button(label, type="primary", disabled=not can_approve or bool(destination_error)):
             g.invoke(Command(resume={"approve": "all", "overrides": st.session_state.get("overrides", {})}), conf)
-            out = publish(g.get_state(conf).values)
             st.session_state["pending"] = None
-            st.success(f"발행 완료: {out}")
+            save_from_ui(g.get_state(conf).values, to_notion)
     else:
         st.info("승인 대기 중인 항목이 없습니다.")
         if S.get("approval"):
             st.write(S["approval"])
+            label = "승인된 결과를 노션에 발행·재시도" if to_notion else "승인된 결과를 로컬에 다시 저장"
+            if st.button(label, disabled=not can_approve or bool(destination_error) or not S["approval"].get("approved")):
+                save_from_ui(S, to_notion)

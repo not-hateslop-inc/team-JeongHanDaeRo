@@ -1,4 +1,5 @@
 .env
+AGENTS.local.md
 .cache/
 __pycache__/
 *.pyc
