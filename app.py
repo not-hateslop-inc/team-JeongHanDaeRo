@@ -121,6 +121,11 @@ with tab4:
         elif status["to_notion"]:
             result = status["notion"]
             st.success(f"노션 사본 발행 완료 · 새 초안 {len(result.get('created', []))}건 · 기존 초안 갱신 {len(result.get('updated', []))}건 · 세션 판정 {result.get('verdict_count', 0)}건 · 문서 판정 {result.get('doc_verdicts', 0)}건")
+            cal = status.get("calendar")
+            if cal and cal.get("error"):
+                st.warning(cal["error"])
+            elif cal:
+                st.success(f"캘린더 사본 반영 · 2027 회차 {len(cal.get('upserted', []))}건 · 빠진 회차 정리 {len(cal.get('removed', []))}건")
         else:
             st.success(f"로컬 저장 완료: {status['local_dir']} (노션 미반영)")
 

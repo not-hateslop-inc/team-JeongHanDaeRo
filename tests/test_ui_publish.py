@@ -142,3 +142,16 @@ def test_streamlit_button_publishes_to_fake_notion_and_offers_retry(pending_grap
     assert any("노션 사본 발행 완료" in e.value for e in app.success)
     assert calls == [fake.db_id, fake.db_id]
     assert fake.writes
+
+
+def test_publish_also_syncs_calendar_copy_when_configured(pending_graph, tmp_path, monkeypatch):
+    from edurenew.gcal import GCalClient
+    from test_gcal import FakeCal
+    state, fake = approve(pending_graph)
+    monkeypatch.setenv("GCAL_COPY_ID", "copy@group.calendar.google.com")
+    cal = FakeCal()
+    result = ui_publish.save_approved(state, to_notion=True, out_root=tmp_path, client=NotionClient(transport=fake),
+                                      calendar_client=GCalClient(transport=cal))
+    assert result["error"] is None
+    assert sorted(result["calendar"]["upserted"]) == sorted(state["approval"]["approved"])
+    assert all(k.startswith("edurenew-EDU-2027") for k in cal.events)
