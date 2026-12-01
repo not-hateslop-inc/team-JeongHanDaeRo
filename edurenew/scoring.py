@@ -145,6 +145,9 @@ def d4_integrity(snap: Snapshot, s: dict, repo: dict | None, all_ids: set[str]) 
         meta.append("다음 버전 중복 연결")
     if not s.get("owner"):
         meta.append("담당자 빈칸")
+    ref = snap.reference_date.isoformat()
+    if s.get("status") == "예정" and s.get("date") and s["date"] < ref:
+        meta.append(f"교육일 {s['date']}이 기준일 {ref}보다 앞인데 상태 '예정' — 상태 갱신 누락")
     if not s.get("repo"):
         for r in snap.repos.values():
             if sid in r["edu_ids"]:
@@ -230,6 +233,9 @@ def score_all(cfg: dict, snap: Snapshot, llm_judgement: dict | None = None) -> l
         cov = sum(W[k] for k in measured) / sum(W.values())
         stale = sum(W[k] * v for k, v in measured.items()) / sum(W[k] for k in measured) if measured else None
         health = round(100 * (1 - stale), 1) if stale is not None else None
+        health_raw = health
+        if cov < cfg["scoring"]["coverage_min"]:
+            health = None  # 측정된 항목만으로 다시 나누면 근거 11%인 회차도 100점이 된다(OECD·JRC 핸드북 결측 처리) → '측정 부족'
         align, c2, why_al = align_score(cfg, snap, s, repo, g_mig)
         w = cfg["scoring"]["trend_weight_base"] * c2 if align is not None else 0.0
         sort_val = round((1 - w) * health + w * align, 1) if health is not None and align is not None else health
@@ -238,7 +244,7 @@ def score_all(cfg: dict, snap: Snapshot, llm_judgement: dict | None = None) -> l
             "families": s["families"], "repo": s.get("repo"), "next": s.get("next", []), "post": s.get("post", []),
             "gates": {"migration": g_mig, "ops035": g_ops}, "repo_flags": (repo or {}).get("flags", {}), "notion_page_id": s.get("notion_page_id"), "notion_url": s.get("notion_url"),
             "dims": dims, "why": {"D1": why1, "D2": why2, "D3": why3, "D4": harm, "D5": why5},
-            "maintenance": meta, "coverage": round(cov, 2), "health": health,
+            "maintenance": meta, "coverage": round(cov, 2), "health": health, "health_raw": health_raw,
             "align": align, "align_why": why_al, "w": round(w, 3), "sort": sort_val,
         })
     _assign_actions(cfg, snap, results)
@@ -300,8 +306,14 @@ def _assign_actions(cfg: dict, snap: Snapshot, results: list[dict]) -> None:
             reasons.append("약속하고 미반영된 회고 의견(내용)")
         else:
             r["action"] = "유지"
-            if r["half"] != latest:
-                reasons.append("최근 반기 미편성 — 참고 자료로 유지")
+            replaced = [w for w in r["align_why"] if " → " in w]  # 공식 대체 근거가 있는 기술 신호
+            if r["half"] != latest and replaced:
+                # 11/21 결정: 오래된 코드가 든 자료는 지우지 말고 상단에 '이전 버전 기준' 표시(후속 회차가 없어도)
+                r["action"] = "이전 버전 표시"
+                reasons.append(f"후속 없음 · 공식 대체 기술 사용({replaced[0].split(' (')[0].replace('live:', '')}) — 11/21 결정: 상단에 '이전 버전 기준' 표시")
+            elif r["half"] != latest:
+                r["reference_only"] = True
+                reasons.append("최근 반기 미편성 — 참고 자료로 유지(계속 운영 대상 아님)")
         if r["gates"]["ops035"] and r["gates"]["ops035"]["missing_soft"] and r["action"] == "유지":
             reasons.append(f"보완: {', '.join(r['gates']['ops035']['missing_soft'])}")
         promised = [w for w in r["why"]["D5"] if "메타데이터" in w and "미반영" in w]
@@ -378,6 +390,16 @@ EVIDENCE_DOC_TYPES = {"커리큘럼 개요", "회고·피드백", "회의록"}  
 PRACTICE_DOC_TYPES = {"과제 안내문", "사전 준비"}  # 세션의 '수정'(OPS-035 등 실습 코드 문제)을 물려받는 문서
 
 
+MEETING_RE = re.compile(r"^일시:.*참석", re.M)
+MAIN_RE = re.compile(r"\((H[12])-(\d{2})\)")
+
+
+def _main_session(d: dict) -> str | None:
+    """'과제 안내문: … (H2-03)'처럼 제목에 회차 코드가 있으면 그 문서의 반기로 EDU-ID를 만든다."""
+    m, year = MAIN_RE.search(d.get("문서명", "")), (d.get("반기") or "")[:4]
+    return f"EDU-{year}-{m.group(1)}-{m.group(2)}" if m and year.isdigit() else None
+
+
 def score_docs(snap: Snapshot, scores: list[dict]) -> list[dict]:
     """교육·지식 문서 판정. 관련 세션 판정을 따르되, 본문이 공식 대체된 기술을 다루면 '수정'.
     우선순위(세션과 같음): 관련 세션이 이전 버전 → 이전 버전 표시 / 대체된 기술 → 수정 / 관련 세션 수정 → 수정 / 그 외 세션 판정."""
@@ -388,10 +410,15 @@ def score_docs(snap: Snapshot, scores: list[dict]) -> list[dict]:
     for d in snap.docs:
         body, kind = d.get("body", ""), d.get("문서 유형", "")
         sess = [by_id[x] for x in d.get("sessions", []) if x in by_id]
+        main = _main_session(d)
+        if main in {r["edu_id"] for r in sess}:
+            sess = [by_id[main]]  # 제목에 회차 코드가 있으면 그 회차 판정만 따른다(함께 연결된 다른 회차 판정을 물려받지 않음)
         acts = {r["action"] for r in sess}
         hits = sorted({(m, by) for m, by in tech if m in body})
         if kind in EVIDENCE_DOC_TYPES:
             action, why = "근거 자료", [f"{kind}는 판정 대상이 아니라 근거(plan §7)"]
+        elif MEETING_RE.search(body[:300]):
+            action, why = "근거 자료", [f"본문이 회의록 형식(일시·참석) — 판정 근거로 봄. 정비: 원본 문서 유형을 '회의록'으로(현재 '{kind}')"]
         elif "이전 버전 표시" in acts:
             action, why = "이전 버전 표시", [f"관련 세션 {r['edu_id']}이 이전 버전" for r in sess if r["action"] == "이전 버전 표시"][:2]
         elif hits:

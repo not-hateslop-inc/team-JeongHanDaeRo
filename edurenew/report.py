@@ -29,8 +29,10 @@ def render_report(state: dict) -> str:
         if r["gates"]["ops035"]:
             gates.append("OPS-035 " + ("✗" if r["gates"]["ops035"]["hard_fail"] else "✓"))
         held = r["action"] == "확인 필요"
-        L.append(f"| {r['edu_id']} | {r['title']} | {r['health'] if r['health'] is not None and not held else '-'} | {r['align'] if r['align'] is not None else '-'} | "
-                 f"{r['sort'] if r['sort'] is not None else '-'} | {r['coverage']:.0%} | {' '.join(gates) or '-'} | **{r['action']}** | {'; '.join(r['action_reasons'])[:140]} |")
+        hv = "측정 부족" if r["health"] is None and r.get("health_raw") is not None else (r["health"] if r["health"] is not None and not held else "-")
+        act = "유지(참고·미편성)" if r.get("reference_only") else r["action"]
+        L.append(f"| {r['edu_id']} | {r['title']} | {hv} | {r['align'] if r['align'] is not None else '-'} | "
+                 f"{r['sort'] if r['sort'] is not None else '-'} | {r['coverage']:.0%} | {' '.join(gates) or '-'} | **{act}** | {'; '.join(r['action_reasons'])[:140]} |")
     L += ["", "### 판정 근거 (수정·확인 필요)", ""]
     for r in s["scores"]:
         if r["action"] in ("수정", "확인 필요"):

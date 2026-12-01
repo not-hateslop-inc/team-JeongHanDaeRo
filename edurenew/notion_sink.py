@@ -180,7 +180,8 @@ def verdict_lines(action: str, reasons: list, changes: list | None = None) -> li
     elif action == "확인 필요":
         items = [("·", x) for x in reasons]
     else:
-        items = [("☐" if str(x).startswith("보완") else "·", x) for x in reasons if str(x).startswith("보완") or "메타데이터" in str(x)]
+        items = [("☐" if str(x).startswith("보완") else "·", x) for x in reasons
+                 if str(x).startswith(("보완", "최근 반기 미편성")) or "메타데이터" in str(x)]
     from .validate import AMOUNT_RE
     clean = lambda x: re.sub(r"\d[\d,]*(?:\.\d+)?\s*(?:만\s*)?원", "(금액은 재무 기록 참고)", AMOUNT_RE.sub("(금액은 재무 기록 참고)", str(x)))
     return list(dict.fromkeys(f"{mark} {clean(x)}" for mark, x in items if str(x).strip()))

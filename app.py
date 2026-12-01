@@ -82,8 +82,10 @@ for a in S["alerts"]:
 
 tab1, tab2, tab3, tab4 = st.tabs(["세션 판정", "2027 상반기 초안", "재무 연결", "승인·발행"])
 with tab1:
-    df = pd.DataFrame([{"EDU-ID": r["edu_id"], "세션": r["title"], "건강도": r["health"], "동향": r["align"], "정렬값": r["sort"],
-                        "커버리지": r["coverage"], "조치": r["action"]} for r in S["scores"]])
+    # 판정 보류·측정 부족 회차는 건강도를 숫자로 보이지 않는다(리포트와 같은 기준).
+    df = pd.DataFrame([{"EDU-ID": r["edu_id"], "세션": r["title"],
+                        "건강도": None if r["action"] == "확인 필요" else r["health"], "동향": r["align"], "정렬값": r["sort"],
+                        "커버리지": r["coverage"], "조치": "유지(참고·미편성)" if r.get("reference_only") else r["action"]} for r in S["scores"]])
     st.scatter_chart(df.dropna(subset=["건강도"]).assign(동향=lambda d: d["동향"].fillna(100)), x="건강도", y="동향", color="조치")
     st.dataframe(df, width="stretch", hide_index=True)
     pick = st.selectbox("근거 보기", [r["edu_id"] for r in S["scores"]])
