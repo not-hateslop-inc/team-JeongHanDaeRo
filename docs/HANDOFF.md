@@ -431,3 +431,12 @@ GITHUB_TOKEN=
 - 커밋 범위: ① 저장소 URL·선수 순서와 회귀 테스트 ② 노션 승인·발행·로컬 사본 설정·승인 안내 기반 ③ κ 도구·사람 라벨·고정 비교 결과 ④ D3 근거 선택·구조화 응답·판정 검증과 전체 결과 문서. ④의 문서 커밋은 앞선 기능의 실제 검증 이력도 함께 정리한다.
 - 각 단계만 체크아웃한 작업 폴더에서 전체 테스트 확인: ① 59 passed, ② 79 passed, ③ 86 passed, ④ 102 passed, 모두 MCP 미설치 1 skipped. 네 단계의 오프라인 스냅샷 실행은 모두 B 0.234·이전 버전 26·유지 14·수정 2·확인 필요 7·승인 12건이었다. 이 PR 준비 중 새 LLM 호출·노션 발행·메일은 하지 않았다.
 - 개인 DB 주소·비밀값이 변경 파일에 없는지 확인했다. 실제 개인 지침 `AGENTS.local.md`, .env, .cache, 실제 노션 응답·개인 설정은 커밋하지 않는다. 공유 AGENTS.md에는 선택적 로컬 지침을 읽는 규칙만 둔다. 검증용 작업 폴더도 .cache 아래에 둔다.
+
+### 생성한 초안 PR과 승인 대기
+
+1. [#16 저장소 URL·선수 순서](https://github.com/not-hateslop-inc/team-JeongHanDaeRo/pull/16): main 대상, 변경 4파일.
+2. [#17 노션 승인·발행·개인 사본 분리](https://github.com/not-hateslop-inc/team-JeongHanDaeRo/pull/17): #16 브랜치 대상, 변경 16파일.
+3. [#18 이용자 κ 평가](https://github.com/not-hateslop-inc/team-JeongHanDaeRo/pull/18): #17 브랜치 대상, 변경 7파일.
+4. [#19 D3 원문 근거 선택·검증 기록](https://github.com/not-hateslop-inc/team-JeongHanDaeRo/pull/19): #18 브랜치 대상, 변경 12파일.
+
+네 브랜치 모두 push했고 네 PR은 open·draft·미병합이다. 생성 직후 기준 충돌은 없었으며 등록된 원격 check/status/workflow 실행은 0건이었다. 로컬 단계별 검증 통과를 원격 CI 통과로 표현하지 않는다. 원격 main은 `692d795` 그대로다. 사용자가 내용을 확인하고 허가할 때까지 병합·자동 병합 설정을 하지 않는다. GitHub 연결 도구의 저장소 접근이 실패해 기존 로컬 Git 인증을 메모리에서만 사용한 REST 요청으로 PR을 생성·확인했으며 인증 값은 출력하거나 파일에 저장하지 않았다.
