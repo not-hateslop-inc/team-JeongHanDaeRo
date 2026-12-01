@@ -14,6 +14,9 @@ import re
 from datetime import date
 
 from .snapshot import Snapshot
+from .d3_evidence import current_teaching
+from .d3_evidence import SELECTION_SYSTEM as D3_SYSTEM, SELECTION_SCHEMA, evidence_candidates, resolve_selection
+from .review_examples import prompt_examples
 
 ACTIONS = ("유지", "수정", "이전 버전 표시", "통합", "확인 필요")
 
@@ -118,7 +121,9 @@ def d3_content(snap: Snapshot, s: dict, llm_judgement: dict | None, gate: dict |
             continue
         for m in ent.get("match", []):
             if m in text and ent.get("official_replacement"):
-                return 1.0, f"본문이 대체된 기술({m})을 주제로 다룸 — 근거: '{_quote(text, m)}'"
+                quote = next((line for line in text.splitlines() if m in line and current_teaching(line)), None)
+                if quote:
+                    return 1.0, f"본문이 대체된 기술({m})을 현재 실습으로 다룸 — 근거: '{quote}'"
     return None, "본문 전체 판정은 LLM 모드에서 수행(오프라인: 측정 안 함)"
 
 
@@ -332,14 +337,6 @@ def sensitivity(cfg: dict, snap: Snapshot, factor: float = 0.5, llm_judgement: d
     return flips
 
 
-D3_SYSTEM = ("너는 사내 AI 교육 세션 본문의 '기술 내용'이 지금 기준으로 낡았는지 판정한다. 주어진 본문과 신호만 근거로 쓴다.\n"
-             "기준: score 1 = 본문이 공식적으로 대체·중단된 라이브러리·API·도구(신호 목록에 있거나 이름이 본문에 나온 것)를 가르침. "
-             "0.5 = 버전이 오래돼 일부 고쳐야 함. 0 = 기술적으로 현재도 맞음.\n"
-             "사내 정책·운영 절차·일정·키 관리·회고·행사 이야기는 기술 낡음이 아니다(그것만 있으면 score 0). 확신이 없으면 score 0.\n"
-             "JSON만 출력: {\"score\": 0|0.5|1, \"symbol\": 낡았다고 본 기술 이름을 본문에 쓰인 그대로(score 0이면 \"\"), "
-             "\"reason\": 한 문장, \"quote\": 판단 근거로 본문에서 그대로 복사한 15자 이상 구절 — score 0이어도 반드시 적고, score>0이면 symbol을 포함}")
-
-
 def llm_d3_judgements(snap: Snapshot, llm, ids: list[str]) -> tuple[dict, list[dict]]:
     """LLM D3 판정. quote가 본문의 부분문자열이 아니면 버린다(환각 차단). 반환: 채택 판정, 검증 로그."""
     import json as _json
@@ -350,23 +347,30 @@ def llm_d3_judgements(snap: Snapshot, llm, ids: list[str]) -> tuple[dict, list[d
         if len(text) < 40:
             continue
         # 본문에 실제로 나오는 신호만 준다(전체 목록을 주면 모든 회차를 '대체됨'으로 판정하던 문제, 11/30 κ 검토)
-        sig = [{"entity": e["entity"], "match": e.get("match"), "replacement": (e.get("official_replacement") or {}).get("by")}
+        sig = [{"entity": e["entity"], "match": e.get("match"), "official_replacement": e.get("official_replacement")}
                for e in snap.signals["entities"] if any(m and m in text for m in e.get("match", []))]
-        raw = llm.complete(D3_SYSTEM, f"세션 {sid} 본문:\n{text}\n\n본문에 나오는 기술 신호: {sig or '없음'}")
+        candidates = evidence_candidates(text, sig)
+        if not candidates:
+            logs.append({"node": "D3", "edu_id": sid, "accepted": False, "rejected": "현재 실습 근거 후보 없음"})
+            continue
+        system = D3_SYSTEM + prompt_examples()
+        prompt = f"세션 {sid}의 현재 실습 원문 후보(JSON 데이터):\n" + _json.dumps(candidates, ensure_ascii=False)
+        if hasattr(llm, "complete_structured"):
+            raw = llm.complete_structured(system, prompt, SELECTION_SCHEMA)
+        else:
+            raw = llm.complete(system, prompt)
         reason = ""
         try:
-            j = _json.loads(_re.search(r"\{.*\}", raw or "", _re.S).group(0))
-            score, quote, sym = float(j["score"]), j.get("quote"), str(j.get("symbol") or "").strip()
-            ok = isinstance(quote, str) and len(quote) >= 15 and quote in text and 0 <= score <= 1
-            words = [w for w in _re.split(r"[-_./\s]+", sym.lower()) if len(w) >= 4]  # 'langchain-agentexecutor' 같은 신호 이름도 허용
-            if ok and score > 0 and not any(w in quote.lower() for w in words):
-                ok, reason = False, "낡음 판정인데 인용에 기술 이름이 없음"  # 정책·운영 문장을 근거로 든 판정 차단
+            selection = _json.loads(_re.search(r"\{.*\}", raw or "", _re.S).group(0))
+            j, reason = resolve_selection(selection, candidates, text, title=(snap.session(sid) or {}).get("title", ""))
+            ok = j is not None
         except Exception:
-            j, ok = None, False
+            j, ok, reason = None, False, "JSON 파싱·형식 검증 실패"
         logs.append({"node": "D3", "edu_id": sid, "accepted": ok, **({"rejected": reason} if reason else {})})
         if ok:
             out[sid] = {"score": float(j["score"]), "reason": str(j.get("reason", ""))[:120], "quote": j["quote"],
-                        "symbol": str(j.get("symbol") or "")}
+                        "symbol": str(j.get("symbol") or ""), "signal_entity": j.get("signal_entity"), "evidence_id": j["evidence_id"],
+                        "evidence_url": next(((e.get("official_replacement") or {}).get("url") for e in sig if e["entity"] == j.get("signal_entity")), None)}
     return out, logs
 
 
