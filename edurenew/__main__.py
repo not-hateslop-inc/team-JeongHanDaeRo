@@ -28,6 +28,7 @@ def main(argv: list[str] | None = None) -> int:
                      help="재무 데이터: snapshot(고정본, 기본) | sheet(회계 구글 시트를 바로 읽음, 읽기 전용)")
     run.add_argument("--trends", default=None, help="tools/trend_collector.py 결과 파일(예: data/live/trends.json) — 2차 점수·자료에 반영")
     run.add_argument("--publish-notion", action="store_true", help="승인된 결과를 노션 사본에 쓰기(config notion.allow_write 필요)")
+    run.add_argument("--publish-calendar", action="store_true", help="승인된 2027 회차를 공통 캘린더 사본에 쓰기(config gcal.allow_write + .env GCAL_*)")
     run.add_argument("--json", action="store_true", help="요약을 JSON으로 출력")
     rm = sub.add_parser("remind", help="4명 알림 메일: 마지막 실행 결과에서 오늘 보낼 것을 미리 보기(기본) 또는 발송(--send)")
     rm.add_argument("--today", default=None, help="기준 날짜(기본: 오늘). 시연: 2027-02-25")
@@ -109,14 +110,25 @@ def main(argv: list[str] | None = None) -> int:
         except Exception as e:
             notion_result = {"error": str(e)}
             print(f"노션 쓰기 실패(결과는 {out}에 있음): {e}", file=sys.stderr)
+    calendar_result = None
+    if args.publish_calendar:
+        from .gcal import sync_sessions
+        try:
+            if not cfg.get("gcal", {}).get("allow_write"):
+                raise PermissionError("config.yaml gcal.allow_write 가 false — 캘린더 쓰기를 막아 두었습니다")
+            calendar_result = sync_sessions(cfg, state)
+            (out / "calendar_publish.json").write_text(json.dumps(calendar_result, ensure_ascii=False, indent=1), encoding="utf-8")
+        except Exception as e:
+            calendar_result = {"error": str(e)}
+            print(f"캘린더 쓰기 실패(결과는 {out}에 있음): {e}", file=sys.stderr)
     summ = {"run_dir": str(out), "grade": state["grade"]["grade"], "index": state["grade"]["index"],
             "actions": state["action_counts"], "alerts": state["alerts"], "budget": state["budget"]["fit_label"],
             "approved": len(state.get("approval", {}).get("approved", [])), "needs_review": state.get("needs_review", []),
             "link_recall": state["link_acc"]["recall"], "llm_mode": state["llm_mode"], "source": args.source,
-            "trends": state.get("trend_summary"), "notion": notion_result}
+            "trends": state.get("trend_summary"), "notion": notion_result, "calendar": calendar_result}
     print(json.dumps(summ, ensure_ascii=False, indent=1) if args.json else
           f"\n완료: {out}\n등급 {summ['grade']} ({summ['index']}) · 판정 {summ['actions']} · 예산 {summ['budget']} · 승인 {summ['approved']}건"
-          + (f"\n노션: {notion_result}" if notion_result else ""))
+          + (f"\n노션: {notion_result}" if notion_result else "") + (f"\n캘린더: {calendar_result}" if calendar_result else ""))
     return 0
 
 

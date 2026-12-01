@@ -85,6 +85,11 @@ notion:
   comment_judgements: true   # '이전 버전 표시'·'수정' 회차에 판정 근거 댓글
   property_map: {}           # 사본 속성 이름이 다르면 덮어쓰기. 기본: edurenew/notion_source.py DEFAULT_MAP
 
+gcal:
+  # 공통 캘린더 연동 — 원본은 공개 ICS로만 읽고, 쓰기는 tools/gcal_bootstrap.py로 만든 사본 캘린더(.env GCAL_COPY_ID)에만 한다.
+  original_id: "d8f7f014139209acc9ed34555c676340231dc96aa8491f1c2c62078b8cbe3f18@group.calendar.google.com"   # 해커톤 공통 일정(plan.md [calendar]) — 쓰기 거부
+  allow_write: false         # true 로 바꾸고 --publish-calendar 를 줘야 CLI가 사본 캘린더에 씀. 화면은 '노션 사본' 발행 버튼과 함께 반영
+
 trends:
   # AI 동향 수집(tools/trend_collector.py) — 공식 출처만. 결과: data/live/trends.json → run --trends 로 반영
   github_repos: [langchain-ai/langchain, langchain-ai/langgraph, anthropics/anthropic-sdk-python,

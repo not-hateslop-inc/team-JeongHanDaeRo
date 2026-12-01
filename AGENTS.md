@@ -86,6 +86,7 @@ python -m edurenew run --approve all
 | `edurenew/__main__.py`, `app.py` | CLI, Streamlit |
 | `edurenew/notion_api.py`·`notion_source.py`·`notion_sink.py` | 노션 공식 API 클라이언트, 사본 읽기(`--source notion`), 승인분 쓰기(`--publish-notion`) |
 | `edurenew/notion_ops.py` | 운영 행사(EVT)·운영 문서(OPS) 노션 사본 생성·읽기, 세션↔행사·OPS·비용 ID 연결 |
+| `edurenew/gcal.py`, `tools/gcal_auth.py`·`gcal_bootstrap.py` | 공통 캘린더 사본: 원본 공개 ICS 읽기, 사본 생성, 승인된 2027 회차 동기화(Google Calendar API, `GCAL_*`) |
 | `edurenew/finance_sheet.py` | 회계 구글 시트 바로 읽기(`--finance sheet`, 열 위치 맞춤) |
 | `tools/notion_bootstrap.py` | 스냅샷으로 노션 사본 DB 생성(세션 49·운영 행사·운영 문서 36·교육·지식 문서 54, relation을 사본 안에서 연결). `--ops-only`·`--docs-only`·`--sync-ops` |
 | `tools/build_docs_snapshot.py` | 공개 원본 노션의 교육·지식 문서 54건·운영 DB(행사 9·문서 36) 본문 전문 → `data/snapshot/knowledge_docs.json`·`ops_docs.json`(읽기 전용) |

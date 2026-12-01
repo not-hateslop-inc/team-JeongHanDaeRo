@@ -3,9 +3,11 @@ from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
 
 from .notion_api import NotionError, notion_id
+from .gcal import sync_sessions
 from .notion_sink import publish_to_notion
 from .publish import publish
 from .notion_targets import publication_config
@@ -27,7 +29,7 @@ def notion_destination(state: dict) -> dict[str, str]:
     return {label: f"https://www.notion.so/{value.replace('-', '')}" for label, value in result.items()}
 
 
-def save_approved(state: dict, *, to_notion: bool, out_root: Path | None = None, client=None) -> dict:
+def save_approved(state: dict, *, to_notion: bool, out_root: Path | None = None, client=None, calendar_client=None) -> dict:
     """로컬 결과를 보존한 뒤 사본에 발행. 실패 시 같은 승인 결과로 재시도한다."""
     if to_notion:
         notion_destination(state)
@@ -49,5 +51,12 @@ def save_approved(state: dict, *, to_notion: bool, out_root: Path | None = None,
         except Exception as exc:
             result["error"] = "노션 발행 중 오류가 발생했습니다. 일부 항목은 반영됐을 수 있습니다. 연결 권한과 사본 상태를 확인한 뒤 같은 결과로 재시도하세요."
             result["error_type"] = type(exc).__name__
+        result["calendar"] = None
+        if not result["error"] and os.getenv("GCAL_COPY_ID"):
+            # 노션 사본이 갱신된 같은 승인 결과로 캘린더 사본도 맞춘다. 캘린더 실패는 노션 결과를 되돌리지 않는다.
+            try:
+                result["calendar"] = sync_sessions(state["cfg"], state, calendar_client)
+            except Exception as exc:
+                result["calendar"] = {"error": f"캘린더 사본 반영 실패({type(exc).__name__}) — 노션은 반영됨, 같은 결과로 재시도하세요"}
         (out / "notion_publish.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
     return result
