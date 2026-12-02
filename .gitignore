@@ -10,3 +10,4 @@ outputs/LATEST
 outputs/run-*/
 outputs/sent_messages.json
 outputs/sent_messages.json.lock
+outputs/cloud-state/
