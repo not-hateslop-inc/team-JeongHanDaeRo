@@ -135,6 +135,14 @@ def budget_plan(snap: Snapshot, cfg: dict, curriculum: list[dict], user: str, bu
     api_budgets = [b for b in snap.finance["budget"] if b["category"] == cfg["finance"]["api_budget_category"]
                    and b["dept"] == cfg["finance"]["edu_dept"]]
     budget = budget_input if budget_input is not None else (api_budgets[-1]["planned"] if api_budgets else None)
+    # 과거 반기 편성·집행 이력(회계 시트 예산 탭) — 산식은 그대로, 판단 참고용으로 나란히 보인다
+    history = []
+    for b in api_budgets:
+        n_h = sum(1 for x in snap.sessions if half_code(x["half"]) == b["half"])
+        history.append({"half": b["half"], "budget_id": b["budget_id"], "planned": b["planned"], "spent": b["spent"],
+                        "rate": round(b["spent"] / b["planned"], 2) if b["planned"] else None, "sessions": n_h,
+                        "per_session": round(b["spent"] / n_h) if n_h else None,
+                        "state": "완료" if _half_complete(snap, b["half"]) else "진행 중"})
     source = "입력값" if budget_input is not None else (f"최근 편성액({api_budgets[-1]['budget_id']})" if api_budgets else "없음")
 
     compare = None
@@ -160,6 +168,7 @@ def budget_plan(snap: Snapshot, cfg: dict, curriculum: list[dict], user: str, bu
         "current": round(per_session * n), "proposed": proposed, "budget": budget, "budget_source": source,
         "gap": (proposed - budget) if budget is not None else None,
         "fit": fit, "fit_label": label, "unresolved": blocking, "corrections": corrections, "compare": compare, "api": api,
+        "history": history,
         "assumptions": [f"회차당 API 비용 = {basis}(가장 최근에 끝난 반기) 예산 연결 실적 ÷ {n_basis}회 (추정)",
                         "신규·통합 LLM 실습 회차는 0.5회분 추가 (가정)",
                         f"버퍼 {int(buf * 100)}% — 5/23 한도 소진 교훈 (가정, config.yaml에서 조정)",

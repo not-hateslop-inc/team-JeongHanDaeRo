@@ -264,6 +264,11 @@ with tab3:
         st.table(pd.DataFrame(bd["lines"] + [{"item": "합계(개편안)", "calc": "", "amount": bd["proposed"]}, {"item": "예산", "calc": bd["budget_source"], "amount": bd["budget"]}]))
     if bd.get("compare"):
         st.caption(f"비교 기준 {bd['compare']['half']}: 회차당 {bd['compare']['per_session']:,}원 → 개편안 {bd['compare']['proposed']:,}원 ({bd['compare']['note']})")
+    if bd.get("history"):
+        st.markdown("**지난 반기 교육 API 예산 이력** (회계 시트 예산 탭)")
+        st.dataframe(pd.DataFrame([{"반기": h["half"], "상태": h["state"], "편성": h["planned"], "집행": h["spent"],
+                                    "집행률": f"{h['rate']:.0%}" if h["rate"] is not None else "", "회차": h["sessions"],
+                                    "회차당 집행": h["per_session"]} for h in bd["history"]]), hide_index=True, width="stretch")
     st.dataframe(pd.DataFrame(bd.get("basis_rows", [])), hide_index=True, width="stretch")
     with st.expander("판정 보류 사유·정정 권고·회계 결함"):
         st.write("판정 보류 사유", bd["unresolved"], "정정 권고", bd.get("corrections", []))

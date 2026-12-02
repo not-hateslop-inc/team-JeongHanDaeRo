@@ -261,3 +261,21 @@ def ensure_doc_verdict_props(client: NotionClient, db: str) -> None:
                              "검토 완료": {"checkbox": {}}}.items() if k not in have}
     if add:
         client.update_database(db, add)
+
+
+def refresh_bodies(client: NotionClient, sessions_db: str, docs_db: str, full: dict) -> dict:
+    """사본 세션·문서 페이지 본문을 원본 전문(full_text.json)으로 바꾼다. 행 속성·연결은 그대로 둔다."""
+    from .notion_api import notion_id
+    n_s = n_d = 0
+    for r in client.query_database(sessions_db):
+        md = full.get("sessions", {}).get(prop_value(r["properties"].get("EDU-ID")))
+        if md:
+            client.replace_children(r["id"], md_to_blocks(md))
+            n_s += 1
+    docs = {notion_id(k): v for k, v in full.get("docs", {}).items() if v}
+    for r in client.query_database(docs_db):
+        orig = prop_value(r["properties"].get("원본 ID"))
+        if orig and docs.get(notion_id(orig)):
+            client.replace_children(r["id"], md_to_blocks(docs[notion_id(orig)]))
+            n_d += 1
+    return {"sessions": n_s, "docs": n_d}

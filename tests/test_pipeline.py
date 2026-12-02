@@ -78,6 +78,9 @@ def test_budget_verdict_from_original_data_and_split_lines():
     assert [c["id"] for c in plan["corrections"]] == ["TXN-2026-H1-001"]
     assert sum(x["amount"] for x in plan["lines"]) == plan["proposed"]
     assert plan["compare"]["half"] == "2026-H2"
+    # 예산 탭 이력은 산식을 바꾸지 않고 나란히: 반기별 편성·집행·회차
+    assert [(h["half"], h["planned"], h["spent"], h["sessions"]) for h in plan["history"]] == [
+        ("2025-H2", 600000, 500000, 15), ("2026-H1", 800000, 625000, 17), ("2026-H2", 500000, 300000, 17)]
 
 
 def test_injected_missing_evidence_on_basis_row_flips_to_hold_only_there():
@@ -115,7 +118,7 @@ def test_llm_d3_quote_validation_rejects_hallucinated_quote():
                              "severity": ("partial" if self.ans["score"] == 0.5 else "full") if self.ans["score"] else None,
                              "reason": self.ans["reason"]}, ensure_ascii=False)
     tech, policy = "EDU-2025-H2-13", "EDU-2026-H2-10"
-    q_tech = "이번에는 LangChain AgentExecutor로 옮긴다."
+    q_tech = "executor = AgentExecutor(agent=agent, tools=tools"   # 원본 전문(12/2)의 실습 코드 한 줄
     ok, _ = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="AgentExecutor", reason="r", quote=q_tech), [tech])
     bad, logs = scoring.llm_d3_judgements(SNAP, Fake(score=1, symbol="X", reason="r", quote="본문에 없는 지어낸 인용 문장입니다만"), [tech])
     assert tech in ok and tech not in bad and logs[0]["accepted"] is False
