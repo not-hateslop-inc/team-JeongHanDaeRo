@@ -17,7 +17,8 @@ from langgraph.types import Command
 
 from edurenew.graph import build_graph
 from edurenew.snapshot import load_config
-from edurenew.ui_publish import notion_destination, save_approved
+from edurenew.ui_publish import notion_destination, save_approved, send_demo_result
+from edurenew.demo_mail import demo_recipient
 
 st.set_page_config(page_title="EduRenew", layout="wide", initial_sidebar_state="collapsed")
 st.markdown(f"<style>{Path(__file__).with_name('ui.css').read_text(encoding='utf-8')}</style>", unsafe_allow_html=True)
@@ -36,10 +37,10 @@ def badge(r: dict) -> str:
     return BADGE.get(r["action"], r["action"])
 
 
-def save_from_ui(state: dict, to_notion: bool) -> None:
+def save_from_ui(state: dict, to_notion: bool, demo_session: str | None = None) -> None:
     try:
         with st.spinner("노션에 반영 중… 화면을 닫지 마세요 (1~4분)" if to_notion else "로컬에 저장 중…"):
-            status = save_approved(state, to_notion=to_notion)
+            status = save_approved(state, to_notion=to_notion, demo_session=demo_session)
     except Exception:
         status = {"error": "저장하지 못했어요. 승인 결과는 그대로 남아 있으니 같은 결과로 다시 반영할 수 있어요.",
                   "local_dir": None, "to_notion": to_notion}
@@ -192,15 +193,41 @@ with right:
         else:
             st.success(f"로컬 저장 완료: {status['local_dir']}")
 
+        mail = status.get("mail")
+        if mail:
+            if mail.get("error"):
+                st.error(mail["error"])
+            else:
+                for sent in mail.get("sent", []):
+                    st.success(f"시연 메일 발송 완료 · {sent['to']} · {sent['count']}건")
+                for skipped in mail.get("skipped", []):
+                    st.warning(skipped)
+                for blocked in mail.get("blocked", []):
+                    st.error("시연 메일 검사 실패: " + "; ".join(blocked["errors"]))
+                if not mail.get("due"):
+                    st.info("이 시연 회차에서 같은 승인 결과를 이미 발송했습니다.")
+
+    demo_mail = st.checkbox("승인·발행 후 시연 메일 보내기", value=False)
+    demo_session = st.text_input("시연 회차", value="리허설", disabled=not demo_mail,
+                                 help="같은 회차·승인 결과는 한 번만 보냅니다. 본 시연에서는 회차 이름을 바꾸세요.")
+    if demo_mail:
+        recipient, address = demo_recipient(S["cfg"])
+        st.caption(f"수신: {recipient or '교육 담당 미설정'} · {address or '주소 미설정'}. [시연] 제목으로 승인 결과 요약을 즉시 보냅니다. 오전 9시 예약 설정은 유지됩니다.")
+        if status and status.get("local_dir") and not status.get("error"):
+            if st.button("시연 메일만 발송·재시도", disabled=not demo_session.strip()):
+                status["mail"] = send_demo_result(S, Path(status["local_dir"]), demo_session)
+                st.session_state["publish_status"] = status
+                st.rerun()
+
     if destination_error:
         st.error(f"반영할 노션 사본을 확인하세요. {destination_error}")
     if not can_approve:
         st.info(f"{S['user']}은 승인 권한이 없어요. 실행 조건에서 승인자(김헤슬·노헤슬)로 바꾸세요.")
     if pend:
-        if st.button("승인하고 반영", type="primary", disabled=not can_approve or bool(destination_error), width="stretch"):
+        if st.button("승인하고 반영", type="primary", disabled=not can_approve or bool(destination_error) or (demo_mail and not demo_session.strip()), width="stretch"):
             g.invoke(Command(resume={"approve": "all", "overrides": st.session_state.get("overrides", {})}), conf)
             st.session_state["pending"] = None
-            save_from_ui(g.get_state(conf).values, to_notion)
+            save_from_ui(g.get_state(conf).values, to_notion, demo_session if demo_mail else None)
         with st.expander("반려하고 다시 만들기"):
             rej_id = st.selectbox("반려할 2027 회차", ["없음"] + [x["EDU-ID"] for x in S["records"]])
             rej_reason = st.text_input("반려 사유")
@@ -211,8 +238,8 @@ with right:
                 st.rerun()
     elif S.get("approval", {}).get("approved"):
         st.caption(f"승인 {len(S['approval']['approved'])}건 · 승인자 {S['approval'].get('by', '')}")
-        if st.button("같은 결과로 다시 반영", disabled=not can_approve or bool(destination_error), width="stretch"):
-            save_from_ui(S, to_notion)
+        if st.button("같은 결과로 다시 반영", disabled=not can_approve or bool(destination_error) or (demo_mail and not demo_session.strip()), width="stretch"):
+            save_from_ui(S, to_notion, demo_session if demo_mail else None)
     else:
         st.caption("승인할 초안이 없어요. 실행 조건을 바꿔 다시 점검하세요.")
     if to_notion and not destination_error:

@@ -22,8 +22,18 @@ try {
     $cliArgs = @('-X', 'utf8', '-m', 'edurenew', 'remind', '--run', $RunDirectory)
     if (-not $Preview) { $cliArgs += '--send' }
     # No --today: the CLI uses the actual date in Asia/Seoul.
-    & $PythonExe @cliArgs 2>&1 | Out-File -LiteralPath $logFile -Encoding utf8
-    $exitCode = $LASTEXITCODE
+    # Windows PowerShell 5 turns native stderr into a terminating error under
+    # Stop, hiding the CLI's sanitized reason and exit code. Capture streams
+    # as files instead; the CLI already removes SMTP server response details.
+    $stderrFile = $logFile + '.stderr'
+    $quotedArgs = $cliArgs | ForEach-Object { '"' + $_ + '"' }
+    $process = Start-Process -FilePath $PythonExe -ArgumentList $quotedArgs -WorkingDirectory $repoRoot -WindowStyle Hidden -Wait -PassThru -RedirectStandardOutput $logFile -RedirectStandardError $stderrFile
+    $exitCode = $process.ExitCode
+    if (Test-Path -LiteralPath $stderrFile) {
+        Get-Content -LiteralPath $stderrFile -Encoding utf8 | Add-Content -LiteralPath $logFile -Encoding utf8
+        Remove-Item -LiteralPath $stderrFile
+    }
+    Add-Content -LiteralPath $logFile -Value "Reminder CLI exit code: $exitCode" -Encoding utf8
 }
 catch {
     # Do not log exception text that could contain credentials.
