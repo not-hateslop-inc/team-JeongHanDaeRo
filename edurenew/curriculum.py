@@ -14,6 +14,9 @@ from .finance import half_code
 from .links import events_of
 from .snapshot import Snapshot
 
+# 문서가 스스로 초안이라고 밝힌 문장만 본다. 전문에는 예시 표의 "보고서 초안" 같은 말도 있어 단어만 찾으면 오판한다.
+DRAFT_RE = re.compile(r"초안입니다|초안\([^)]*\)입니다|준비 중인 문서|틀만 (?:있|잡|만들)")
+
 LLM_HEAVY_FAMILIES = {"Agent", "RAG", "오케스트레이션", "평가·LLMOps", "MCP", "프롬프트·컨텍스트"}
 
 
@@ -65,7 +68,7 @@ def build_curriculum(cfg: dict, snap: Snapshot, scores: list[dict], links: dict)
             "changes": changes + soft, "prior_events": events_of(links, s["edu_id"]),
             "events": [], "pre": s.get("pre", []),
             "llm_heavy": bool(set(s["families"]) & LLM_HEAVY_FAMILIES),
-            "draft_flag": any(w in snap.context.get(s["edu_id"], "") for w in ("초안", "틀만", "준비 중")),
+            "draft_flag": bool(DRAFT_RE.search(snap.context.get(s["edu_id"], ""))),
             "ops035_hard_missing": (r["gates"]["ops035"] or {}).get("missing", []),
             "is_agent": "Agent" in s["families"] or bool((r.get("repo_flags") or {}).get("is_agent")),
             "is_api_practice": bool((r.get("repo_flags") or {}).get("calls_llm")) or bool(set(s["families"]) & LLM_HEAVY_FAMILIES),

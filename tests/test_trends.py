@@ -13,9 +13,9 @@ from edurenew.trends import build_trends, collect, extract_llm
 CFG = load_config()
 REL_A = [{"name": "v9.0 (synthetic)", "html_url": "https://example.test/rel-a", "published_at": "2026-11-20T00:00:00Z",
           "body": "Breaking: the legacy `FastMCP` server class is deprecated in favor of `MCPServer`.\n"
-                  "New: GraphRAG retriever example. Added A2A agent-to-agent handoff helper."}]
+                  "New: GraphRAG retriever example. Added A2A agent-to-agent handoff helper. Computer use tool sample."}]
 PYPI_B = {"info": {"version": "2.0", "summary": "synthetic",
-                   "description": "This release adds a GraphRAG index builder and an A2A transport. "
+                   "description": "This release adds a GraphRAG index builder, an A2A transport and computer use support. "
                                   "The word support is deprecated nowhere."}, "releases": {"2.0": [{"upload_time": "2026-11-21T00:00:00"}]}}
 
 
@@ -73,10 +73,12 @@ def test_trends_change_second_score_curriculum_and_materials(tmp_path):
     st = g.get_state(conf).values
     ts = st["trend_summary"]
     assert any(a["topic"] == "GraphRAG" for a in ts["applied"])
-    assert any(x["topic"] == "A2A·멀티 에이전트" for x in ts["proposals"])
-    prop = next(x for x in ts["proposals"] if x["topic"] == "A2A·멀티 에이전트")["item"]["new_id"]
+    assert any(a["topic"] == "A2A·멀티 에이전트" for a in ts["applied"])   # 전문 기준: Agent Orchestration이 multi-agent를 다룸
+    topic = "Computer Use·브라우저 에이전트"                                # 2027 회차 어디에도 없는 주제
+    assert any(x["topic"] == topic for x in ts["proposals"])
+    prop = next(x for x in ts["proposals"] if x["topic"] == topic)["item"]["new_id"]
     pm = st["proposal_materials"][prop]                                   # 다루는 회차가 없으면 제안 자료 초안
-    assert "A2A·멀티 에이전트 실습 (동향 신규 제안)" in pm and "https://example.test/rel-a" in pm and "미배치" in pm
+    assert f"{topic} 실습 (동향 신규 제안)" in pm and "https://example.test/rel-a" in pm and "미배치" in pm
     assert prop not in st["materials"] and prop not in st.get("approval", {}).get("approved", [])   # 승인·발행 대상 아님
     nid = next(a["new_id"] for a in ts["applied"] if a["topic"] == "GraphRAG")
     mat = st["materials"][nid]
@@ -84,7 +86,7 @@ def test_trends_change_second_score_curriculum_and_materials(tmp_path):
     cond = [a for a in ts["applied"] if a.get("conditional") == "EDU-2026-H1-11"]   # 이전 버전 저장소에만 있는 신호
     assert cond and cond[0]["topic"] == "FastMCP"
     item = next(it for it in st["curriculum"]["sessions"] if it["new_id"] == cond[0]["new_id"])
-    assert item["action"] == "유지"                                        # 후속 자료가 낡았다고 단정하지 않음
+    assert item["action"] == "수정"            # 전문 기준: 후속 H2-07 본문도 FastMCP를 직접 다뤄 마이그레이션 게이트에 걸림
     assert "이 저장소를 다시 쓰면 교체" in st["materials"][item["new_id"]]
     assert st["digest"] != load_snapshot(CFG).digest                     # 동향이 바뀌면 결과 폴더도 다름
 
