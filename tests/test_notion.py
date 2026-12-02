@@ -126,7 +126,7 @@ def test_publish_guards():
 def test_ids_and_blocks():
     assert notion_id("https://www.notion.so/ws/Title-28fee27fd9128039b3f8f47cb7ade7cb?v=abc") == "28fee27f-d912-8039-b3f8-f47cb7ade7cb"
     b = md_to_blocks("# 제목\n| a | b |\n| --- | --- |\n- [ ] 체크\n- 항목\n" + "가" * 4000)
-    assert [x["type"] for x in b] == ["heading_1", "paragraph", "to_do", "bulleted_list_item", "paragraph"]
+    assert [x["type"] for x in b] == ["heading_1", "table", "to_do", "bulleted_list_item", "paragraph"]
     assert all(len(t["text"]["content"]) <= 1900 for t in b[-1]["paragraph"]["rich_text"])
 
 

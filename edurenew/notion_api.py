@@ -185,24 +185,84 @@ def block_text(b: dict) -> str:
 
 
 def md_to_blocks(md: str) -> list[dict]:
-    """교육 자료 마크다운 → 노션 블록. 표는 문단 줄로 넣는다(노션 표 API는 행 단위라 단순화)."""
-    blocks = []
-    for line in md.splitlines():
-        s = line.rstrip()
-        if not s or (s.startswith("|") and set(s.replace("|", "").strip()) <= set("- ")):
+    """표·코드·접기·링크를 Notion의 해당 블록으로 변환한다."""
+    def inline(text):
+        out, last = [], 0
+        pattern = r"\[([^\]]+)\]\((https?://[^\s)]+)\)|\*\*([^*]+)\*\*|`([^`]+)`"
+        for match in re.finditer(pattern, text):
+            out += rich(text[last:match.start()]) if match.start() > last else []
+            if match[1]:
+                out += [{"type": "text", "text": {"content": match[1], "link": {"url": match[2]}}}]
+            else:
+                fragment = rich(match[3] or match[4])
+                for part in fragment:
+                    part["annotations"] = {"bold": bool(match[3]), "code": bool(match[4])}
+                out += fragment
+            last = match.end()
+        out += rich(text[last:]) if last < len(text) else []
+        return out or rich("")
+
+    def cells(line):
+        return [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
+
+    blocks, lines, i = [], md.splitlines(), 0
+    while i < len(lines):
+        s = lines[i].rstrip()
+        if not s.strip():
+            i += 1
             continue
-        if s.startswith("### "):
-            blocks.append({"type": "heading_3", "heading_3": {"rich_text": rich(s[4:])}})
-        elif s.startswith("## "):
-            blocks.append({"type": "heading_2", "heading_2": {"rich_text": rich(s[3:])}})
-        elif s.startswith("# "):
-            blocks.append({"type": "heading_1", "heading_1": {"rich_text": rich(s[2:])}})
-        elif s.startswith("- [ ] "):
-            blocks.append({"type": "to_do", "to_do": {"rich_text": rich(s[6:]), "checked": False}})
-        elif s.lstrip().startswith("- "):
-            blocks.append({"type": "bulleted_list_item", "bulleted_list_item": {"rich_text": rich(s.lstrip()[2:])}})
-        elif s.startswith("> "):
-            blocks.append({"type": "quote", "quote": {"rich_text": rich(s[2:])}})
+        if s.startswith("<details>"):
+            summary = "참고 정보"
+            content = []
+            i += 1
+            while i < len(lines) and lines[i].strip() != "</details>":
+                m = re.fullmatch(r"<summary>(.*?)</summary>", lines[i].strip())
+                if m:
+                    summary = m[1]
+                else:
+                    content.append(lines[i])
+                i += 1
+            blocks.append({"type": "toggle", "toggle": {"rich_text": inline(summary), "children": md_to_blocks("\n".join(content))}})
+        elif s.startswith("```"):
+            language = s[3:].strip()
+            language = language if language in ("python", "bash", "json", "javascript", "typescript", "sql", "yaml", "markdown") else "plain text"
+            code = []
+            i += 1
+            while i < len(lines) and not lines[i].startswith("```"):
+                code.append(lines[i])
+                i += 1
+            blocks.append({"type": "code", "code": {"rich_text": rich("\n".join(code)), "language": language}})
+        elif "|" in s and i + 1 < len(lines) and all(re.fullmatch(r":?-{3,}:?", c) for c in cells(lines[i + 1])):
+            width = len(cells(s))
+            rows = [cells(s)]
+            i += 2
+            while i < len(lines) and "|" in lines[i] and lines[i].strip():
+                rows.append(cells(lines[i]))
+                i += 1
+            blocks.append({"type": "table", "table": {"table_width": width, "has_column_header": True,
+                           "has_row_header": False, "children": [
+                               {"type": "table_row", "table_row": {"cells": [inline(c) for c in (row + [""] * width)[:width]]}}
+                               for row in rows]}})
+            continue
         else:
-            blocks.append({"type": "paragraph", "paragraph": {"rich_text": rich(s)}})
+            heading = re.match(r"^(#{1,3})\s+(.*)", s)
+            todo = re.match(r"^\s*- \[([ xX])\] (.*)", s)
+            numbered = re.match(r"^\s*\d+\.\s+(.*)", s)
+            if heading:
+                kind, text = f"heading_{len(heading[1])}", heading[2]
+            elif todo:
+                kind, text = "to_do", todo[2]
+            elif numbered:
+                kind, text = "numbered_list_item", numbered[1]
+            elif s.lstrip().startswith("- "):
+                kind, text = "bulleted_list_item", s.lstrip()[2:]
+            elif s.startswith("> "):
+                kind, text = "quote", s[2:]
+            else:
+                kind, text = "paragraph", s
+            body = {"rich_text": inline(text)}
+            if todo:
+                body["checked"] = todo[1].lower() == "x"
+            blocks.append({"type": kind, kind: body})
+        i += 1
     return blocks

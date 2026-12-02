@@ -36,11 +36,12 @@ def test_teaching_changes_enter_material_prompt_not_d3_or_completed_status():
     assert "실시 기록" in metadata["follow_up"][0]
     class Fake:
         online = True
-        def complete(self, system, prompt):
+        def complete(self, system, prompt, **kwargs):
             assert "Full fine-tuning" in system
             assert "GPU 메모리" in prompt and "실제 측정값" in prompt
             assert "11/26 교육 상태" not in system
-            return json.dumps({"why_quote": "원문 근거", "parts": [{"minutes": 120}]})
+            from test_teaching_materials import valid_body
+            return json.dumps(valid_body())
     result, mode = _llm_body(Fake(), {"action": "유지"}, {"세션명": "LoRA", "난이도": "심화", "주제 계열": ["학습·튜닝"], "이전 버전": ["EDU-2026-H2-13"]}, "원문 근거", None)
     assert result and mode == "LLM 생성(인용·시간 검증 통과)"
 
