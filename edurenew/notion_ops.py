@@ -183,13 +183,17 @@ def add_docs(client: NotionClient, parent_id: str, sessions_db: str, sessions: d
     return {"knowledge_db": db, "docs": len(docs)}
 
 
-def load_docs(client: NotionClient, db: str, sessions_db: str) -> tuple[list[dict], list[str]]:
+def load_docs(client: NotionClient, db: str, sessions_db: str, target_half: str | None = None) -> tuple[list[dict], list[str]]:
     """사본 '교육·지식 문서' DB → knowledge_docs.json과 같은 모양(본문 전문 포함)."""
     from .notion_api import block_text
-    edu_of = {v: k for k, v in id_map(client, sessions_db, "EDU-ID").items()}
+    edu_of = {v: k for k, v in id_map(client, sessions_db, "EDU-ID").items()
+              if not target_half or not k.startswith(f"EDU-{target_half}")}
     docs = []
     for p in client.query_database(db):
         pr = p["properties"]
+        # 발행한 다음 반기 개요를 기존 입력 문서에 다시 섞지 않는다.
+        if str(prop_value(pr.get("EduRenew 문서 ID")) or "").startswith("curriculum:"):
+            continue
         docs.append({"notion_page_id": prop_value(pr.get("원본 ID")) or p["id"], "copy_page_id": p["id"],
                      "문서명": prop_value(pr.get("문서명")) or "", "문서 유형": prop_value(pr.get("문서 유형")) or "",
                      "반기": prop_value(pr.get("반기")) or "", "주제 계열": prop_value(pr.get("주제 계열")) or [],

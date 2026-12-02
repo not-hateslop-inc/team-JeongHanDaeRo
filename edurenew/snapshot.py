@@ -110,7 +110,7 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
         from .notion_api import NotionClient, notion_id
         from .notion_ops import load_docs
         client = notion_client or NotionClient(version=ncfg.get("api_version", "2022-06-28"))
-        docs, doc_notes = load_docs(client, notion_id(ncfg["knowledge_db"]), notion_id(ncfg["sessions_db"]))
+        docs, doc_notes = load_docs(client, notion_id(ncfg["knowledge_db"]), notion_id(ncfg["sessions_db"]), cfg.get("target_half"))
         pre_notes = pre_notes + doc_notes
     fin = {
         "budget": _csv("budget.csv"),
