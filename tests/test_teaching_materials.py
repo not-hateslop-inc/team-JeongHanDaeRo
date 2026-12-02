@@ -71,3 +71,14 @@ def test_native_blocks_preserve_table_code_links_and_checklist():
     assert plain(blocks[1]["code"]["rich_text"]) == "# 코드 주석\nprint('a|b')"
     assert blocks[2]["to_do"]["checked"]
     assert blocks[-1]["toggle"]["children"][0]["bulleted_list_item"]["rich_text"][0]["annotations"]["bold"]
+
+
+def test_section_icons_are_repeatable_without_changing_code_or_time_headings():
+    from edurenew.presentation import decorate_headings
+    cfg = load_config()
+    source = "## 학습 목표\n1. 실행 흐름을 확인한다\n## 구성 (총 120분)\n```python\n## 학습 목표\nprint('source')\n```\n"
+    actual = decorate_headings(source, cfg)
+    assert "## 학습 목표 🎯" in actual
+    assert "```python\n## 학습 목표\nprint('source')\n```" in actual
+    assert "## 구성 (총 120분)" in actual
+    assert decorate_headings(actual, cfg) == actual

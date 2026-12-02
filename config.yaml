@@ -56,6 +56,12 @@ llm:
   cache_dir: ".cache/llm"
 
 materials:
+  # 가정: 페이지와 주요 절에만 표식을 넣어 가독성을 높인다. 본문·코드·판정 값에는 넣지 않는다.
+  presentation:
+    guide_icon: "🗓️"
+    default_icon: "📘"
+    page_icons: {Agent: "🤖", MCP: "🔌", RAG: "🔎", 개발환경·협업: "💻", 학습·튜닝: "🧪", 서빙·배포: "🚀"}
+    section_icons: {학습 목표: "🎯", 사전 준비: "✅", 핵심 개념: "💡", 실습: "🛠️", 과제: "📝", 전체 일정표: "🗓️", 학습 순서와 선수 지식: "🧭"}
   # 가정: 기존 회차 본문·관련 교재를 함께 읽되 호출 크기와 비용에 상한을 둔다.
   source_chars: 18000
   related_doc_chars: 4000

@@ -105,9 +105,12 @@ class NotionClient:
             cursor = r.get("next_cursor")
 
     # ---- 쓰기 (팀 사본 전용) ----
-    def create_page(self, parent: dict, properties: dict, children: list[dict] | None = None) -> dict:
+    def create_page(self, parent: dict, properties: dict, children: list[dict] | None = None, *, icon: dict | None = None) -> dict:
         children = children or []
-        page = self.request("POST", "/pages", {"parent": parent, "properties": properties, "children": children[:100]})
+        body = {"parent": parent, "properties": properties, "children": children[:100]}
+        if icon:
+            body["icon"] = icon
+        page = self.request("POST", "/pages", body)
         for i in range(100, len(children), 100):
             self.request("PATCH", f"/blocks/{page['id']}/children", {"children": children[i:i + 100]})
         return page
@@ -119,8 +122,11 @@ class NotionClient:
     def update_database(self, database_id: str, properties: dict) -> dict:
         return self.request("PATCH", f"/databases/{database_id}", {"properties": properties})
 
-    def update_page(self, page_id: str, properties: dict) -> dict:
-        return self.request("PATCH", f"/pages/{page_id}", {"properties": properties})
+    def update_page(self, page_id: str, properties: dict, *, icon: dict | None = None) -> dict:
+        body = {"properties": properties}
+        if icon:
+            body["icon"] = icon
+        return self.request("PATCH", f"/pages/{page_id}", body)
 
     def replace_children(self, page_id: str, children: list[dict]) -> None:
         for b in self.block_children(page_id, depth=1):
