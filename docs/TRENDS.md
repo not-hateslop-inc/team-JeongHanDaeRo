@@ -1,6 +1,6 @@
-# AI 동향 수집 파이프라인 명세 (2026-11-29)
+# AI 동향 수집·반영 안내 (2026-12-02 정리)
 
-EduRenew의 "2차 점수 = AI 동향 정합" 입력을 만드는 수집기다. Claude Code에서 이어서 작업할 때 이 문서와 `CLAUDE.md`(저장소 루트), `docs/HANDOFF.md`를 함께 본다.
+EduRenew의 "2차 점수 = AI 동향 정합" 입력을 만드는 수집기다. 현재 상태는 [HANDOFF](HANDOFF.md), 실행 방법은 [README](../README.md)를 따른다.
 
 ## 1. 한눈에 보기
 
@@ -101,14 +101,16 @@ python -m pytest -q tests/test_trends.py
 
 - 12/1: 51건(공식 41 + The Rundown AI 10호), 실패 0, 기술 신호 19(`trust_remote_code` 추가), 신규 주제 1(구조화 출력 → 제안 자료). Rundown 10호는 감시 주제와 겹치는 글이 없었다(규제·하드웨어·로봇 등 일반 뉴스). `--llm`으로 새 개념을 뽑아도 여러 호에 반복된 개념이 없었고, 공식 출처에서 'Client' 같은 잡음 주제가 나와 커밋본은 규칙 추출 결과다.
 
-아래는 11/29 수집 기록이다.
+2026-12-02에는 이 저장본으로 오프라인 재실행했다. 세션 판정은 이전 버전 27·유지 13·수정 2·확인 필요 7, 등급 B 0.234·승인 12건이다. 새 수집·LLM 추출은 하지 않았다.
+
+아래는 11/29 당시 코드의 수집·점수 영향 기록이다. 현재 결과는 위 재실행을 따른다.
 
 
 - 성공 17곳(항목 41건): GitHub 릴리스 6개 저장소 × 5건 + PyPI 8개 + 공식 문서 원문 3개. 실패 0건
 - 기술 신호 18건. 주요 신호: `FastMCP → MCPServer`, `McpError → MCPError`, `RequestParams.Meta → RequestParamsMeta`, `past_key_values → cache`(transformers), `create_react_agent → create_agent`
 - 신규 주제 1건: 구조화 출력 (다루는 2027 회차 없음 → 신규 제안 후보)
 - 점수 영향: 등급 B 0.234로 동향 없는 실행과 같다. `FastMCP`가 H1-11·12의 2차 점수 근거로 잡히지만 2027 기반 회차가 아니다.
-- 11/29 오탐 정리(§8-3): 첫 재수집에서 신호 29건 중 11건이 오탐이었다. 그대로 두면 2027 회차 10개가 보완으로 바뀌고 등급 지수가 0.32로 올랐다.
+- 11/29 오탐 정리(§8의 3번): 첫 재수집에서 신호 29건 중 11건이 오탐이었다. 그대로 두면 2027 회차 10개가 보완으로 바뀌고 등급 지수가 0.32로 올랐다.
   - PR 목록 줄(`* Remove … (#123) by @x`)의 remove는 내부 정리 → 대체 대상이 없으면 버림 (`GitHub`, `no_grad`, `hf_token` 등)
   - 파이썬 경고 클래스·서비스 이름은 `STOP` (`DeprecationWarning`, `GitHub`)
   - 점 심볼의 끝 조각이 한 단어면 전체로 매칭 (`modeling_attn_mask_utils.py`가 `py`로 잘려 모든 회차에 걸리던 문제)
@@ -121,12 +123,12 @@ python -m pytest -q tests/test_trends.py
 | --- | --- | --- |
 | 규칙 추출 오탐·누락 | 예: `system_prompt → middleware`처럼 대체 방향이 틀린 문장, 표 안의 여러 심볼 중 첫 번째만 채택 | 사람 확인용 인용 병기(이미 함), LLM 모드 병행, `STOP`·패턴 보강 |
 | `match`가 단순 부분문자열·대소문자 구분 | `FastMCP` 같은 심볼은 정확하지만 짧은 이름은 오탐 가능 | 단어 경계 정규식, import 문 기반 매칭 |
-| 감시 주제 키워드 `skills`가 너무 일반적 | 에이전트 스킬 주제 과다 탐지 가능 | `agent skills`, `SKILL.md` 등으로 좁히기 |
+| 키워드 기반 주제 탐지 | 문맥·교육 필요성까지 보장하지 못함 | 12/2 `agent skills`, `SKILL.md`로 좁혔으며 추가 검토 필요 |
 | PyPI description은 변화 정보가 적음 | 신호 대부분이 마이그레이션 가이드에서 나옴 | GitHub 릴리스(토큰)와 CHANGELOG 원문 추가 |
 | README 앞 6000자만 스냅샷 | 저장소 깊은 코드의 심볼을 못 봄 | `tools/build_repo_snapshot.py`에 import 목록 추가 |
 | 신규 주제 기준이 '출처 2곳 언급' | 언급 빈도·최신성 가중 없음 | 게시일 가중, 최근 N개월 필터 |
 
-## 8. Claude Code 다음 작업 (우선순위순)
+## 8. 수집 개선 이력과 후속 과제
 
 1. **(11/29 완료, §6) GitHub 릴리스 포함 재수집**: `.env`에 `GITHUB_TOKEN` → `python tools/trend_collector.py --today <시연일>` → `errors`가 비었는지 확인하고 `data/live/trends.json`을 커밋한다.
    - 수용 기준: GitHub 6곳 수집 성공, 리포트 출처 수 17곳 이상
