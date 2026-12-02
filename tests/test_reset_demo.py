@@ -30,3 +30,31 @@ def test_reset_refuses_original_db():
     with pytest.raises(SystemExit):
         reset_demo.reset_notion(cfg, apply=True, client=NotionClient(transport=lambda *a: calls.append(a) or {}))
     assert not calls
+
+
+def test_reset_archives_course_guide_row_and_its_columns():
+    cfg = copy.deepcopy(load_config())
+    s, d = cfg["notion"]["sessions_db"], cfg["notion"]["knowledge_db"]
+    sid, did = s.replace("-", ""), d.replace("-", "")
+    txt = lambda v: {"type": "rich_text", "rich_text": [{"plain_text": v}]}
+    writes = []
+
+    def transport(method, path, body):
+        if method == "POST" and path.endswith("/query"):
+            if did in path.replace("-", ""):
+                return {"results": [{"id": "guide", "properties": {"EduRenew 문서 ID": txt("guide:2027-H1")}},
+                                    {"id": "doc", "properties": {"EduRenew 문서 ID": txt("")}}]}
+            return {"results": [{"id": "s1", "properties": {"EDU-ID": txt("EDU-2026-H2-01")}}]}
+        if method == "GET" and "/children" in path:
+            return {"results": []}
+        if method == "GET":
+            props = {"관련 교육 자료": {}} if sid in path.replace("-", "") else {"EduRenew 문서 ID": {}}
+            return {"properties": props}
+        writes.append((method, path, body))
+        return {}
+
+    plan = reset_demo.reset_notion(cfg, apply=True, client=NotionClient(transport=transport))
+    assert plan["커리큘럼 안내 휴지통"] == 1
+    assert ("PATCH", "/pages/guide", {"archived": True}) in writes and not any("/pages/doc" in w[1] for w in writes)
+    removed = {k for m, p, b in writes if p.startswith("/databases/") for k in (b.get("properties") or {})}
+    assert {"관련 교육 자료", "EduRenew 문서 ID"} <= removed

@@ -226,7 +226,10 @@ with tab2:
                  hide_index=True, width="stretch")
     st.caption(f"목요일 {len(cur['slots'])}회 · 공휴일 제외 {', '.join(cur['skipped_holidays']) or '없음'}")
     nid = st.selectbox("교육 자료 미리보기", list(S["materials"]))
-    st.markdown(S["materials"][nid])
+    # 절 제목 이모지(materials.presentation)는 노션 페이지용. 화면은 디자인 규칙대로 이모지 없이 보여 준다.
+    marks = tuple(f" {v}" for v in cfg.get("materials", {}).get("presentation", {}).get("section_icons", {}).values())
+    st.markdown("\n".join(ln[: -len(m)] if ln.startswith("## ") and (m := next((x for x in marks if ln.endswith(x)), "")) else ln
+                           for ln in S["materials"][nid].splitlines()))
 with tab3:
     bd = S["budget"]
     st.subheader(bd["fit_label"])
