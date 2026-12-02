@@ -55,6 +55,32 @@ llm:
   recursion_limit: 25
   cache_dir: ".cache/llm"
 
+materials:
+  # 가정: 기존 회차 본문·관련 교재를 함께 읽되 호출 크기와 비용에 상한을 둔다.
+  source_chars: 18000
+  related_doc_chars: 4000
+  related_docs: 3
+  max_tokens: 7000
+  # 가정: 기존 수업의 설명·실습 구체성을 확보하기 위한 초기 작성 기준이다. 담당자 검토로 보정한다.
+  min_concepts: 3
+  min_labs: 2
+  min_steps: 3
+  min_explanation_chars: 140
+  min_example_chars: 70
+  min_step_chars: 35
+  min_check_chars: 60
+  min_activity_chars: 35
+  # 가정: 원문 인용은 최대 80개 문장 후보 중 ID로 선택해 임의 재작성과 인용 오류를 줄인다.
+  quote_candidates: 80
+  quote_chars: 300
+  code_preview_chars: 200
+  # 가정: 기존 120분 수업을 네 구간으로 나눈다. 시간은 코드가 정하고 LLM은 활동만 작성한다.
+  schedule:
+    - {name: 준비와 복습, minutes: 15}
+    - {name: 핵심 개념, minutes: 20}
+    - {name: 실습과 결과 확인, minutes: 65}
+    - {name: 정리와 과제, minutes: 20}
+
 # 재무·회계부 원본 회계 시트 — 해커톤 운영진이 공개한 원본(plan.md 참고 자료와 같은 링크). 읽기 전용.
 # run --finance sheet 일 때만 바로 읽는다. 기본은 data/snapshot/finance 고정본
 finance_sheet_id: "1Adfyu2guK1JCacHwyz3zZoWtpF5fx_lFcVGc3zjfkOw"
