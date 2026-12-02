@@ -180,7 +180,34 @@ def add_docs(client: NotionClient, parent_id: str, sessions_db: str, sessions: d
             "담당자": {"rich_text": rich(d.get("담당자", ""))}, "담당 부서": _sel(d.get("담당 부서")),
             "관련 세션": {"relation": [{"id": sessions[x]} for x in d.get("sessions", []) if x in sessions]}},
             md_to_blocks(d.get("body", "")))
-    return {"knowledge_db": db, "docs": len(docs)}
+    return {"knowledge_db": db, "docs": len(docs), **link_session_docs(client, sessions_db, db, docs)}
+
+
+def link_session_docs(client: NotionClient, sessions_db: str, docs_db: str, docs: list[dict]) -> dict:
+    """세션 DB의 '관련 문서'를 원본처럼 교육·지식 문서 DB relation으로 만들고 채운다(멱등).
+    11/29 첫 사본은 문서 DB가 없어 개수만 숫자로 넣었다 → 숫자 열이면 relation 열로 바꾼다."""
+    from .notion_api import NotionError, notion_id
+    cur = client.retrieve_database(sessions_db).get("properties", {}).get("관련 문서")
+    if cur and cur.get("type") == "relation":
+        if notion_id(cur["relation"]["database_id"]) != notion_id(docs_db):
+            raise NotionError("세션 '관련 문서'가 다른 DB를 가리킵니다 — 교육·지식 문서 사본 DB인지 확인하세요")
+    else:
+        if cur:
+            client.update_database(sessions_db, {"관련 문서": None})  # 숫자(개수) 열은 relation으로 바꿀 수 없어 지우고 다시 만든다
+        client.update_database(sessions_db, {"관련 문서": {"relation": {"database_id": docs_db, "type": "single_property", "single_property": {}}}})
+    doc_page = {notion_id(o): r["id"] for r in client.query_database(docs_db) if (o := prop_value(r["properties"].get("원본 ID")))}
+    wanted: dict[str, list[str]] = {}
+    for d in docs:  # knowledge_docs.json의 sessions = 원본 '관련 세션'(원본 '관련 문서'와 같은 연결)
+        pid = doc_page.get(notion_id(d["notion_page_id"]))
+        for eid in d.get("sessions", []) if pid else []:
+            wanted.setdefault(eid, []).append(pid)
+    n = 0
+    for r in client.query_database(sessions_db):
+        eid = prop_value(r["properties"].get("EDU-ID"))
+        if eid in wanted:
+            client.update_page(r["id"], {"관련 문서": {"relation": [{"id": x} for x in wanted[eid]]}})
+            n += 1
+    return {"related_sessions": n, "related_links": sum(len(v) for v in wanted.values())}
 
 
 def load_docs(client: NotionClient, db: str, sessions_db: str, target_half: str | None = None) -> tuple[list[dict], list[str]]:
