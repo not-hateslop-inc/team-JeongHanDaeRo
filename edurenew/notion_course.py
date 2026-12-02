@@ -28,7 +28,7 @@ def prepare_guide(client, ncfg, state):
         raise NotionError("EduRenew 문서 ID는 텍스트 속성이어야 합니다")
     identity, title = guide_identity(state)
     half = state["records"][0]["반기"]
-    candidates = []
+    candidates, existing_icon = [], None
     for page in client.query_database(db):
         p = page["properties"]
         marker = prop_value(p.get(MARKER))
@@ -36,10 +36,11 @@ def prepare_guide(client, ncfg, state):
                                  and prop_value(p.get("반기")) == half
                                  and prop_value(p.get("문서 유형")) == "커리큘럼 개요"):
             candidates.append(page["id"])
+            existing_icon = page.get("icon")
     if len(candidates) > 1:
         raise NotionError("같은 반기 커리큘럼 문서가 중복돼 발행을 중단합니다")
     return {"db": db, "schema": schema, "identity": identity, "title": title,
-            "page_id": candidates[0] if candidates else None, "relation_name": relation_name}
+            "page_id": candidates[0] if candidates else None, "relation_name": relation_name, "icon": existing_icon}
 
 
 def publish_guide(client, ncfg, state, plan, session_pages, doc_targets):
@@ -54,12 +55,14 @@ def publish_guide(client, ncfg, state, plan, session_pages, doc_targets):
              "반기": {"select": {"name": state["records"][0]["반기"]}},
              "관련 세션": {"relation": [{"id": session_pages[eid]} for eid in sorted(approved)]}}
     blocks = md_to_blocks(render_guide(state, urls))
+    from .presentation import page_icon
+    icon = None if plan.get("icon") else page_icon(state["cfg"], guide=True)
     created = plan["page_id"] is None
     if created:
-        pid = client.create_page({"database_id": plan["db"]}, props, blocks)["id"]
+        pid = client.create_page({"database_id": plan["db"]}, props, blocks, icon=icon)["id"]
     else:
         pid = plan["page_id"]
-        client.update_page(pid, props)
+        client.update_page(pid, props, icon=icon)
         client.replace_children(pid, blocks)
     target_props = client.retrieve_database(ncfg["sessions_db"]).get("properties", {})
     name = plan["relation_name"]

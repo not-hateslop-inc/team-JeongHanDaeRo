@@ -58,4 +58,5 @@ def render_guide(state: dict, session_urls: dict | None = None) -> str:
     lines += [f"- [ ] {r['세션명']}: {r['조치']} 안건의 범위와 운영 준비를 확인합니다." for r in records if r["조치"] in ("신규", "통합")]
     lines += ["", "## 참고 자료", "", "- 각 세션의 ‘관련 문서’에서 이전 교육 자료·과제·사전 준비 문서와 이 안내 문서를 확인할 수 있습니다.",
               "- 이전 반기 자료의 날짜·환경·저장소 상태는 현재 정보와 구분합니다.", ""]
-    return "\n".join(lines)
+    from .presentation import decorate_headings
+    return decorate_headings("\n".join(lines), state.get("cfg", {}))

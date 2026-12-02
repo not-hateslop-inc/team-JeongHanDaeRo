@@ -97,7 +97,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
     ensure_verdict_props(client, source, target)
 
     # EDU-ID → 기존 page (멱등)
-    existing = {}
+    existing, icons = {}, {}
     for p in client.query_database(target):
         v = _find_prop(p.get("properties", {}), pmap["edu_id"])
         eid = prop_value(v) if v else None
@@ -106,6 +106,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             eid = t.split()[0] if t.startswith("EDU-") else None
         if eid:
             existing[eid] = p["id"]
+            icons[eid] = p.get("icon")
 
     created, updated = [], []
     for rec in state["records"]:
@@ -113,13 +114,15 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             continue
         props = _props_for(rec, schema, pmap)
         blocks = md_to_blocks(state["materials"][rec["EDU-ID"]])
+        from .presentation import page_icon
+        icon = None if icons.get(rec["EDU-ID"]) else page_icon(cfg, rec.get("주제 계열", []))
         if rec["EDU-ID"] in existing:
             pid = existing[rec["EDU-ID"]]
-            client.update_page(pid, props)
+            client.update_page(pid, props, icon=icon)
             client.replace_children(pid, blocks)
             updated.append(rec["EDU-ID"])
         else:
-            page = client.create_page({"database_id": target}, props, blocks)
+            page = client.create_page({"database_id": target}, props, blocks, icon=icon)
             existing[rec["EDU-ID"]] = page["id"]
             created.append(rec["EDU-ID"])
 

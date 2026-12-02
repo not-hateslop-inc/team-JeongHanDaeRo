@@ -337,7 +337,8 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
              f"| 근거 운영 문서 | {', '.join(record['근거 운영 문서(OPS-ID)']) or '없음'} |",
              f"| 이전 버전 비용 기록 | {', '.join(record['이전 버전 비용 기록(참조)']) or '없음'} (과거 참조 ID이며 금액은 재무 기록에서 확인) |",
              "", "</details>", ""]
-    return "\n".join(head + body + tail)
+    from .presentation import decorate_headings
+    return decorate_headings("\n".join(head + body + tail), cfg)
 
 
 def _goals(item: dict, repo: dict | None) -> list[str]:
