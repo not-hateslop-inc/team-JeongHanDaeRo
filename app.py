@@ -64,8 +64,7 @@ if has_run:
 st.markdown(f'<div class="eb-top"><span class="eb-logo">EduRenew</span><span class="eb-status">{status_line}</span></div>', unsafe_allow_html=True)
 
 if not has_run:
-    st.markdown('<div class="eb-hero"><h1>노션 교육 자료를<br>근거로 다시 정리합니다</h1>'
-                '<p>지난 49회차를 판정하고, 다음 반기 자료를 만들고, 승인하면 노션과 캘린더에 반영해요.</p></div>', unsafe_allow_html=True)
+    st.markdown('<div class="eb-hero"><h1>정한대로</h1><p>김헤슬의 업무 도우미</p></div>', unsafe_allow_html=True)
 
 with st.expander("실행 조건", expanded=not has_run):
     a, b = st.columns(2)
