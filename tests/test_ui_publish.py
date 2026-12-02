@@ -133,11 +133,11 @@ def test_streamlit_button_publishes_to_fake_notion_and_offers_retry(pending_grap
     app.run()
     assert not app.exception
     assert any(fake.target.db_id.replace("-", "") in entry.value for entry in app.markdown)
-    next(b for b in app.button if b.label == "전체 승인하고 노션에 발행").click().run()
+    next(b for b in app.button if b.label == "승인하고 반영").click().run()
     assert not app.exception
     assert any("일부 항목" in e.value for e in app.error)
     assert not any("노션 사본 발행 완료" in e.value for e in app.success)
-    next(b for b in app.button if b.label == "승인된 결과를 노션에 발행·재시도").click().run()
+    next(b for b in app.button if b.label == "같은 결과로 다시 반영").click().run()
     assert not app.exception
     assert any("노션 사본 발행 완료" in e.value for e in app.success)
     assert calls == [fake.db_id, fake.db_id]
