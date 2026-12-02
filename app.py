@@ -138,7 +138,7 @@ with tab4:
         try:
             for label, url in notion_destination(S).items():
                 st.markdown(f"{label}: [발행 대상 사본 열기]({url})")
-            st.caption("읽기용 사본은 보존합니다. 별도 발행용 사본에 판정·초안을 기록하고, 사용자가 승인한 실습 안내를 덧붙입니다." if S["cfg"]["notion"].get("publish") else "설정된 사본에 판정·초안을 기록합니다. 정인 전용 입출력 분리 설정은 이 실행에 적용하지 않습니다.")
+            st.caption("읽기용 사본은 보존합니다. 별도 발행용 사본에 판정·초안을 기록하고, 사용자가 승인한 실습 안내를 덧붙입니다." if S["cfg"]["notion"].get("publish") else "설정된 사본에 판정·초안을 기록합니다. 원본에는 쓰지 않습니다.")
             read_db = S["cfg"]["notion"]["sessions_db"]
             st.markdown(f"입력 자료: [읽기용 사본 열기](https://www.notion.so/{read_db.replace('-', '')})")
         except Exception as exc:
