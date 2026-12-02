@@ -78,9 +78,17 @@ def _ops_full(ops: dict) -> dict:
     return {**ops, "rules": ops["rules"] + sorted(extra, key=lambda r: r["ops_id"])}
 
 
+def _full_text() -> dict:
+    """tools/build_docs_snapshot.py --full-text 결과(원본 본문 전문, 표·코드 유지). 없으면 빈 값."""
+    p = SNAP / "full_text.json"
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"sessions": {}, "docs": {}}
+
+
 def _docs() -> list[dict]:
     p = SNAP / "knowledge_docs.json"
-    return json.loads(p.read_text(encoding="utf-8"))["docs"] if p.exists() else []
+    docs = json.loads(p.read_text(encoding="utf-8"))["docs"] if p.exists() else []
+    full = _full_text()["docs"]
+    return [d | {"body": full[d["notion_page_id"]]} if full.get(d["notion_page_id"]) else d for d in docs]
 
 
 def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot", trends: str | None = None,
@@ -89,7 +97,8 @@ def load_snapshot(cfg: dict, inject: dict | None = None, source: str = "snapshot
     source: "snapshot"(data/snapshot 고정본) | "notion"(복제한 노션 사본에서 세션·본문을 바로 읽음)
     trends: tools/trend_collector.py 가 만든 동향 파일 경로 — signals에 병합해 2차 점수에 반영"""
     sessions = _json("sessions.json")["sessions"]
-    context = _json("session_context.json")["excerpts"]
+    # 발췌(session_context)보다 원본 전문(full_text)을 우선한다 — 2027 자료가 전문을 근거로 만들어지도록
+    context = _json("session_context.json")["excerpts"] | {k: v for k, v in _full_text()["sessions"].items() if v}
     pre_notes = []
     if source == "notion":
         from .notion_source import load_from_notion

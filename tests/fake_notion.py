@@ -18,6 +18,8 @@ class FakeNotion:
     def __init__(self, edits: dict | None = None):
         sessions = json.loads((SNAP / "sessions.json").read_text(encoding="utf-8"))["sessions"]
         ctx = json.loads((SNAP / "session_context.json").read_text(encoding="utf-8"))["excerpts"]
+        from edurenew.snapshot import _full_text
+        ctx = ctx | {k: v for k, v in _full_text()["sessions"].items() if v}  # 실제 사본처럼 원본 전문을 본문으로
         self.db_id = "11111111-2222-3333-4444-555555555555"
         self.pid = {s["edu_id"]: s["notion_page_id"] for s in sessions}
         self.pages, self.blocks, self.comments, self.writes = {}, {}, {}, []

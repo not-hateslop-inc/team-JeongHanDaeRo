@@ -101,6 +101,10 @@ def render_report(state: dict) -> str:
         if c:
             L.append(f"- 비교 기준 {c['half']}: 실적 {_won(c['actual'])} + 검토 중 {_won(c['pending'])} ÷ {c['sessions']}회 = 회차당 {_won(c['per_session'])} → 개편안 {_won(c['proposed'])} ({c['note']}). "
                      "기준 반기 선택이 결론을 바꿀 수 있으므로 둘 다 이헤슬에게 전달")
+        if bud.get("history"):
+            L += ["", "| 반기(예산 탭) | 상태 | 편성 | 집행 | 집행률 | 회차 | 회차당 집행 |", "| --- | --- | --- | --- | --- | --- | --- |",
+                  *(f"| {h['half']} ({h['budget_id']}) | {h['state']} | {_won(h['planned'])} | {_won(h['spent'])} | "
+                    f"{'' if h['rate'] is None else format(h['rate'], '.0%')} | {h['sessions']} | {_won(h['per_session'])} |" for h in bud["history"])]
         L += ["", "| 기준 반기 산식 행 | 월 | 금액 | 상태 |", "| --- | --- | --- | --- |",
               *(f"| {r['id']} | {r['date']} | {_won(r['amount'])} | {r['state']} |" for r in bud.get("basis_rows", [])), ""]
     L += [*(f"- 가정: {a}" for a in bud["assumptions"]), f"- 승인 규칙: {bud['approval_rule']}", "",

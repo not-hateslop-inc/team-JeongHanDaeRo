@@ -14,7 +14,12 @@ def test_low_coverage_health_is_not_a_number():
 
 
 def test_reference_session_with_replaced_tech_is_marked_previous_version():
-    r = S["EDU-2026-H1-12"]                                   # 후속 없음 + 저장소 FastMCP
+    # 전문(12/2)에서는 H2-07 변경 이력이 H1-12를 이어받아 '다음 버전 있음'으로 먼저 걸린다
+    assert S["EDU-2026-H1-12"]["action"] == "이전 버전 표시"
+    import copy
+    snap = copy.deepcopy(SNAP)
+    snap.context["EDU-2026-H2-07"] = ""                       # 후속 언급이 없을 때: 후속 없음 + 저장소 FastMCP 규칙
+    r = {x["edu_id"]: x for x in scoring.score_all(CFG, snap)}["EDU-2026-H1-12"]
     assert r["action"] == "이전 버전 표시" and "FastMCP → MCPServer" in r["action_reasons"][0]
     assert S["EDU-2025-H2-09"]["action"] == "유지" and S["EDU-2025-H2-09"]["reference_only"]
 

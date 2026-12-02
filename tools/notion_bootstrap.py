@@ -21,7 +21,7 @@ sys.path.insert(0, str(ROOT))
 
 import edurenew.llm  # noqa: E402,F401 — import 시 저장소 .env 를 읽는다(NOTION_TOKEN)
 from edurenew.notion_api import NotionClient, NotionError, md_to_blocks, notion_id, rich  # noqa: E402
-from edurenew.notion_ops import add_docs, bootstrap_ops, id_map, link_session_docs, sync_ops  # noqa: E402
+from edurenew.notion_ops import add_docs, bootstrap_ops, id_map, link_session_docs, refresh_bodies, sync_ops  # noqa: E402
 from edurenew.notion_source import DEFAULT_MAP  # noqa: E402
 from edurenew.snapshot import load_config  # noqa: E402
 
@@ -56,13 +56,16 @@ def bootstrap(cfg: dict, parent: str, client: NotionClient, title: str = "정기
         raise NotionError("부모 페이지가 해커톤 원본입니다 — 내 워크스페이스의 빈 페이지를 쓰세요")
     sessions = json.loads((SNAP / "sessions.json").read_text(encoding="utf-8"))["sessions"]
     ctx = json.loads((SNAP / "session_context.json").read_text(encoding="utf-8"))["excerpts"]
+    ft = SNAP / "full_text.json"
+    full = json.loads(ft.read_text(encoding="utf-8"))["sessions"] if ft.exists() else {}
     db = client.create_database(pid, title, schema())
     dbid = db["id"]
     # 자기 참조 relation은 DB가 생긴 뒤에만 만들 수 있다
     client.update_database(dbid, {name: {"relation": {"database_id": dbid, "type": "single_property", "single_property": {}}} for name in REL.values()})
     page = {}
     for s in sessions:
-        body = md_to_blocks("## 왜 이 세션을 하나요\n" + ctx.get(s["edu_id"], "")) if ctx.get(s["edu_id"]) else []
+        body = (md_to_blocks(full[s["edu_id"]]) if full.get(s["edu_id"]) else  # 원본 전문(표·코드 유지)이 있으면 그대로
+                md_to_blocks("## 왜 이 세션을 하나요\n" + ctx.get(s["edu_id"], "")) if ctx.get(s["edu_id"]) else [])
         page[s["edu_id"]] = client.create_page({"database_id": dbid}, props(s), body)["id"]
     links = 0
     for s in sessions:
@@ -86,6 +89,7 @@ def add_ops(client: NotionClient, parent_id: str, sessions_db: str, sessions: di
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--parent", help="integration을 연결한 내 노션 페이지 URL 또는 ID(--link-docs에는 필요 없음)")
+    ap.add_argument("--refresh-bodies", action="store_true", help="기존 사본 세션·문서 본문을 원본 전문(data/snapshot/full_text.json)으로 교체")
     ap.add_argument("--link-docs", action="store_true", help="기존 사본 세션의 '관련 문서'를 교육·지식 문서 DB 연결로 바꾸고 채우기(멱등)")
     ap.add_argument("--title", default="정기 교육 세션 (EduRenew 사본)")
     ap.add_argument("--ops-only", action="store_true", help="세션 사본(config notion.sessions_db)은 두고 운영 행사·문서 DB만 추가")
@@ -95,6 +99,14 @@ def main(argv=None) -> int:
     cfg = load_config()
     client = NotionClient(version=cfg.get("notion", {}).get("api_version", "2022-06-28"))
     n = cfg.get("notion", {})
+    if a.refresh_bodies:
+        sdb, kdb = notion_id(n["sessions_db"]), notion_id(n["knowledge_db"])
+        if {sdb, kdb} & {notion_id(x) for x in n.get("original_ids", [])}:
+            raise NotionError("원본 DB에는 쓰지 않습니다")
+        full = json.loads((SNAP / "full_text.json").read_text(encoding="utf-8"))
+        r = refresh_bodies(client, sdb, kdb, full)
+        print(f"본문 전문 교체: 세션 {r['sessions']}건 · 문서 {r['docs']}건 · API 호출 {client.calls}회")
+        return 0
     if a.link_docs:
         sdb, kdb = notion_id(n["sessions_db"]), notion_id(n["knowledge_db"])
         if {sdb, kdb} & {notion_id(x) for x in n.get("original_ids", [])}:
