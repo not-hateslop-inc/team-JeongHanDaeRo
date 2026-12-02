@@ -12,6 +12,11 @@ from edurenew import cloud_reminders as C, messages as M
 from edurenew.snapshot import load_config
 
 
+@pytest.fixture(autouse=True)
+def no_deployment_end_date(monkeypatch):
+    monkeypatch.delenv("EDURENEW_REMINDERS_END_DATE", raising=False)
+
+
 @pytest.fixture
 def bundle():
     cfg = load_config()
@@ -173,3 +178,49 @@ def test_workflow_limits_secret_execution_and_always_preserves_ready_state():
     for step in job["steps"]:
         if "uses" in step:
             assert len(step["uses"].split("@")[1]) == 40
+
+
+def test_final_day_sends_one_notice_per_address_once(bundle, tmp_path, github_env, monkeypatch):
+    monkeypatch.setenv("EDURENEW_REMINDERS_END_DATE", "2026-12-03")
+    monkeypatch.setattr(C, "today_kst", lambda: "2026-12-03")
+    # 이미 처리한 안건만 있어도 마지막 날 안내는 한 통 발송한다.
+    bundle["seed_sent"].append(bundle["data"]["messages"][0]["key"])
+    C.restore_state(bundle, tmp_path, initialize=True, github=FakeGitHub())
+    smtp = {"SMTP_HOST": "smtp.example.test", "MAIL_FROM": "sender@example.test",
+            "MAIL_TO_KIM": "demo@example.test", "MAIL_TO_LEE": "demo@example.test",
+            "MAIL_TO_PARK": "demo@example.test", "MAIL_TO_NOH": "demo@example.test"}
+    box = []
+    first = C.run_reminders(bundle, smtp, tmp_path, send=True, sender=box.append)
+    again = C.run_reminders(bundle, smtp, tmp_path, send=True, sender=box.append)
+    assert first["sent_mails"] == 1 and again["sent_mails"] == 0
+    assert len(box) == 1 and "마지막 자동 발송 안내" in box[0]["Subject"]
+    assert len(bundle["data"]["messages"]) == 1
+
+
+def test_after_end_date_blocks_before_credentials_or_state_access(bundle, tmp_path, monkeypatch, capsys):
+    monkeypatch.setenv("EDURENEW_REMINDERS_END_DATE", "2026-12-03")
+    monkeypatch.setattr(C, "today_kst", lambda: "2026-12-04")
+    monkeypatch.setattr(C, "restore_state", lambda *a, **k: pytest.fail("종료 후 기록 복구 불필요"))
+    monkeypatch.delenv("EDURENEW_REMINDER_INPUT", raising=False)
+    monkeypatch.delenv("EDURENEW_SMTP", raising=False)
+    assert C.main(["send"]) == 0
+    assert '"mode": "expired"' in capsys.readouterr().out
+    assert C.run_reminders(bundle, {}, tmp_path, send=True, sender=lambda m: pytest.fail("종료 후 발송 금지"))["mode"] == "expired"
+    assert not list(tmp_path.iterdir())
+
+
+def test_invalid_end_date_blocks_send(monkeypatch, capsys):
+    monkeypatch.setenv("EDURENEW_REMINDERS_END_DATE", "invalid")
+    assert C.main(["send"]) == 3
+    assert "ValueError" in capsys.readouterr().out
+
+
+def test_shutdown_job_has_only_actions_write_and_no_mail_secrets():
+    import yaml
+    path = Path(__file__).resolve().parents[1] / ".github/workflows/cloud-reminders.yml"
+    workflow = yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    shutdown = workflow["jobs"]["stop-after-last-day"]
+    assert shutdown["permissions"] == {"actions": "write"}
+    assert "always()" in shutdown["if"] and "close_after_run" in shutdown["if"]
+    assert "/disable" in shutdown["steps"][0]["run"]
+    assert "secrets." not in json.dumps(shutdown)

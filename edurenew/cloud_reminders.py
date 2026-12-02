@@ -21,6 +21,39 @@ SMTP_NAMES = {"SMTP_HOST", "SMTP_PORT", "SMTP_USER", "SMTP_PASSWORD", "MAIL_FROM
               "MAIL_TO_KIM", "MAIL_TO_LEE", "MAIL_TO_PARK", "MAIL_TO_NOH"}
 
 
+def today_kst() -> str:
+    return datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+
+
+def final_day() -> str | None:
+    value = os.getenv("EDURENEW_REMINDERS_END_DATE", "").strip()
+    return date.fromisoformat(value).isoformat() if value else None
+
+
+def window_closed() -> bool:
+    end = final_day()
+    return bool(end and today_kst() > end)
+
+
+def final_notice(data: dict, cfg: dict, smtp: dict, end: str) -> dict:
+    """사용자가 정한 마지막 날 안내. 같은 주소의 여러 역할은 한 통으로 합친다."""
+    data = copy.deepcopy(data)
+    addresses = set()
+    for person, settings in cfg["messaging"]["people"].items():
+        address = smtp.get(settings["mail_env"], "")
+        if not address or address in addresses:
+            continue
+        addresses.add(address)
+        notice = M._msg(person, "마지막 자동 발송 안내", end, "[EduRenew] 마지막 자동 발송 안내",
+                        [f"정기 메일의 마지막 발송일은 {end}입니다.",
+                         "오늘 알림 처리를 마친 뒤 예약 실행을 중지합니다.",
+                         "다음 날부터는 날짜 제한에 따라 자동 메일을 보내지 않습니다.",
+                         "Gmail 앱 비밀번호 폐기와 저장된 메일 설정 삭제는 별도로 진행해야 합니다."], end)
+        notice["key"] = M._key("last-auto-mail", end, address)
+        data["messages"].append(notice)
+    return data
+
+
 def validate_bundle(bundle: dict) -> None:
     if bundle.get("schema") != 1:
         raise ValueError("지원하지 않는 예약 입력 형식")
@@ -118,6 +151,9 @@ def restore_state(bundle: dict, state_dir: Path, *, initialize: bool, github=Non
 
 
 def run_reminders(bundle: dict, smtp: dict, state_dir: Path, *, send: bool, sender=None) -> dict:
+    today = today_kst()
+    if window_closed():
+        return {"date_kst": today, "mode": "expired", "due": 0, "sent_mails": 0, "skipped_roles": 0, "blocked": 0}
     validate_bundle(bundle)
     if not (state_dir / "ready").exists():
         raise PermissionError("복구한 발송 기록이 없음")
@@ -127,8 +163,8 @@ def run_reminders(bundle: dict, smtp: dict, state_dir: Path, *, send: bool, send
     os.environ.update({name: str(smtp.get(name, "")) for name in SMTP_NAMES})
     run_dir = state_dir / "input"
     run_dir.mkdir(exist_ok=True)
-    (run_dir / "messages.json").write_text(json.dumps(bundle["data"], ensure_ascii=False), encoding="utf-8")
-    today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+    data = final_notice(bundle["data"], bundle["cfg"], smtp, today) if final_day() == today else bundle["data"]
+    (run_dir / "messages.json").write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
     result = M.remind(bundle["cfg"], run_dir, today, send, bundle["user"], state_dir / "sent.json", sender=sender or M.smtp_send)
     # 산출물·로그에는 주소, 제목, 본문, 비밀번호를 남기지 않는다.
     return {"date_kst": today, "mode": "send" if send else "preview", "due": result["due"],
@@ -162,6 +198,9 @@ def main(argv=None) -> int:
                     raise ValueError("GitHub Secret 크기 제한 초과")
                 (args.out / f"{name}.json").write_text(text, encoding="utf-8")
             print("클라우드 입력 준비 완료. 로컬 비밀 파일은 커밋하지 마세요.")
+            return 0
+        if window_closed():
+            print(json.dumps({"date_kst": today_kst(), "mode": "expired", "sent_mails": 0}))
             return 0
         bundle = json.loads(os.environ["EDURENEW_REMINDER_INPUT"])
         restore_state(bundle, args.state_dir, initialize=args.mode == "initialize")
