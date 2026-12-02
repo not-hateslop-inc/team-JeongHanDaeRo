@@ -1,6 +1,6 @@
 """시연 전 상태로 되돌리기: 발행이 노션 사본·캘린더 사본에 더한 것만 지운다.
 
-- 노션 사본: 2027 초안 행 → 휴지통(30일 복구 가능), 발행이 만든 열(판정·업데이트 필요·고칠 곳·검토 완료·새 버전·
+- 노션 사본: 2027 초안 행·전체 커리큘럼 안내 행 → 휴지통(30일 복구 가능), 발행이 만든 열(판정·업데이트 필요·고칠 곳·검토 완료·새 버전·
   관련 행사·근거 운영 문서·비용 기록 ID) 삭제, 회차 본문의 '실습 안내 보완 (사용자 검토)' 블록 삭제.
   세션 49·문서 54·운영 DB 등 입력 자료는 건드리지 않는다. 댓글은 노션 API로 지울 수 없어 남는다.
 - 캘린더 사본: 에이전트가 넣은 일정(iCalUID edurenew-*)만 삭제. 원본에서 복사한 일정은 보존.
@@ -21,8 +21,10 @@ from edurenew import llm  # noqa: E402,F401 — .env 로드
 from edurenew.notion_api import NotionClient, notion_id, plain, prop_value  # noqa: E402
 from edurenew.snapshot import load_config  # noqa: E402
 
-SESSION_COLS = ["판정", "업데이트 필요", "고칠 곳", "검토 완료", "새 버전(2027 초안)", "관련 행사", "근거 운영 문서", "비용 기록 ID"]
-DOC_COLS = ["판정", "업데이트 필요", "고칠 곳", "검토 완료"]
+SESSION_COLS = ["판정", "업데이트 필요", "고칠 곳", "검토 완료", "새 버전(2027 초안)", "관련 행사", "근거 운영 문서", "비용 기록 ID",
+                "관련 교육 자료"]  # 마지막은 전체 커리큘럼 안내 연결(notion_course, 기존 '관련 문서'가 숫자형일 때 생김)
+DOC_COLS = ["판정", "업데이트 필요", "고칠 곳", "검토 완료", "EduRenew 문서 ID"]
+GUIDE_MARKER = "EduRenew 문서 ID"  # notion_course.MARKER — 발행이 만든 전체 커리큘럼 안내 행 표시
 GUIDE = "실습 안내 보완 (사용자 검토)"
 
 
@@ -58,11 +60,13 @@ def reset_notion(cfg: dict, apply: bool, client: NotionClient | None = None) -> 
                 drafts.append(r["id"])
             else:
                 guides += [b["id"] for b in guide_blocks(c.block_children(r["id"], depth=1))]
+    # 발행이 교육 문서 DB에 만든 전체 커리큘럼 안내 행(식별자 열이 채워진 행)만 휴지통으로
+    guide_rows = [r["id"] for r in c.query_database(docs) if prop_value(r["properties"].get(GUIDE_MARKER))] if docs else []
     cols = {db: [k for k in want if k in c.retrieve_database(db).get("properties", {})]
             for db, want in [(sessions, SESSION_COLS)] + ([(docs, DOC_COLS)] if docs else [])}
-    plan = {"초안 휴지통": len(drafts), "안내 블록 삭제": len(guides), "열 삭제": {k[:8]: v for k, v in cols.items()}}
+    plan = {"초안 휴지통": len(drafts), "커리큘럼 안내 휴지통": len(guide_rows), "안내 블록 삭제": len(guides), "열 삭제": {k[:8]: v for k, v in cols.items()}}
     if apply:
-        for pid in drafts:
+        for pid in drafts + guide_rows:
             c.request("PATCH", f"/pages/{pid}", {"archived": True})
         for bid in guides:
             c.request("DELETE", f"/blocks/{bid}")
