@@ -33,7 +33,8 @@ h3 { font-size: 18px !important; font-weight: 600 !important; letter-spacing: -0
 
 /* 첫 화면 */
 .eb-hero { text-align: center; padding: 64px 0 32px; }
-.eb-hero h1 { font-size: 48px !important; margin: 0 auto 16px; max-width: 760px; }
+.eb-hero h1 { font-size: 64px !important; letter-spacing: -0.04em !important; margin: 0 auto 8px; padding: 0 !important; }
+.eb-hero [data-testid="stHeaderActionElements"] { display: none; }  /* 제목 옆 링크 아이콘 자리 때문에 가운데에서 밀리지 않게 */
 .eb-hero p { font-size: 18px; color: var(--text-muted); max-width: 640px; margin: 0 auto; }
 .eb-how { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 8px 0 24px; }
 .eb-how div { border-top: 1px solid var(--border); padding-top: 16px; font-size: 15px; }
