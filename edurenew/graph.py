@@ -139,7 +139,7 @@ def renew_node(state: State) -> State:
             records.append(rec)
         mats[nid] = mat
     props = dict(state.get("proposal_materials") or {})
-    for p in state["curriculum"].get("trend_proposals", []):
+    for p in state["curriculum"].get("trend_proposals", []) + state["curriculum"].get("feedback_proposals", []):
         it = p.get("item")
         if it and it["new_id"] not in props:  # 슬롯 밖 동향 신규 제안 — 승인·발행 대상이 아닌 제안 자료
             props[it["new_id"]] = materials.teaching_material(cfg, snap, it, materials.session_record(cfg, snap, it, state["links"], state["event_costs"]), llm)

@@ -46,7 +46,7 @@ def session_record(cfg: dict, snap: Snapshot, item: dict, links: dict, event_cos
         cost_refs.append(f"{api_budget}(정기 교육 API, 월별 청구)")
     repo_name = None
     if item.get("repo"):
-        repo_name = re.sub(r"edu-\d{4}h[12]", f"edu-{cfg['target_half'][:4]}{cfg['target_half'][-2:].lower()}", item["repo"])
+        repo_name = item["repo"]  # 실제 존재하는 원본 저장소 이름을 보존한다. 새 저장소를 만들었다고 가정하지 않는다.
     return {
         "EDU-ID": item["new_id"], "세션명": item["title"], "반기": cfg["target_half"].replace("-H1", " 상반기").replace("-H2", " 하반기"),
         "교육일": item.get("slot"), "난이도": item.get("level"), "상태": "초안", "주제 계열": item["families"],
@@ -137,7 +137,7 @@ def _llm_body(llm: LLM, item: dict, record: dict, evidence: str, reject_note: st
             except SyntaxError:
                 language = "text"
         code_languages[key] = language
-    quotes = list(dict.fromkeys(line.strip().lstrip("-# ")[:options["quote_chars"]] for line in evidence.splitlines() if line.strip()))
+    quotes = list(dict.fromkeys(line.strip().lstrip("-# ")[:options["quote_chars"]] for line in evidence.splitlines() if line.strip() and not line.lstrip().startswith(("#", "이전 수업 ", "관련 자료 "))))
     quote_map = {f"quote-{i}": quote for i, quote in enumerate(quotes[:options["quote_candidates"]], 1)}
     if not quote_map:
         return None, "원문 근거 없음 → 템플릿"
@@ -164,7 +164,7 @@ def _llm_body(llm: LLM, item: dict, record: dict, evidence: str, reject_note: st
                 f"\"preparation\": [선수 지식과 준비물], "
                 f"\"concepts\": [{{\"title\": str, \"explanation\": 개념과 필요한 이유를 설명하는 문단, \"example\": 구체 예시와 설명, \"source_quote_id\": str}}] 최소 {options['min_concepts']}개, "
                 f"\"labs\": [{{\"title\": str, \"steps\": [실제 수행할 단계] 최소 {options['min_steps']}개, \"expected\": 기대 결과, \"check\": 확인 방법, \"troubleshooting\": 흔한 오류와 점검 방법, \"source_quote_id\": str, \"code_id\": str}}] 최소 {options['min_labs']}개, "
-                f"\"parts\": {{\"part_0\": 준비와 복습 활동, \"part_1\": 핵심 개념 활동, \"part_2\": 실습 활동, \"part_3\": 정리와 과제 활동}}, "
+                f"\"parts\": {json.dumps({f'part_{i}': p['name'] + ' 활동' for i, p in enumerate(schedule)}, ensure_ascii=False)}, "
                 f"\"assignment\": 구체적 과제, \"submission\": [제출물], \"pass_criteria\": [제출물로 확인할 통과 기준]}}")
     try:
         raw = llm.complete(SYSTEM + prompt_examples("materials"), prompt, max_tokens=options["max_tokens"],
@@ -246,10 +246,20 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
     is_agent = item.get("is_agent", "Agent" in item["families"] or bool(repo and repo["flags"].get("is_agent")))
     is_api = is_agent or bool(repo and repo["flags"].get("calls_llm"))
     evidence = _evidence(snap, item, repo, fb, cfg)
-    j, mode = _llm_body(llm, item, record, evidence, reject_note, cfg["materials"])
+    from .teaching_plan import reviewed_body
+    j, mode = reviewed_body(cfg, snap, item)
+    if j is None and not cfg["materials"].get("verified_plan_path"):
+        j, mode = _llm_body(llm, item, record, evidence, reject_note, cfg["materials"])
     if j is None:
-        j = _template_body(snap, item, record, repo, fb)
-        label = "작업지시서(오프라인 템플릿 — 강의 본문은 담당자가 채움)" if mode == "오프라인" else f"작업지시서({mode})"
+        if cfg["materials"].get("verified_plan_path"):
+            label = "설계 보류: 기술·학습 설계 근거 미확보"
+            j = {"why": "수집된 언급은 수요 탐색 자료다. 기술 설명과 실습·평가를 뒷받침하는 근거가 없어 강의 본문을 만들지 않았다.",
+                 "goals": [], "preparation": [], "concepts": [], "labs": [],
+                 "parts": [{**p, "activity": "미배치 제안: 학습 설계 근거 미확보"} for p in cfg["materials"]["schedule"]],
+                 "assignment": "설계 보류", "submission": [], "pass_criteria": []}
+        else:
+            j = _template_body(snap, item, record, repo, fb)
+            label = "작업지시서(오프라인 템플릿)" if mode == "오프라인" else f"작업지시서({mode})"
     else:
         label = mode
         # 과거 '7회차' 등을 다음 반기의 회차 번호로 오해하지 않도록 세션명으로 풀어 쓴다.
@@ -282,10 +292,10 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
             goal_lines.append(f"{i}. {g['goal']}")
         else:
             goal_lines.append(f"{i}. {g}")
-        crit = _criterion(g if isinstance(g, str) else g.get("goal", ""))
+        crit = (g.get("criterion") if isinstance(g, dict) else None) or _criterion(g if isinstance(g, str) else g.get("goal", ""))
         if crit:
             goal_lines.append(f"   - 통과 기준: {crit}")
-    preparation = j.get("preparation") or ["이전 회차의 자료와 아래 관련 문서를 확인합니다.", "실습 저장소는 제안 이름입니다. 담당자가 실제 준비 상태와 실행 방법을 확인합니다."]
+    preparation = j.get("preparation") or ["이전 회차의 자료와 아래 관련 문서를 확인합니다.", "기존 저장소를 개인 작업 사본에서 사용하며 실행 여부를 기록합니다."]
     concept_lines, lab_lines = [], []
     for concept in j.get("concepts", []):
         concept_lines += [f"### {concept['title']}", "", concept["explanation"], "", f"예시: {concept['example']}", ""]
@@ -293,17 +303,17 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
         lab_lines += [f"### {lab['title']}", "", *[f"{n}. {step}" for n, step in enumerate(lab["steps"], 1)], ""]
         if lab.get("code"):
             lab_lines += ["예시 코드(이전 수업 원문 발췌·실행 미검증)", "",
-                          "새 저장소의 경로·라이브러리 버전을 확인하고 이번 수업의 보완 사항을 적용합니다.", "",
+                          "개인 작업 사본의 경로·라이브러리 버전을 확인하고 이번 수업의 보완 사항을 적용합니다.", "",
                           f"```{lab.get('code_language', 'text')}", lab["code"], "```", ""]
         lab_lines += [f"- 기대 결과: {lab['expected']}", f"- 확인 방법: {lab['check']}", f"- 오류 점검: {lab['troubleshooting']}", ""]
     body = ["## 왜 이 세션을 하나요", "", j["why"], "",
             *(f"- 회고 근거: {f['source']} — '{f['text']}' → {f['status']}" for f in fb), "",
             "## 학습 목표", "", *goal_lines, "",
             "## 사전 준비", "", *(f"- [ ] {x}" for x in preparation), "",
-            "## 핵심 개념", "", *(concept_lines or ["확인 필요: 담당자가 원문 교재를 바탕으로 개념 설명과 예시를 보완합니다.", ""]),
+            "## 핵심 개념", "", *(concept_lines or ["기술 근거 미확보로 개념 설명 작성 보류.", ""]),
             f"## 구성 (총 {SESSION_MINUTES}분)", "", "| 순서 | 시간 | 활동 |", "| --- | --- | --- |",
             *(f"| {p['name']} | {p['minutes']}분 | {p['activity']} |" for p in j["parts"]), "",
-            "## 실습", "", *(lab_lines or ["확인 필요: 담당자가 실제 저장소의 작업 순서·기대 결과·확인 방법을 보완합니다.", ""]),
+            "## 실습", "", *(lab_lines or ["실습 근거 미확보로 작성 보류.", ""]),
             "## 과제", "", j["assignment"], "",
             "### 제출물", "", *(f"- {x}" for x in j.get("submission", ["담당자가 과제 안내문과 실제 제출 경로를 확인합니다."])), "",
             "### 통과 기준", "", *(f"- [ ] {x}" for x in j.get("pass_criteria", ["담당자가 실습 실행 결과와 학습 목표 달성 여부를 확인합니다."])), ""]
@@ -314,8 +324,10 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
     elif is_api:
         tail += ["## 실습 안전장치 (OPS-035 중 API 호출 항목)", "", *(f"- [ ] {c}" for c in (OPS035_CHECKLIST[1], OPS035_CHECKLIST[2], OPS035_CHECKLIST[4])), ""]
     if item.get("trend_topics"):
-        tail += ["## 최신 동향 반영 (자동 수집 출처)", ""]
+        tail += ["## 동향 출처와 적용 범위", ""]
         for t in item["trend_topics"]:
+            if t.get("status"):
+                tail.append("- " + t["status"])
             tail.append(f"- **{t['topic']}** — " + ", ".join(t["urls"]))
             tail += [f"  - 근거: \"{q[:160]}\"" for q in t.get("quotes", [])]
         tail.append("")
@@ -328,10 +340,12 @@ def teaching_material(cfg: dict, snap: Snapshot, item: dict, record: dict, llm: 
              *(f"- {d['문서명']} ({d.get('문서 유형', '')}, 이전 반기 자료)" for d in docs),
              "- 전체 일정과 발행 상태: 같은 반기의 사내 AI 정기 교육 커리큘럼 문서", ""]
     tail += ["## 변경 이력", "", *(f"- {c}" for c in (changes or [default_change])), ""]
+    if item.get("maintenance"):
+        tail += ["## 메타데이터 정비(교육 내용 변경과 구별)", "", *(f"- {x}" for x in item["maintenance"]), ""]
     if reject_note:
         tail += [f"- 담당자 반려 사유 반영: {reject_note}", ""]
     tail += ["", "## 운영 참고", "", "| 항목 | 내용 |", "| --- | --- |",
-             f"| 실습 저장소(제안) | {record['실습 저장소'] or '없음'} |",
+             f"| 기존 실습 저장소(참고) | {record['실습 저장소'] or '없음'} |",
              f"| 관련 행사 | {', '.join(record['관련 행사(EVT-ID)']) or '없음'} (다음 반기 일정은 가정값) |",
              f"| 이전 버전 관련 행사 | {', '.join(record['이전 버전 관련 행사']) or '없음'} |",
              f"| 근거 운영 문서 | {', '.join(record['근거 운영 문서(OPS-ID)']) or '없음'} |",

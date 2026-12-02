@@ -2,7 +2,7 @@
 회사 캘린더(목요일 슬롯·법정공휴일)와 운영 행사 일정에 맞춰 배치한다.
 
 - 행사 직전 회차는 그 행사의 리허설(발표회 → 발표 리허설, 워크숍·해커톤 → Agent 실습 + 행사용 키 점검)
-- 슬롯이 모자라면 통합 후보를 제안한다(초안·저장소 없는 회차를 선수 회차에 합침)
+- 슬롯이 모자라면 기존 수업을 보존하고 신규 수요를 미배치 제안으로 남긴다
 - 등급(A/B/C)은 다음 반기 운영 세션 기준 가중 영향 지수, 예산·슬롯 초과는 실행 경보로 따로 둔다
 """
 from __future__ import annotations
@@ -57,9 +57,6 @@ def build_curriculum(cfg: dict, snap: Snapshot, scores: list[dict], links: dict)
         soft = []
         if r["gates"]["ops035"]:
             soft += [f"실습 자료 보완: {m} (OPS-035)" for m in r["gates"]["ops035"]["missing_soft"]]
-        for m in r["maintenance"]:
-            if "역채움" in m:
-                soft.append(m)
         title = s["title"]
         if target.endswith("H1"):
             title = title.replace("하반기", "상반기")
@@ -67,6 +64,7 @@ def build_curriculum(cfg: dict, snap: Snapshot, scores: list[dict], links: dict)
             "source": s["edu_id"], "title": title, "families": s["families"], "level": s["level"],
             "repo": s.get("repo") or _backfill_repo(snap, s["edu_id"]),
             "action": r["action"] if r["action"] != "유지" else ("보완" if soft else "유지"),
+            "maintenance": list(r["maintenance"]),
             "changes": changes + soft, "prior_events": events_of(links, s["edu_id"]),
             "events": [], "pre": s.get("pre", []),
             "llm_heavy": bool(set(s["families"]) & LLM_HEAVY_FAMILIES),
@@ -79,7 +77,7 @@ def build_curriculum(cfg: dict, snap: Snapshot, scores: list[dict], links: dict)
     # 추가 제안: 회고 수요가 크고 '확인 필요'인 의견(예: GraphRAG 심화 8건)
     additions = []
     for f in snap.feedback:
-        if f["status"] == "확인 필요" and (f.get("count") or 0) >= 5:
+        if f["status"] == "확인 필요" and (f.get("count") or 0) >= cfg["curriculum"]["feedback_min_requests"]:
             m = re.search(r"[A-Za-z][A-Za-z0-9\-]+", f["text"])
             topic = m.group(0) if m else f["text"][:12]
             additions.append({"source": None, "title": f"{topic} 심화 실습 (신규 제안)", "families": ["RAG"],
@@ -89,20 +87,8 @@ def build_curriculum(cfg: dict, snap: Snapshot, scores: list[dict], links: dict)
     slots, skipped = thursday_slots(cfg, target)
     merges = []
     need = len(plan) + len(additions) - len(slots)
-    if need > 0:
-        for p in plan:
-            if need <= 0:
-                break
-            if p["draft_flag"] and not p["repo"] and p["pre"]:
-                host = next((q for q in plan if q["source"] in p["pre"]), None)
-                if host:
-                    host["title"] = f"{host['title']} + {p['title']}"
-                    host["action"] = "통합"
-                    host["changes"].append(f"{p['source']}({p['title']})을 통합 — 초안·별도 저장소 없음, 선수 관계 {host['source']}→{p['source']}")
-                    host["merged"] = host.get("merged", []) + [p["source"]]
-                    p["action"] = "통합됨"
-                    merges.append({"into": host["source"], "merged": p["source"]})
-                    need -= 1
+    # 초안·저장소 빈칸·선수 관계는 목표 중복과 학습 분량의 근거가 아니다.
+    # 시간표를 맞추려고 정규 수업을 합치지 않는다. 신규 수요는 슬롯 밖 제안으로 보존한다.
     active = [p for p in plan if p["action"] != "통합됨"]
     if need > 0:
         for a in additions:
@@ -115,9 +101,14 @@ def build_curriculum(cfg: dict, snap: Snapshot, scores: list[dict], links: dict)
     alignment = _align_events(cfg, snap, sessions, slots)
     for i, p in enumerate(sessions, start=1):
         p["new_id"] = f"EDU-{target.split('-')[0]}-{target.split('-')[1]}-{i:02d}"
+    feedback_proposals = []
+    for i, addition in enumerate((a for a in additions if a["action"] == "보류(슬롯 부족)"), 1):
+        proposal = dict(addition, action="신규", slot=None, new_id=f"{target}-FB-{i:02d}")
+        feedback_proposals.append({"topic": addition["title"], "reason": "수요는 있으나 정규 슬롯 없음", "item": proposal})
     return {"target": target, "basis_half": latest_half, "slots": [d.isoformat() for d in slots],
             "skipped_holidays": [d.isoformat() for d in skipped], "sessions": sessions,
             "dropped": [{"source": s["edu_id"], "title": s["title"], "reason": "상반기 회고는 7월 문서로 작성(2026 상반기 회고 7/3 작성)"} for s in dropped],
+            "feedback_proposals": feedback_proposals,
             "merges": merges, "additions": additions, "alignment": alignment,
             "overflow": max(0, len(sessions) - len(slots))}
 
@@ -198,6 +189,7 @@ def grade(cfg: dict, curriculum: dict) -> dict:
     letter = "A" if idx < g["thresholds"]["A"] else ("B" if idx < g["thresholds"]["B"] else "C")
     meaning = {"A": "괜찮음 — 일괄 승인 가능", "B": "부분 개편 — 항목별 확인", "C": "구조 개편 — 재무·운영과 협의할 안건(노헤슬 결정)"}[letter]
     agenda = [{"session": p["title"], "action": p["action"]} for p in curriculum["sessions"] if p["action"] in ("신규", "통합")]
+    agenda += [{"session": p["item"]["title"], "action": "신규 제안(미배치)"} for p in curriculum.get("feedback_proposals", [])]
     held = [{"session": p["title"], "action": p["action"]} for p in curriculum["sessions"] if p["action"] == "확인 필요"]
     return {"grade": letter, "index": idx, "meaning": meaning, "items": items, "agenda": agenda, "held": held,
             "thresholds": g["thresholds"], "note": "임계값은 근거 없는 초기값이며 config.yaml에서 보정한다"}
@@ -208,7 +200,7 @@ def execution_alerts(curriculum: dict, budget: dict) -> list[dict]:
     if curriculum["overflow"] > 0:
         alerts.append({"level": "빨강", "kind": "슬롯 초과", "detail": f"{curriculum['overflow']}회 초과"})
     if any(a["action"] == "보류(슬롯 부족)" for a in curriculum["additions"]):
-        alerts.append({"level": "노랑", "kind": "슬롯 부족", "detail": "추가 제안 회차를 넣을 슬롯이 없음 — 통합 후보 검토"})
+        alerts.append({"level": "노랑", "kind": "슬롯 부족", "detail": "추가 수요는 미배치 제안으로 분리 — 정규 수업 보존"})
     if budget["fit"] is None:
         alerts.append({"level": "노랑", "kind": "예산 판정 보류", "detail": budget["fit_label"]})
     elif budget["fit"] is False:

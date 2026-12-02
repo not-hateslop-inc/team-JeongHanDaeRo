@@ -9,6 +9,8 @@ REQUIRED = ("EDU-ID", "반기", "담당 부서", "담당자")
 
 def validate_item(record: dict, material: str, item: dict, valid_ids: set[str], slots: list[str]) -> list[str]:
     errs = []
+    if "설계 보류: 기술·학습 설계 근거 미확보" in material:
+        errs.append("기술·학습 설계 근거 미확보: 정규 교재로 채택 불가")
     for k in REQUIRED:
         if not record.get(k):
             errs.append(f"필수 속성 누락: {k} (교육부 작성 규칙)")

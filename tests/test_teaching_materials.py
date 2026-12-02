@@ -17,7 +17,7 @@ def valid_body():
             "labs": [{"title": "흐름 옮기기", "steps": [step * 5 for step in ["기존 루프를 읽는다", "노드를 연결한다", "동일 입력의 기록을 비교한다"]],
                       "expected": "Tool 호출과 종료 순서가 드러난다. " * 5, "check": "Trace 순서를 확인한다. " * 5, "troubleshooting": "종료 엣지와 단계 제한을 점검한다. " * 5,
                       "source_quote_id": "quote-1", "code_id": "none"} for _ in range(2)],
-            "parts": {f"part_{i}": "코드 흐름을 비교하고 종료 기록을 확인한다. " * 3 for i in range(4)},
+            "parts": {f"part_{i}": "코드 흐름을 비교하고 종료 기록을 확인한다. " * 3 for i in range(len(load_config()["materials"]["schedule"]))},
             "assignment": "기존 루프와 그래프의 종료 기록을 비교합니다.", "submission": ["비교표와 실행 기록"], "pass_criteria": ["종료 사유와 Tool 호출 순서가 나타난다"]}
 
 
