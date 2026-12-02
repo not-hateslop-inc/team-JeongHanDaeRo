@@ -25,10 +25,28 @@ jobs:
     if: vars.EDURENEW_REMINDERS_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      close_after_run: ${{ steps.window.outputs.close_after_run }}
     env:
       EDURENEW_LLM: offline
       PYTHONIOENCODING: utf-8
+      EDURENEW_REMINDERS_END_DATE: ${{ vars.EDURENEW_REMINDERS_END_DATE }}
     steps:
+      - name: 마지막 발송일 확인
+        id: window
+        env:
+          MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+        run: |
+          python - <<'PY'
+          import os
+          from datetime import date, datetime, timedelta, timezone
+          end = os.getenv('EDURENEW_REMINDERS_END_DATE', '').strip()
+          end = date.fromisoformat(end).isoformat() if end else ''
+          today = datetime.now(timezone(timedelta(hours=9))).date().isoformat()
+          close = bool(end and today >= end and os.environ['MODE'] == 'send')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'close_after_run={str(close).lower()}\n')
+          PY
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
@@ -51,3 +69,17 @@ jobs:
           path: outputs/cloud-state/sent.json
           if-no-files-found: error
           retention-days: 90
+
+  stop-after-last-day:
+    needs: reminders
+    if: always() && needs.reminders.outputs.close_after_run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      actions: write
+    steps:
+      - name: 마지막 처리 후 예약 비활성화
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh api --method PUT "repos/$GH_REPO/actions/workflows/cloud-reminders.yml/disable"
