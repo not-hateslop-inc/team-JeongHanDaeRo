@@ -46,8 +46,8 @@ def test_later_event_does_not_steal_earlier_event_session():
     assert notes[1]["status"] == "경고"
 
 
-def test_restored_copy_merge_keeps_agent_foundation_before_advanced_course():
-    # 원본 전문을 읽으면 MCP가 초안 회차로 인식되어 먼저 통합되는 실제 입력 조건.
+def test_restored_copy_preserves_separate_lessons_and_prerequisite_order():
+    # 원본 전문의 초안·선수 정보만으로 MCP 보안을 없애지 않는다.
     snap = load_snapshot(CFG)
     snap.context["EDU-2026-H2-07"] = "초안: 4회차에서 만든 MCP 서버를 이어서 작성한다."
     snap.session("EDU-2026-H2-07")["pre"] = ["EDU-2026-H2-04"]

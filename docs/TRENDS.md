@@ -1,3 +1,5 @@
+> 2026-12-02 근거 감사: 새 API를 폐기 대상으로 잘못 읽은 system_prompt·AgentState 오탐을 차단한다. response_format 튜플 형식의 제거를 파라미터 전체 폐기로 확대하지 않는다. 단순 언급은 교육 보완의 근거가 아니다. [교재별 대조 결과](CURRICULUM_EVIDENCE_AUDIT.md).
+
 # AI 동향 수집·반영 안내 (2026-12-02 정리)
 
 EduRenew의 "2차 점수 = AI 동향 정합" 입력을 만드는 수집기다. 현재 상태는 [HANDOFF](HANDOFF.md), 실행 방법은 [README](../README.md)를 따른다.
@@ -7,7 +9,7 @@ EduRenew의 "2차 점수 = AI 동향 정합" 입력을 만드는 수집기다. �
 ```
 config.yaml trends ──▶ tools/trend_collector.py ──▶ data/live/trends.json ──▶ python -m edurenew run --trends ...
   (출처 목록)          collect → extract → emerging        (수집일·URL·인용)          ├ 2차 점수(Align) 근거에 병합
-                                                                                      ├ 2027 회차 자료에 '최신 동향 반영'
+                                                                                      ├ 2027 회차 자료에 출처·적용 범위 표시
                                                                                       └ 다루는 회차 없으면 '신규 제안 후보'
 ```
 
@@ -54,7 +56,7 @@ config.yaml trends ──▶ tools/trend_collector.py ──▶ data/live/trends
 ### 3-2. 신규 주제(emerging_topics)
 
 - `config trends.watch_topics`의 주제별 키워드가 **서로 다른 출처 `min_sources`(기본 2)곳 이상**에 나오면 신규 주제로 본다. 공식 출처는 저장소·패키지 단위, 뉴스레터는 호(글) 단위로 센다(여러 호에 반복되면 '뜨는 주제'). `signals`에 '공식 N · 뉴스 M'을 적는다.
-- 다루는 2027 회차가 없으면 슬롯 밖 제안 회차로 교육자료 초안을 만든다(`materials/proposals/<반기>-PROP-NN.md`, 승인·발행 대상 아님, 노헤슬 안건).
+- 다루는 2027 회차가 없으면 슬롯 밖 제안으로 남긴다. 기술·학습 설계 근거를 대조하기 전 강의 본문은 만들지 않는다(`materials/proposals/<반기>-PROP-NN.md`, 승인·발행 대상 아님, 노헤슬 안건).
 - 기술 신호가 이전 반기 회차의 실습 저장소에만 있으면 후속 2027 자료에 '이 저장소를 다시 쓰면 교체' 참고만 붙이고 판정은 유지한다(PR #24).
 - 기본 감시 주제 8개: GraphRAG · MCP · A2A·멀티 에이전트 · 컨텍스트 엔지니어링 · 구조화 출력 · 에이전트 평가 · Computer Use·브라우저 에이전트 · 에이전트 스킬(12/2 키워드를 `agent skills`, `SKILL.md`로 좁힘 — 일반 단어 `skills` 과다 탐지 방지)
 - LLM이 찾은 `new_concept`는 감시 주제에 임시로 추가해 같은 기준으로 판단한다.
@@ -72,7 +74,7 @@ config.yaml trends ──▶ tools/trend_collector.py ──▶ data/live/trends
    - 마이그레이션 게이트로 이미 반영한 core 기술은 제외한다.
 3. **2027 커리큘럼·자료** (`apply_to_curriculum`, 수집 근거 URL이 있는 것만)
    - 이전 버전 실습에 새 신호가 걸린 회차: 자료에 "최신 동향 반영: 옛것 → 새것 — 근거 URL"을 넣고, 조치를 유지에서 보완으로 바꾼다.
-   - 신규 주제를 다루는 회차가 있을 때: 마지막(심화) 회차 최대 2개에 '최신 동향 반영' 절과 근거 인용을 넣고, 학습 목표와 통과 기준을 추가한다.
+   - 신규 주제를 다루는 회차가 있을 때: 뒤쪽 회차에 수집 후보와 근거 출처만 표시한다. 반복 언급만으로 조치를 보완으로 바꾸거나 목표·과제를 추가하지 않는다.
    - 다루는 회차가 없을 때: 리포트에 **신규 제안 후보**(노헤슬 결정 안건)로 올린다. 슬롯은 자동으로 늘리지 않는다.
 4. **리포트**: "AI 동향 반영" 절에 수집일, 출처 수, 새 신호 목록, 주제별 반영 회차와 제안 후보를 싣는다.
 5. **입력 해시**: 동향 파일이 바뀌면 결과 폴더도 달라져서 이전 결과가 보존된다.

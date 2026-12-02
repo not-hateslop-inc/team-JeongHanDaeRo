@@ -8,7 +8,7 @@
 반영
 - 기술 신호(entities): '공식 대체' 근거가 있는 심볼 → signals.json 과 같은 스키마 → 2차 정합 점수 감점 근거
 - 신규 주제(emerging_topics): 감시 목록(config trends.watch_topics) 중 여러 출처에 반복 등장한 주제
-  → 다루는 세션이 있으면 그 교육 자료에 '최신 동향 반영' 절 추가(조치 유지→보완), 없으면 '신규 제안 후보'(노헤슬 안건)
+  → 기존 회차에는 수집 후보로만 표시한다. 교육 필요성과 근거를 검토하기 전 조치·목표·과제를 바꾸지 않는다.
 """
 from __future__ import annotations
 
@@ -35,6 +35,35 @@ PR_LINE_RE = re.compile(r"\(#\d+(?:,\s*#\d+)*\)")  # 릴리스 노트의 PR 목�
 def _is_symbol(s: str) -> bool:
     """여러 단어로 된 코드 심볼(대문자 전환·밑줄·점)인지. 한 단어는 다른 글에도 흔해 감점 근거로 쓰지 않는다."""
     return bool(re.search(r"[a-z][A-Z]|_|\.", s))
+
+
+def validated_replacement(entity: dict) -> dict | None:
+    """폐기된 대상과 새 대상을 구별하고, 제거된 호출 형식의 범위를 보존한다.
+
+    인용이 존재한다는 이유로 새 API나 파라미터 전체를 폐기 대상으로 삼지 않는다.
+    이 검사는 알려진 오탐을 차단하며 모든 문장의 의미를 검증한다고 주장하지 않는다.
+    """
+    rep = entity.get("official_replacement") or {}
+    quote = rep.get("evidence", "")
+    symbol = entity.get("entity", "").removeprefix("live:")
+    if not quote or not symbol:
+        return None
+    preferred = re.search(r"Prefer\s+`([^`]+)`\s+over", quote, re.I)
+    if preferred and symbol == preferred[1]:
+        return None
+    renamed = re.search(r"renamed to\s+(?:@\[)?`([^`]+)`", quote, re.I)
+    if renamed and symbol == renamed[1]:
+        return None
+    by = BY_RE.search(quote)
+    if by and symbol == by[1].strip("`."):
+        return None
+    if symbol == "response_format" and "response_format=(" in quote and "forms" in quote.lower():
+        import copy
+        entity = copy.deepcopy(entity)
+        entity["entity"] = "live:response_format tuple form"
+        entity["match"] = ["response_format=("]
+        entity["official_replacement"]["by"] = "지원되는 스키마 기반 response_format 형식"
+    return entity
 
 
 # ---------------- 수집 ----------------
@@ -160,7 +189,7 @@ def extract_rule(items: list[dict], cfg: dict) -> list[dict]:
                     "live_evidence": [{"url": it["url"], "quote": quote, "published": it.get("published", "")}],
                 })
                 break  # 한 문장에서 대상 심볼 1개
-    return out
+    return [valid for entity in out if (valid := validated_replacement(entity)) is not None]
 
 
 LLM_SYSTEM = ("너는 AI 라이브러리 릴리스 노트에서 교육 자료에 영향을 줄 변화만 뽑는다. 주어진 원문만 근거로 쓴다. "
@@ -197,7 +226,7 @@ def extract_llm(items: list[dict], cfg: dict, llm) -> tuple[list[dict], list[str
             elif x.get("kind") == "new_concept" and x.get("symbol"):
                 concepts.append(x["symbol"])
         logs.append({"url": it["url"], "accepted": ok, "proposed": len(arr)})
-    return ents, concepts, logs
+    return [valid for entity in ents if (valid := validated_replacement(entity)) is not None], concepts, logs
 
 
 def emerging(items: list[dict], cfg: dict, extra_concepts: list[str] | None = None) -> list[dict]:
@@ -309,10 +338,8 @@ def apply_to_curriculum(curriculum: dict, snap, scores: list[dict] | None = None
                               "item": item})
             continue
         for it in cov[-2:]:  # 가장 뒤(심화) 회차 최대 2개
-            it.setdefault("changes", []).append(f"최신 동향 반영: {t['topic']} — 근거 {t['urls'][0]}")
-            it.setdefault("trend_topics", []).append({"topic": t["topic"], "urls": t["urls"][:3], "quotes": t.get("quotes", [])[:2]})
-            if it.get("action") == "유지":
-                it["action"] = "보완"
+            it.setdefault("trend_topics", []).append({"topic": t["topic"], "urls": t["urls"][:3], "quotes": t.get("quotes", [])[:2],
+                                                       "status": "수집 후보: 교육 필요성·교재 반영을 입증하지 않음"})
             applied.append({"topic": t["topic"], "session": it["title"], "new_id": it.get("new_id")})
     curriculum["trend_applied"] = applied
     curriculum["trend_proposals"] = proposals

@@ -101,7 +101,7 @@ Notion 사본 읽기·승인 결과 쓰기, 캘린더 사본 반영, 공식 동�
 | extract_and_tag | 코드: ID·날짜 참조와 역참조 연결 |
 | gate_and_score | 코드 + 선택 LLM: 게이트·점수·문서 판정, D3 원문 후보 선택 |
 | budget_and_events | 코드: 비용·예산·배치·등급·경보 |
-| renew_copy | 선택 LLM 또는 템플릿: 회차 레코드·교재 초안 |
+| renew_copy | 원문·공식 문서 대조 설계: 회차 레코드·교재. 근거 없는 신규 주제는 설계 보류 |
 | validate | 코드: JSON·인용·금액 노출·시간·선수 순서, 실패 시 1회 재생성 |
 | human_review | LangGraph interrupt: 승인·반려·판정 뒤집기 |
 

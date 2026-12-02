@@ -42,12 +42,18 @@ def render_guide(state: dict, session_urls: dict | None = None) -> str:
         status = "확인 필요·발행 보류" if eid in held else "승인·발행 대상" if eid in approved else "미승인"
         values = (str(i), r.get("교육일") or "미배치", name, r.get("난이도") or "확인 필요", r["담당자"], status)
         lines.append("| " + " | ".join(v.replace("|", "\\|") for v in values) + " |")
+    proposals = state["curriculum"].get("feedback_proposals", [])
+    if proposals:
+        lines += ["", "## 미배치 심화 제안", "", "정규 수업은 보존했다. 아래 수요는 정규 시간표와 분리한 제안이다."]
+        for proposal in proposals:
+            item = proposal["item"]
+            lines.append(f"- {item['title']}: {proposal['reason']} · 근거: {'; '.join(item['changes'])}")
     lines += ["", "## 학습 순서와 선수 지식", ""]
     for r in records:
         previous = [by_source.get(sid) for sid in r.get("선수 세션", [])]
         names = list(dict.fromkeys(p["세션명"] for p in previous if p and p["EDU-ID"] != r["EDU-ID"]))
         lines.append(f"- {r['세션명']}: " + ("먼저 " + ", ".join(names) + " 내용을 확인합니다." if names else "회차 본문의 사전 준비를 확인합니다."))
-    lines += ["", "## 실습 운영과 제출", "", "- 저장소 이름이 제안으로 표시된 경우 실제 생성·접근 권한·실행 명령을 담당자가 확인합니다.",
+    lines += ["", "## 실습 운영과 제출", "", "- 기존 실습 저장소를 참고한다는 표시와 실제 실행 완료 여부를 구분합니다. 새 저장소를 생성했다고 가정하지 않습니다.",
               "- 교육용 키와 행사용 키를 구분하고 실제 키 값은 자료나 저장소에 넣지 않습니다.",
               "- Agent 실습은 OPS-035의 종료 조건·타임아웃·재시도 제한·Trace·키 종류를 점검합니다.",
               "- 과제의 제출물·통과 기준은 각 회차 본문에서 확인합니다. 제출 기한은 임의로 만들지 않습니다.",

@@ -164,6 +164,11 @@ def merge_trends(signals: dict, trends_path: str | None, notes: list[str]) -> di
     added = 0
     by_match = {m.lower(): x for x in out["entities"] for m in x.get("match", [])}
     for e in t.get("entities", []):
+        from .trends import validated_replacement
+        e = validated_replacement(e)
+        if e is None:
+            notes.append("동향 오탐 제외: 새 API를 폐기 대상으로 해석한 신호")
+            continue
         same = names.get(e["entity"]) or next((by_match[m.lower()] for m in e.get("match", []) if m.lower() in by_match), None)
         if same:  # 이미 아는 기술 신호면 근거(URL·인용)만 덧붙인다 — 같은 사실 이중 감점 방지
             same.setdefault("live_evidence", []).extend(e.get("live_evidence", []))
@@ -191,6 +196,10 @@ def snapshot_digest(cfg: dict, inject: dict | None = None, extra: str | None = N
             h.update(p.name.encode())
             h.update(p.read_bytes())
     h.update(json.dumps({k: v for k, v in cfg.items() if k not in ("notion", "trends")}, sort_keys=True, ensure_ascii=False).encode())
+    from .teaching_plan import load_plans
+    plans = load_plans(cfg)
+    if plans is not None:
+        h.update(json.dumps(plans, sort_keys=True, ensure_ascii=False).encode())
     if extra:
         h.update(extra.encode())
     h.update(json.dumps(inject or {}, sort_keys=True).encode())

@@ -80,7 +80,7 @@ def test_trends_change_second_score_curriculum_and_materials(tmp_path):
     assert prop not in st["materials"] and prop not in st.get("approval", {}).get("approved", [])   # 승인·발행 대상 아님
     nid = next(a["new_id"] for a in ts["applied"] if a["topic"] == "GraphRAG")
     mat = st["materials"][nid]
-    assert "## 최신 동향 반영" in mat and "https://example.test/rel-a" in mat and nid not in st["errors"]
+    assert "## 동향 출처와 적용 범위" in mat and "https://example.test/rel-a" in mat and nid not in st["errors"]
     cond = [a for a in ts["applied"] if a.get("conditional") == "EDU-2026-H1-11"]   # 이전 버전 저장소에만 있는 신호
     assert cond and cond[0]["topic"] == "FastMCP"
     item = next(it for it in st["curriculum"]["sessions"] if it["new_id"] == cond[0]["new_id"])

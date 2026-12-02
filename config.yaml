@@ -32,6 +32,10 @@ grade:
   thresholds: {A: 0.15, B: 0.35}   # 근거 없는 초기값 — 설정으로 보정
   cascade_weight: 0.5
 
+curriculum:
+  # 가정: 요청 수는 수요 탐색에만 사용하며 수업 통합·기술 내용의 타당성을 입증하지 않는다.
+  feedback_min_requests: 5
+
 calendar:
   # 정기 교육: 3~6월, 9~12월 매주 목요일, 법정공휴일 제외 (교육·지식관리부 안내)
   months: {"H1": [3, 4, 5, 6], "H2": [9, 10, 11, 12]}
@@ -56,6 +60,8 @@ llm:
   cache_dir: ".cache/llm"
 
 materials:
+  # 원문과 공식 문서를 대조한 목표-실습-평가 설계. 과거 교재는 맥락 자료로만 사용한다.
+  verified_plan_path: data/teaching/verified_plans.json
   # 가정: 페이지와 주요 절에만 표식을 넣어 가독성을 높인다. 본문·코드·판정 값에는 넣지 않는다.
   presentation:
     guide_icon: "🗓️"
@@ -80,12 +86,14 @@ materials:
   quote_candidates: 80
   quote_chars: 300
   code_preview_chars: 200
-  # 가정: 기존 120분 수업을 네 구간으로 나눈다. 시간은 코드가 정하고 LLM은 활동만 작성한다.
+  # 사내 자료: EDU-2026-H2-01의 10/25/15/40/10%를 120분에 환산한다.
   schedule:
-    - {name: 준비와 복습, minutes: 15}
-    - {name: 핵심 개념, minutes: 20}
-    - {name: 실습과 결과 확인, minutes: 65}
-    - {name: 정리와 과제, minutes: 20}
+    # 사내 자료: EDU-2026-H2-01 권장 비율 10/25/15/40/10을 120분에 적용한다.
+    - {name: 준비와 복습, minutes: 12}
+    - {name: 핵심 개념, minutes: 30}
+    - {name: 시범과 실패 사례, minutes: 18}
+    - {name: 실습과 결과 확인, minutes: 48}
+    - {name: 정리와 과제, minutes: 12}
 
 # 재무·회계부 원본 회계 시트 — 해커톤 운영진이 공개한 원본(plan.md 참고 자료와 같은 링크). 읽기 전용.
 # run --finance sheet 일 때만 바로 읽는다. 기본은 data/snapshot/finance 고정본
