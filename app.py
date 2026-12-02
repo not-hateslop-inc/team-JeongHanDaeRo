@@ -172,7 +172,7 @@ with right:
         rows.append(("캘린더 2027 회차", f"{drafts}개"))
     rows.append(("담당자 알림 목록", f"{len(S['cfg'].get('messaging', {}).get('people', {}))}명"))
     st.markdown('<div class="eb-panel"><h3>승인하면 바뀌는 것</h3>' + "".join(f'<div class="eb-change"><span>{k}</span><span>{v}</span></div>' for k, v in rows)
-                + '<div class="eb-hint">원본은 바꾸지 않아요. 메일은 목록만 만들고 발송은 따로 해요.</div></div>', unsafe_allow_html=True)
+                + '<div class="eb-hint">원본은 바꾸지 않아요. 메일은 아래 “시연 메일 보내기”를 켰을 때만 보내요.</div></div>', unsafe_allow_html=True)
 
     if status:
         if status.get("error"):
