@@ -16,7 +16,8 @@ CFG = load_config()
 
 def ncfg(**kw):
     c = copy.deepcopy(CFG)
-    c["notion"].update({"sessions_db": "https://www.notion.so/ws/Sessions-11111111222233334444555555555555", "allow_write": False, **kw})  # 쓰기는 테스트가 직접 켬
+    c["notion"].update({"sessions_db": "https://www.notion.so/ws/Sessions-11111111222233334444555555555555", "allow_write": False,
+                        "events_db": "", "ops_db": "", "knowledge_db": "", **kw})  # 가짜 DB만 지정한다.
     return c
 
 
@@ -232,6 +233,12 @@ def test_demo_flow_on_bootstrapped_copy():
     assert len(r1["created"]) == len(st["approval"]["approved"]) > 0 and r1["comments"]
     r2 = publish_to_notion(c, st, NotionClient(transport=fake))
     assert r2["created"] == [] and r2["comments"] == []
+    assert r1["course_guide"]["created"] and not r2["course_guide"]["created"]
+    assert r1["course_guide"]["id"] == r2["course_guide"]["id"]
+    assert len(fake.rows(r["knowledge_db"])) == 55
+    guide = fake.pages[r1["course_guide"]["id"]]
+    assert len(guide["properties"]["관련 세션"]["relation"]) == len(st["approval"]["approved"])
+    assert any(b["type"] == "table" for b in fake.blocks[guide["id"]])
     rows = fake.rows(r["database_id"])
     eid = lambda p: p["properties"]["EDU-ID"]["rich_text"][0]["plain_text"]
     draft = next(p for p in rows if eid(p) == r1["created"][0])
@@ -244,8 +251,15 @@ def test_demo_flow_on_bootstrapped_copy():
     # 교육·지식 문서 판정 열: 스냅샷 모드 문서 판정과 같은 값이 사본 문서 행에 들어감
     want = {d["doc_id"]: d["action"] for d in G.scoring.score_docs(snap_s, G.scoring.score_all(CFG, snap_s))}
     got = {p["properties"]["원본 ID"]["rich_text"][0]["plain_text"]: p["properties"]["판정"]["select"]["name"]
-           for p in fake.rows(r["knowledge_db"])}
+           for p in fake.rows(r["knowledge_db"]) if "EduRenew 문서 ID" not in p["properties"]}
     assert r1["doc_verdicts"] == 54 and got == want
+    from edurenew.notion_ops import load_docs
+    original_doc = next(p for p in fake.rows(r["knowledge_db"]) if "원본 ID" in p["properties"])
+    original_doc["properties"]["관련 세션"]["relation"].append({"id": draft["id"]})
+    docs_again, _ = load_docs(NotionClient(transport=fake), r["knowledge_db"], r["database_id"], CFG["target_half"])
+    assert len(docs_again) == 54
+    assert not any(eid.startswith("EDU-2027") for d in docs_again for eid in d["sessions"])
+    assert any(x["id"] == guide["id"] for x in draft["properties"][r1["course_guide"]["relation_property"]]["relation"])
 
 
 def test_verdict_properties_preserve_review_and_refresh_changed_verdict():

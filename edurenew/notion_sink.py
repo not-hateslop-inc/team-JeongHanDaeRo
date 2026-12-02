@@ -70,6 +70,8 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
     approved = set(state.get("approval", {}).get("approved", []))
     if not approved:
         return {"created": [], "updated": [], "comments": [], "skipped": "승인 0건 — 노션에 쓰지 않음"}
+    from .notion_course import prepare_guide, publish_guide
+    guide_plan = prepare_guide(client, ncfg, state)
 
     # 분리 발행은 대상 행이 모두 존재하는지 쓰기 전에 확인한다. 조용히 누락하지 않는다.
     doc_targets = None
@@ -125,6 +127,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
     verdicts = _write_verdicts(client, source, state, existing, approved, pmap)
     doc_verdicts = _write_doc_verdicts(client, ncfg, state, doc_targets)
     guidance = _write_reviewed_guidance(client, existing, state)
+    course_guide = publish_guide(client, ncfg, state, guide_plan, existing, doc_targets)
 
     comments = []
     if ncfg.get("comment_judgements", True):
@@ -143,7 +146,7 @@ def publish_to_notion(cfg: dict, state: dict, client: NotionClient | None = None
             comments.append(r["edu_id"])
     return {"created": created, "updated": updated, "linked": linked, "verdicts": verdicts,
             "verdict_count": len(verdicts), "doc_verdicts": len(doc_verdicts), "guidance": guidance,
-            "comments": comments, "api_calls": client.calls}
+            "comments": comments, "api_calls": client.calls, "course_guide": course_guide}
 
 
 def _write_reviewed_guidance(client, pages, state):
@@ -220,7 +223,8 @@ def _write_verdicts(client, source, state, drafts, approved, pmap):
 
 def _document_targets(client, ncfg, state, sessions):
     """복제 시 원본 ID 열이 없는 문서도 복합 식별자로 엄격히 대응한다."""
-    edu_of = {pid: eid for eid, pid in sessions.items()}
+    input_ids = {s["edu_id"] for s in state.get("scores", [])} or {sid for doc in state["doc_scores"] for sid in doc["sessions"]}
+    edu_of = {pid: eid for eid, pid in sessions.items() if eid in input_ids}
     rows = client.query_database(ncfg["knowledge_db"])
     candidates, originals = {}, {}
     for page in rows:

@@ -32,6 +32,8 @@ def publish(state: dict, out_root: Path | None = None) -> Path:
         for pid, md in state["proposal_materials"].items():
             (run_dir / "materials" / "proposals" / f"{pid}.md").write_text(md, encoding="utf-8")
     target = state["curriculum"]["target"]
+    from .course_guide import render_guide
+    (run_dir / f"curriculum_{target}.md").write_text(render_guide(state), encoding="utf-8")
     (run_dir / f"sessions_{target}.json").write_text(json.dumps(records, ensure_ascii=False, indent=1), encoding="utf-8")
     scores = [{k: v for k, v in r.items()} for r in state["scores"]]
     (run_dir / "scores.json").write_text(json.dumps(scores, ensure_ascii=False, indent=1, default=str), encoding="utf-8")

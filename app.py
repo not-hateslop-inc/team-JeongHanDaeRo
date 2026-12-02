@@ -123,6 +123,9 @@ with tab4:
         elif status["to_notion"]:
             result = status["notion"]
             st.success(f"노션 사본 발행 완료 · 새 초안 {len(result.get('created', []))}건 · 기존 초안 갱신 {len(result.get('updated', []))}건 · 세션 판정 {result.get('verdict_count', 0)}건 · 문서 판정 {result.get('doc_verdicts', 0)}건")
+            guide = result.get("course_guide", {})
+            if guide.get("url"):
+                st.markdown(f"전체 교육 과정: [{guide['title']}]({guide['url']})")
             cal = status.get("calendar")
             if cal and cal.get("error"):
                 st.warning(cal["error"])
