@@ -6,7 +6,7 @@ PC 전원이 꺼져 있어도 실행하려면 [GitHub 오전 9시 메일](CLOUD_
 
 ## 2026-12-02 예약 오류와 화면 시연 메일
 
-이 절의 Windows 실행기 수정·화면 시연 메일은 [PR #49](https://github.com/not-hateslop-inc/team-JeongHanDaeRo/pull/49)의 기능이다. 문서 PR 기준 main `3a27b9c`에는 아직 없으며 #49 병합 후 사용한다. 기존 역할별 메일·클라우드 예약과는 별도다.
+이 절의 Windows 실행기 수정·화면 시연 메일은 [PR #49](https://github.com/not-hateslop-inc/team-JeongHanDaeRo/pull/49)의 기능이다. PR #49는 main `c540e4a`에 병합됐다. 기존 역할별 메일·클라우드 예약과는 별도다.
 
 - 이 PC의 12/1·12/2 예약 로그는 종료 코드 1의 일반 실행기 오류만 남겼다. 점검 당시 로컬 `messaging.allow_send`는 `false`였고, 같은 명령으로 발송 차단을 재현했다. Python 경로와 발송 없는 미리 보기는 정상이었다. 과거 실행 당시의 설정까지 복원해 확인한 것은 아니다.
 - Windows PowerShell 5가 CLI의 표준 오류를 예외로 처리해 원래 사유를 가렸다. 실행기는 이제 표준 출력·오류를 파일로 받아 CLI의 정제된 오류와 종료 코드(발송 차단은 3)를 보존한다. SMTP 서버의 예외 응답 원문은 CLI가 계속 숨긴다.
