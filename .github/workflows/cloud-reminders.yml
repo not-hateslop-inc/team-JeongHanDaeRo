@@ -1,0 +1,53 @@
+name: EduRenew 오전 9시 메일
+
+on:
+  schedule:
+    # 한국 시간 09:00 = UTC 00:00. GitHub 실행 대기열에 따라 지연될 수 있다.
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: '처음에는 initialize(기록 등록), 다음 preview(미리 보기), 운영 send(실제 발송)'
+        type: choice
+        options: [preview, initialize, send]
+        default: preview
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: edurenew-cloud-reminders
+  cancel-in-progress: false
+
+jobs:
+  reminders:
+    if: vars.EDURENEW_REMINDERS_ENABLED == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      EDURENEW_LLM: offline
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'pyyaml>=6.0,<7'
+      - name: 승인 입력에서 필요한 알림 처리
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          EDURENEW_REMINDER_INPUT: ${{ secrets.EDURENEW_REMINDER_INPUT }}
+          EDURENEW_SMTP: ${{ secrets.EDURENEW_SMTP }}
+          MODE: ${{ github.event_name == 'schedule' && 'send' || inputs.mode }}
+        run: python -X utf8 -m edurenew.cloud_reminders "$MODE"
+      - name: 발송 기록 보존 (일부 발송 후 실패한 경우도 포함)
+        if: always() && hashFiles('outputs/cloud-state/ready') != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: edurenew-reminder-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: outputs/cloud-state/sent.json
+          if-no-files-found: error
+          retention-days: 90

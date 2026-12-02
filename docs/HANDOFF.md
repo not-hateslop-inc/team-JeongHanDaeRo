@@ -24,6 +24,7 @@ Codex와 Claude Code에서 작업을 이어가기 위한 상태·결정·검증 
 8. 사용자 성향: 짧은 답 선호, 직접 반영("검토만 말고 md에 반영해"), 팀 이름 '정한대로'
 
 ## 3. 현재 상태
+- **12/2 PC 외부 메일 예약**: `codex/cloud-reminders`에서 GitHub 호스팅 실행기로 한국 시간 09:00 알림을 보내는 워크플로와 `edurenew/cloud_reminders.py`를 구현했다. 별도 worktree로 기존 교육 자료·시연 메일 미커밋 변경을 보존했고 최신 `origin/main`에서 시작했다. 승인 입력·SMTP는 암호화 Secrets, 발송 기록은 실행 산출물로 분리하며 직전 기록 유실 시 발송을 중단한다. 기본 발송 설정 `false`는 유지한다. 전체 테스트는 132 passed, MCP 미설치 1 skipped. 오프라인 실행은 B 0.234·승인 12건이다. 사용자가 네 역할 수신 설정 그대로 Gmail Secrets 등록·main 반영·예약 활성화·원격 발송 검증·로컬 예약 중지를 승인했다. 실제 활성화 여부와 검증 결과는 Actions 실행 기록을 확인한다. [클라우드 운영 절차](CLOUD_REMINDERS.md)
 - **PR #1** `feat/edurenew-agent` → `main`. 테스트 **38개 통과**(노션·동향·MCP·재무 시트 포함, 네트워크·토큰 없이 가짜 응답으로).
 - **11/28 추가 구현 (7절 A·B는 코드 완료, 실제 환경 실행만 남음)**
   - 노션: `edurenew/notion_api.py`(urllib 클라이언트, 속도 제한·재시도), `notion_source.py`(`--source notion`), `notion_sink.py`(`--publish-notion`, 멱등, 원본 ID·allow_write 가드), `tests/fake_notion.py`·`test_notion.py`
