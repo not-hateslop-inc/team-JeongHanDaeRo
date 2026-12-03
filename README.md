@@ -155,7 +155,7 @@ python -X utf8 tools/kappa.py --labels data/eval/labels_yoon_holdout.csv --score
 
 | 문서 | 용도 |
 | --- | --- |
-| [plan.md](plan.md) | 문제·설계·구현 범위·역할 분담 |
+| [plan.md](plan.md) | 문제·설계·구현 범위·세션 학습 활용 |
 | [HANDOFF](docs/HANDOFF.md) | 현재 상태·판정 규칙·남은 일 |
 | [Notion 발행](docs/NOTION_PUBLISH.md) | 사본 설정·권한·발행·전체 안내 문서 |
 | [동향](docs/TRENDS.md) | 수집·추출·점수와 자료 반영 |
